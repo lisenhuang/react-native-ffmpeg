@@ -1,0 +1,320 @@
+https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8 success
+LOG  ffmpeg version n5.1.2
+LOG   Copyright (c) 2000-2022 the FFmpeg developers
+LOG  
+LOG    built with Apple clang version 14.0.0 (clang-1400.0.29.102)
+LOG    configuration: --cross-prefix=arm64-ios-darwin- --sysroot=/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk --prefix=/Users/taner/Projects/ffmpeg-kit/prebuilt/apple-ios-arm64-simulator/ffmpeg --pkg-config=/opt/homebrew/bin/pkg-config --enable-version3 --arch=aarch64 --cpu=armv8 --target-os=darwin --enable-neon --enable-asm --ar=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ar --cc=clang --cxx=clang++ --as='/Users/taner/Projects/ffmpeg-kit/.tmp/gas-preprocessor.pl -arch aarch64 -- clang -arch arm64 -target arm64-apple-ios12.1-simulator -march=armv8-a+crc+crypto -mcpu=generic -DFFMPEG_KIT_ARM64_SIMULATOR -Wno-unused-function -Wno-deprecated-declarations -fstrict-aliasing -DIOS -DFFMPEG_KIT_BUILD_DATE=20220929 -isysroot /Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk -O2 -mios-simulator-version-min=12.1 -I/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk/usr/include' --ranlib=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib --strip=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip --nm=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm --extra-ldflags='-mios-simulator-version-min=12.1' --disable-autodetect --enable-cross-compile --enable-pic --enable-inline-asm --enable-optimizations --enable-swscale --enable-shared --disable-static --install-name-dir='@rpath' --enable-pthreads --disable-v4l2-m2m --disable-outdev=v4l2 --disable-outdev=fbdev --disable-indev=v4l2 --disable-indev=fbdev --enable-small --disable-xmm-clobber-test --disable-debug --disable-neon-clobber-test --disable-programs --disable-postproc --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-sndio --disable-schannel --disable-securetransport --disable-xlib --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --disable-alsa --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-gmp --enable-gnutls --enable-libmp3lame --enable-libass --enable-libtheora --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libxml2 --enable-libopencore-amrnb --enable-libshine --enable-libspeex --enable-libdav1d --enable-libkvazaar --enable-libx264 --enable-libxvid --enable-libx265 --enable-libvidstab --enable-libilbc --enable-libopus --enable-libsnappy --enable-libsoxr --enable-libtwolame --disable-sdl2 --enable-libvo-amrwbenc --enable-libzimg --disable-openssl --enable-zlib --enable-audiotoolbox --disable-outdev=audiotoolbox --enable-bzlib --enable-videotoolbox --enable-avfoundation --enable-iconv --disable-coreimage --disable-appkit --disable-opencl --disable-opengl --enable-gpl
+LOG    libavutil      57. 28.100 / 57. 28.100
+LOG    libavcodec     59. 37.100 / 59. 37.100
+LOG    libavformat    59. 27.100 / 59. 27.100
+LOG    libavdevice    59.  7.100 / 59.  7.100
+LOG    libavfilter     8. 44.100 /  8. 44.100
+LOG    libswscale      6.  7.100 /  6.  7.100
+LOG    libswresample   4.  7.100 /  4.  7.100
+LOG  [hls @ 0x155d681e0] Skip ('#EXT-X-VERSION:3')
+LOG  [hls @ 0x155d681e0] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-1.ts' for reading
+LOG  [hls @ 0x155d681e0] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-2.ts' for reading
+LOG  Input #0, hls, from 'https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8':
+LOG    Duration:
+LOG  00:02:15.68
+LOG  , start:
+LOG  1.400000
+LOG  , bitrate:
+LOG  0 kb/s
+LOG  
+LOG    Program 0
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  0
+LOG  
+LOG    Stream #0:0
+LOG  : Video: h264 ([27][0][0][0] / 0x001B), yuv420p(tv, bt709), 960x540
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  0
+LOG  
+LOG    Stream #0:1
+LOG  : Audio: aac ([15][0][0][0] / 0x000F), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  0
+LOG  
+LOG  Output #0, mp4, to 'file:///Users/eason/Library/Developer/CoreSimulator/Devices/86E29423-3B23-491D-900A-5CA84B87D29E/data/Containers/Data/Application/DFCD02BB-DD68-4403-9D56-B1DCC9963E2C/Documents//0.41998839982789427.mp4':
+LOG    Metadata:
+LOG      encoder         :
+LOG  Lavf59.27.100
+LOG  
+LOG    Stream #0:0
+LOG  : Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709), 960x540, q=2-31
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  0
+LOG  
+LOG    Stream #0:1
+LOG  : Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  0
+LOG  
+LOG  Stream mapping:
+LOG    Stream #0:0 -> #0:0
+LOG   (copy)
+LOG  
+LOG    Stream #0:1 -> #0:1
+LOG   (copy)
+LOG  
+LOG  Press [q] to stop, [?] for help
+LOG  frame=    1 fps=0.0 q=-1.0 size=       0kB time=00:00:00.04 bitrate=   8.7kbits/s speed=4.4e+04x
+LOG  frame=  216 fps=0.0 q=-1.0 size=    2560kB time=00:00:08.64 bitrate=2426.2kbits/s speed=17.3x
+LOG  [https @ 0x15b012a00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-3.ts' for reading
+LOG  frame=  750 fps=656 q=-1.0 size=    8960kB time=00:00:30.05 bitrate=2441.9kbits/s speed=26.3x
+LOG  frame= 1177 fps=716 q=-1.0 size=   14080kB time=00:00:47.08 bitrate=2449.7kbits/s speed=28.6x
+LOG  [https @ 0x15b015400] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-4.ts' for reading
+LOG  frame= 1748 fps=815 q=-1.0 size=   20992kB time=00:01:09.92 bitrate=2459.3kbits/s speed=32.6x
+LOG  [https @ 0x15b012a00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-5.ts' for reading
+LOG  frame= 2250 fps=841 q=-1.0 size=   26624kB time=00:01:30.04 bitrate=2422.1kbits/s speed=33.7x
+LOG  frame= 3392 fps=1122 q=-1.0 Lsize=   40903kB time=00:02:15.74 bitrate=2468.5kbits/s speed=44.9x
+LOG  video:38742kB audio:2128kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.080700%
+LOG  frame= 3392 fps=1122 q=-1.0 Lsize=N/A time=00:02:15.74 bitrate=N/A speed=44.9x
+LOG  video:38742kB audio:2128kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
+LOG  SUCCESS
+
+
+
+
+
+
+https://m3u8.asxe.eu.org/I-love-my-dad/index.m3u8 success
+LOG  Loading ffmpeg-kit-react-native.
+LOG  Loaded ffmpeg-kit-react-native-ios-full-gpl-arm64_simulator-5.1.0.
+LOG  ffmpeg version n5.1.2
+LOG   Copyright (c) 2000-2022 the FFmpeg developers
+LOG  
+LOG    built with Apple clang version 14.0.0 (clang-1400.0.29.102)
+LOG    configuration: --cross-prefix=arm64-ios-darwin- --sysroot=/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk --prefix=/Users/taner/Projects/ffmpeg-kit/prebuilt/apple-ios-arm64-simulator/ffmpeg --pkg-config=/opt/homebrew/bin/pkg-config --enable-version3 --arch=aarch64 --cpu=armv8 --target-os=darwin --enable-neon --enable-asm --ar=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ar --cc=clang --cxx=clang++ --as='/Users/taner/Projects/ffmpeg-kit/.tmp/gas-preprocessor.pl -arch aarch64 -- clang -arch arm64 -target arm64-apple-ios12.1-simulator -march=armv8-a+crc+crypto -mcpu=generic -DFFMPEG_KIT_ARM64_SIMULATOR -Wno-unused-function -Wno-deprecated-declarations -fstrict-aliasing -DIOS -DFFMPEG_KIT_BUILD_DATE=20220929 -isysroot /Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk -O2 -mios-simulator-version-min=12.1 -I/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk/usr/include' --ranlib=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib --strip=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip --nm=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm --extra-ldflags='-mios-simulator-version-min=12.1' --disable-autodetect --enable-cross-compile --enable-pic --enable-inline-asm --enable-optimizations --enable-swscale --enable-shared --disable-static --install-name-dir='@rpath' --enable-pthreads --disable-v4l2-m2m --disable-outdev=v4l2 --disable-outdev=fbdev --disable-indev=v4l2 --disable-indev=fbdev --enable-small --disable-xmm-clobber-test --disable-debug --disable-neon-clobber-test --disable-programs --disable-postproc --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-sndio --disable-schannel --disable-securetransport --disable-xlib --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --disable-alsa --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-gmp --enable-gnutls --enable-libmp3lame --enable-libass --enable-libtheora --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libxml2 --enable-libopencore-amrnb --enable-libshine --enable-libspeex --enable-libdav1d --enable-libkvazaar --enable-libx264 --enable-libxvid --enable-libx265 --enable-libvidstab --enable-libilbc --enable-libopus --enable-libsnappy --enable-libsoxr --enable-libtwolame --disable-sdl2 --enable-libvo-amrwbenc --enable-libzimg --disable-openssl --enable-zlib --enable-audiotoolbox --disable-outdev=audiotoolbox --enable-bzlib --enable-videotoolbox --enable-avfoundation --enable-iconv --disable-coreimage --disable-appkit --disable-opencl --disable-opengl --enable-gpl
+LOG    libavutil      57. 28.100 / 57. 28.100
+LOG    libavcodec     59. 37.100 / 59. 37.100
+LOG    libavformat    59. 27.100 / 59. 27.100
+LOG    libavdevice    59.  7.100 / 59.  7.100
+LOG    libavfilter     8. 44.100 /  8. 44.100
+LOG    libswscale      6.  7.100 /  6.  7.100
+LOG    libswresample   4.  7.100 /  4.  7.100
+LOG  [hls @ 0x121b0ee00] Skip ('#EXT-X-VERSION:6')
+LOG  [hls @ 0x121b0ee00] Skip ('#EXT-X-INDEPENDENT-SEGMENTS')
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p.m3u8' for reading
+LOG  [hls @ 0x121b0ee00] Skip ('#EXT-X-VERSION:3')
+LOG  [https @ 0x123053400] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/720p.m3u8' for reading
+LOG  [hls @ 0x121b0ee00] Skip ('#EXT-X-VERSION:3')
+LOG  [https @ 0x123053400] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8' for reading
+LOG  [hls @ 0x121b0ee00] Skip ('#EXT-X-VERSION:3')
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p-1.ts' for reading
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p-2.ts' for reading
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/720p-1.ts' for reading
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/720p-2.ts' for reading
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-1.ts' for reading
+LOG  [hls @ 0x121b0ee00] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/540p-2.ts' for reading
+LOG  Input #0, hls, from 'https://m3u8.asxe.eu.org/I-love-my-dad/index.m3u8':
+LOG    Duration:
+LOG  00:02:15.68
+LOG  , start:
+LOG  1.400000
+LOG  , bitrate:
+LOG  0 kb/s
+LOG  
+LOG    Program 0
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG    Stream #0:0
+LOG  : Video: h264 ([27][0][0][0] / 0x001B), yuv420p(tv, bt709), 1920x1080
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG    Stream #0:1
+LOG  : Audio: aac ([15][0][0][0] / 0x000F), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG    Program 1
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  687810
+LOG  
+LOG    Stream #0:2
+LOG  : Video: h264 ([27][0][0][0] / 0x001B), yuv420p(tv, bt709), 1280x720
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  687810
+LOG  
+LOG    Stream #0:3
+LOG  : Audio: aac ([15][0][0][0] / 0x000F), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  687810
+LOG  
+LOG    Program 2
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  196757
+LOG  
+LOG    Stream #0:4
+LOG  : Video: h264 ([27][0][0][0] / 0x001B), yuv420p(tv, bt709), 960x540
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  196757
+LOG  
+LOG    Stream #0:5
+LOG  : Audio: aac ([15][0][0][0] / 0x000F), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  196757
+LOG  
+LOG  Output #0, mp4, to 'file:///Users/eason/Library/Developer/CoreSimulator/Devices/86E29423-3B23-491D-900A-5CA84B87D29E/data/Containers/Data/Application/482DA5B5-9476-4E38-9BD4-670EEFAFF501/Documents//0.019021455737735504.mp4':
+LOG    Metadata:
+LOG      encoder         :
+LOG  Lavf59.27.100
+LOG  
+LOG    Stream #0:0
+LOG  : Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709), 1920x1080, q=2-31
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  90k tbn
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG    Stream #0:1
+LOG  : Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp
+LOG  
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG  Stream mapping:
+LOG    Stream #0:0 -> #0:0
+LOG   (copy)
+LOG  
+LOG    Stream #0:1 -> #0:1
+LOG   (copy)
+LOG  
+LOG  Press [q] to stop, [?] for help
+LOG  frame=    1 fps=0.0 q=-1.0 size=       0kB time=00:00:00.04 bitrate=   8.7kbits/s speed=4.4e+04x
+LOG  frame=   87 fps=0.0 q=-1.0 size=    2304kB time=00:00:03.52 bitrate=5362.1kbits/s speed=5.67x
+LOG  frame=  153 fps=123 q=-1.0 size=    3840kB time=00:00:06.12 bitrate=5136.8kbits/s speed=4.93x
+LOG  frame=  216 fps=120 q=-1.0 size=    5632kB time=00:00:08.64 bitrate=5337.5kbits/s speed=4.82x
+LOG  frame=  282 fps=116 q=-1.0 size=    8192kB time=00:00:11.32 bitrate=5924.2kbits/s speed=4.65x
+LOG  frame=  353 fps=120 q=-1.0 size=    9728kB time=00:00:14.16 bitrate=5625.9kbits/s speed=4.83x
+LOG  frame=  403 fps=117 q=-1.0 size=   11520kB time=00:00:16.12 bitrate=5851.5kbits/s speed=4.67x
+LOG  frame=  487 fps=123 q=-1.0 size=   13568kB time=00:00:19.48 bitrate=5704.6kbits/s speed=4.92x
+LOG  frame=  717 fps=161 q=-1.0 size=   19968kB time=00:00:28.68 bitrate=5702.8kbits/s speed=6.43x
+LOG  [https @ 0x125011600] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p-3.ts' for reading
+LOG  [hls @ 0x121b0ee00] No longer receiving playlist 1 ('https://m3u8.asxe.eu.org/I-love-my-dad/720p.m3u8')
+LOG  [hls @ 0x121b0ee00] No longer receiving playlist 2 ('https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8')
+LOG  frame=  919 fps=185 q=-1.0 size=   25600kB time=00:00:36.76 bitrate=5704.4kbits/s speed=7.41x
+LOG  frame= 1015 fps=186 q=-1.0 size=   28672kB time=00:00:40.60 bitrate=5784.7kbits/s speed=7.43x
+LOG  frame= 1116 fps=187 q=-1.0 size=   32000kB time=00:00:44.64 bitrate=5871.9kbits/s speed=7.47x
+LOG  frame= 1253 fps=193 q=-1.0 size=   36096kB time=00:00:50.12 bitrate=5899.3kbits/s speed=7.74x
+LOG  frame= 1384 fps=198 q=-1.0 size=   40448kB time=00:00:55.36 bitrate=5984.9kbits/s speed=7.94x
+LOG  [https @ 0x125014000] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p-4.ts' for reading
+LOG  frame= 1514 fps=200 q=-1.0 size=   44032kB time=00:01:00.60 bitrate=5951.5kbits/s speed=7.99x
+LOG  frame= 1698 fps=205 q=-1.0 size=   49408kB time=00:01:07.92 bitrate=5958.9kbits/s speed=8.19x
+LOG  frame= 1834 fps=209 q=-1.0 size=   54016kB time=00:01:13.36 bitrate=6031.6kbits/s speed=8.34x
+LOG  frame= 2004 fps=216 q=-1.0 size=   59392kB time=00:01:20.16 bitrate=6069.3kbits/s speed=8.63x
+LOG  frame= 2189 fps=224 q=-1.0 size=   65280kB time=00:01:27.56 bitrate=6107.2kbits/s speed=8.94x
+LOG  [https @ 0x125011600] Opening 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p-5.ts' for reading
+LOG  frame= 2553 fps=248 q=-1.0 size=   71936kB time=00:01:42.14 bitrate=5769.3kbits/s speed=9.92x
+LOG  frame= 2827 fps=262 q=-1.0 size=   77824kB time=00:01:53.08 bitrate=5637.7kbits/s speed=10.5x
+LOG  frame= 3197 fps=281 q=-1.0 size=   87808kB time=00:02:07.88 bitrate=5624.8kbits/s speed=11.2x
+LOG  frame= 3392 fps=287 q=-1.0 Lsize=   94057kB time=00:02:15.74 bitrate=5676.2kbits/s speed=11.5x
+LOG  video:91903kB audio:2121kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.035230%
+LOG  frame= 3392 fps=287 q=-1.0 Lsize=N/A time=00:02:15.74 bitrate=N/A speed=11.5x
+LOG  video:91903kB audio:2121kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
+LOG  SUCCESS
+
+
+https://m3u8.asxe.eu.org/I-love-my-dad/index.m3u8 error
+LOG  ffmpeg version n5.1.2
+LOG   Copyright (c) 2000-2022 the FFmpeg developers
+LOG  
+LOG    built with Apple clang version 14.0.0 (clang-1400.0.29.102)
+LOG    configuration: --cross-prefix=arm64-ios-darwin- --sysroot=/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk --prefix=/Users/taner/Projects/ffmpeg-kit/prebuilt/apple-ios-arm64-simulator/ffmpeg --pkg-config=/opt/homebrew/bin/pkg-config --enable-version3 --arch=aarch64 --cpu=armv8 --target-os=darwin --enable-neon --enable-asm --ar=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ar --cc=clang --cxx=clang++ --as='/Users/taner/Projects/ffmpeg-kit/.tmp/gas-preprocessor.pl -arch aarch64 -- clang -arch arm64 -target arm64-apple-ios12.1-simulator -march=armv8-a+crc+crypto -mcpu=generic -DFFMPEG_KIT_ARM64_SIMULATOR -Wno-unused-function -Wno-deprecated-declarations -fstrict-aliasing -DIOS -DFFMPEG_KIT_BUILD_DATE=20220929 -isysroot /Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk -O2 -mios-simulator-version-min=12.1 -I/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk/usr/include' --ranlib=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib --strip=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip --nm=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm --extra-ldflags='-mios-simulator-version-min=12.1' --disable-autodetect --enable-cross-compile --enable-pic --enable-inline-asm --enable-optimizations --enable-swscale --enable-shared --disable-static --install-name-dir='@rpath' --enable-pthreads --disable-v4l2-m2m --disable-outdev=v4l2 --disable-outdev=fbdev --disable-indev=v4l2 --disable-indev=fbdev --enable-small --disable-xmm-clobber-test --disable-debug --disable-neon-clobber-test --disable-programs --disable-postproc --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-sndio --disable-schannel --disable-securetransport --disable-xlib --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --disable-alsa --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-gmp --enable-gnutls --enable-libmp3lame --enable-libass --enable-libtheora --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libxml2 --enable-libopencore-amrnb --enable-libshine --enable-libspeex --enable-libdav1d --enable-libkvazaar --enable-libx264 --enable-libxvid --enable-libx265 --enable-libvidstab --enable-libilbc --enable-libopus --enable-libsnappy --enable-libsoxr --enable-libtwolame --disable-sdl2 --enable-libvo-amrwbenc --enable-libzimg --disable-openssl --enable-zlib --enable-audiotoolbox --disable-outdev=audiotoolbox --enable-bzlib --enable-videotoolbox --enable-avfoundation --enable-iconv --disable-coreimage --disable-appkit --disable-opencl --disable-opengl --enable-gpl
+LOG    libavutil      57. 28.100 / 57. 28.100
+LOG    libavcodec     59. 37.100 / 59. 37.100
+LOG    libavformat    59. 27.100 / 59. 27.100
+LOG    libavdevice    59.  7.100 / 59.  7.100
+LOG    libavfilter     8. 44.100 /  8. 44.100
+LOG    libswscale      6.  7.100 /  6.  7.100
+LOG    libswresample   4.  7.100 /  4.  7.100
+LOG  [hls @ 0x156f04900] Skip ('#EXT-X-VERSION:6')
+LOG  [hls @ 0x156f04900] Skip ('#EXT-X-INDEPENDENT-SEGMENTS')
+LOG  [hls @ 0x156f04900] Opening 'https://m3u8.asxe.eu.org/1080p.m3u8' for reading
+LOG  [https @ 0x600000020090] HTTP error 404 Not Found
+LOG  [hls @ 0x156f04900] parse_playlist error Server returned 404 Not Found [https://m3u8.asxe.eu.org/1080p.m3u8]
+LOG  [hls @ 0x156f04900] Opening 'https://m3u8.asxe.eu.org/720p.m3u8' for reading
+LOG  [https @ 0x600000020090] HTTP error 404 Not Found
+LOG  [hls @ 0x156f04900] parse_playlist error Server returned 404 Not Found [https://m3u8.asxe.eu.org/720p.m3u8]
+LOG  [hls @ 0x156f04900] Opening 'https://m3u8.asxe.eu.org/540p.m3u8' for reading
+LOG  [https @ 0x600000024000] HTTP error 404 Not Found
+LOG  [hls @ 0x156f04900] parse_playlist error Server returned 404 Not Found [https://m3u8.asxe.eu.org/540p.m3u8]
+LOG  [hls @ 0x156f04900] Empty segment [https://m3u8.asxe.eu.org/1080p.m3u8]
+LOG  [hls @ 0x156f04900] Empty segment [https://m3u8.asxe.eu.org/720p.m3u8]
+LOG  [hls @ 0x156f04900] Empty segment [https://m3u8.asxe.eu.org/540p.m3u8]
+LOG  Input #0, hls, from 'https://m3u8.asxe.eu.org/I-love-my-dad/index.m3u8':
+LOG    Duration:
+LOG  N/A
+LOG  , bitrate:
+LOG  N/A
+LOG  
+LOG    Program 0
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  1998450
+LOG  
+LOG    Program 1
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  687810
+LOG  
+LOG    Program 2
+LOG      Metadata:
+LOG        variant_bitrate :
+LOG  196757
+LOG  
+LOG  Output #0, mp4, to 'file:///Users/eason/Library/Developer/CoreSimulator/Devices/86E29423-3B23-491D-900A-5CA84B87D29E/data/Containers/Data/Application/DFCD02BB-DD68-4403-9D56-B1DCC9963E2C/Documents//0.5522272365262626.mp4':
+LOG  Output file #0 does not contain any stream
+LOG  ERROR

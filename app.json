@@ -1,5 +1,13 @@
 {
   "expo": {
+    "plugins": [
+      [
+        "@config-plugins/ffmpeg-kit-react-native",
+        {
+          "package": "full-gpl"
+        }
+      ]
+    ],
     "name": "react-native-ffmpeg",
     "slug": "react-native-ffmpeg",
     "version": "1.0.0",
@@ -18,13 +26,15 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.monikaceng.reactnativeffmpeg"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "package": "com.monikaceng.reactnativeffmpeg"
     },
     "web": {
       "favicon": "./assets/favicon.png"
