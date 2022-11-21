@@ -12,6 +12,7 @@ import { observer } from "mobx-react-lite"
 import axios from 'axios';
 import Sniffs, { ListData } from '../components/Sniffs'
 import convertAbsoluteUrl from '../utils/convertAbsoluteUrl';
+import { Downloading } from '../stores/DownloadingStore';
 
 const m3u8Parser = require('m3u8-parser')
 const Url = require('url-parse')
@@ -42,16 +43,16 @@ const Webpage = observer(() =>{
   const [inputVal, setInputVal] = useState('')
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
   const [showSniffs, setShowSniffs] = useState(false)
-  const [listData, setListData] = useState<ListData[]>([])
+  const [listDatas, setListData] = useState<ListData[]>([])
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
   const [webTitle, setWebTitle] = useState('')
 
   useEffect(()=>{
     {
-      const url1 = 'https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8'
-      const url2 = 'https://m3u8.asxe.eu.org/I-love-my-dad/720p.m3u8'
-      const url3 = 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p.m3u8';
+      // const url1 = 'https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8'
+      // const url2 = 'https://m3u8.asxe.eu.org/I-love-my-dad/720p.m3u8'
+      // const url3 = 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p.m3u8'
       // ffmpegDL(url1)
       // ffmpegDL(url2)
       // ffmpegDL(url3)
@@ -62,39 +63,60 @@ const Webpage = observer(() =>{
       // }, 2000)
     }
 
-    axios('http://google.com', {method: 'head', timeout: 3_000}).then(({status})=>{
-      // console.log('status', status)
+    axios('https://www.google.com/', {method: 'head', timeout: 3_000}).then(({status})=>{
       if (200===status) {
         setSearchEngine(SEARCH_ENGINE.GOOGLE)
         return
       }
+      // console.log('status', status)
       setSearchEngine(SEARCH_ENGINE.TOUTIAO)
     }).catch(()=>{
-      // console.log('axios catch')
       setSearchEngine(SEARCH_ENGINE.TOUTIAO)
     })
   }, [])
 
   // generate sessionId and add to downloadingStorage
-  function ffmpegDL(url: string) {
+  function ffmpegDL(urlInfo: ListData) {
+    const url = urlInfo.videoUrl
+    /* if url in downloaded database, also ignore */
+    if ( downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
+      return
+    }
     let msg = ''
     FFmpegKit.executeAsync(`-i "${url}" -c copy ${folder}/${Math.random()}.mp4`,
       async session => { // completeCallback
         const returnCode = await session.getReturnCode()
         if (ReturnCode.isSuccess(returnCode)) {
           console.log('SUCCESS', url)
+          /* Generate Cover Inage */
         } else if (ReturnCode.isCancel(returnCode)) {
           console.log('CANCEL', url)
         } else {
           console.log('ERROR', url)
         }
+        const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
+        downloadingStore.setDownloadings(_downloadings)
       }, log => {
+        // console.log(log.getMessage())
         const sessionId = log.getSessionId()
-        if (!sessionIds?.[url]) {
-          setSessionIds(prev=>{
-            prev[url] = sessionId
-            return prev
-          })
+        // if (!sessionIds?.[url]) {
+        //   setSessionIds(prev=>{
+        //     prev[url] = sessionId
+        //     return prev
+        //   })
+        // }
+        if ( sessionId && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
+          downloadingStore.setDownloadings(
+          [...downloadingStore.downloadings,
+            {
+              ffmpegSessionId: sessionId,
+              title: webTitle,
+              sizeBytes: urlInfo.size,
+              duration: urlInfo.duration, // eg: 123.34,
+              progress: 0, // 0-1, 1: 100%
+              videoUrl: urlInfo.videoUrl, // used to avoid repeat download
+            }
+          ])
         }
         msg += log.getMessage()
         const msgLines = msg.split('\n')
@@ -109,7 +131,16 @@ const Webpage = observer(() =>{
           }
         }
         if (duration && time) {
-          console.log(sessionId, (new Date(`1970-01-01T${time}Z`).getTime()/new Date(`1970-01-01T${duration}Z`).getTime()*100).toFixed(2)+'%' )
+          const progress = new Date(`1970-01-01T${time}Z`).getTime()/new Date(`1970-01-01T${duration}Z`).getTime()
+          // console.log(sessionId, (progress*100).toFixed(2)+'%' )
+          let _downloadings: Downloading[] = []
+          for (let downloading of downloadingStore.downloadings || []) {
+            if (downloading.videoUrl===url) {
+              downloading = {...downloading, progress}
+            }
+            _downloadings.push(downloading)
+          }
+          downloadingStore.setDownloadings(_downloadings)
         }
       }
     )
@@ -151,7 +182,7 @@ const Webpage = observer(() =>{
       console.log('contentType', contentType, 'contentLength', sizeBytes)
       if (0===contentType?.trim()?.indexOf('video/')) { // is video file
         console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-        if (listData?.find(item=>{return item.videoUrl===videoUrl})) return
+        if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
         setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
       } else {
         axios.get(videoUrl).then(({data})=>{
@@ -176,7 +207,7 @@ const Webpage = observer(() =>{
                   duration += segment.duration
                 }
                 console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-                if (listData?.find(item=>{return item.videoUrl===videoUrl})) return
+                if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
                 setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
                 // get first sigment file size and calc video size
                 let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
@@ -211,8 +242,8 @@ const Webpage = observer(() =>{
             for (const segment of manifest.segments||[]) {
               duration += segment.duration
             }
-            console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-            if (listData?.find(item=>{return item.videoUrl===videoUrl})) return
+            // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
+            if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
             setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
 
             // get first sigment file size and calc video size
@@ -223,7 +254,7 @@ const Webpage = observer(() =>{
                 const ts1Size = headers?.['content-length'] || headers?.['Content-Length'] || '0'
                 sizeBytes = Number( ts1Size ) * (manifest.segments?.length||0)
                 /* update sizeBytes in listData with videoUrl */
-                console.log('sizeBytes update', sizeBytes)
+                // console.log('sizeBytes update', sizeBytes)
                 setListData(prev=>{
                   let newListData:ListData[] = []
                   for (let item of prev||[]) {
@@ -232,7 +263,7 @@ const Webpage = observer(() =>{
                     }
                     newListData.push(item)
                   }
-                  console.log('newListData', newListData)
+                  // console.log('newListData', newListData)
                   return newListData
                 })
               })
@@ -244,7 +275,7 @@ const Webpage = observer(() =>{
   }
 
   const flingGestureLeft = Gesture.Fling().direction(Directions.RIGHT).onEnd(() => {
-    console.log('Gesture Directions.RIGHT')
+    // console.log('Gesture Directions.RIGHT')
     if (!webViewCanGoBack && webUrl) {
       Alert.alert("Close webpage?", "", [
         {text: "Cancel"},
@@ -326,13 +357,13 @@ const Webpage = observer(() =>{
           `}
         />}
 
-        {(listData?.length||0)>0&&<Pressable style={styles.floatBtn}
+        {(listDatas?.length||0)>0&&<Pressable style={styles.floatBtn}
           onPress={()=>{setShowSniffs(true)}}
         >
-          <Text style={{color: '#ffffff', fontWeight: 'bold'}}>{listData?.length}</Text>
+          <Text style={{color: '#ffffff', fontWeight: 'bold'}}>{listDatas?.length}</Text>
         </Pressable>}
 
-        {showSniffs&&(listData?.length||0)>0&&<View
+        {showSniffs&&(listDatas?.length||0)>0&&<View
           style={styles.sniffList}
         >
           <Button
@@ -341,7 +372,7 @@ const Webpage = observer(() =>{
               setShowSniffs(false)
             }}
           />
-          <Sniffs listData={listData||[]} download={(e: any)=>{console.log(e)}}/>
+          <Sniffs listData={listDatas||[]} download={(index: number)=>{ffmpegDL(listDatas[index])}}/>
         </View>}
       </View>
     </GestureDetector>

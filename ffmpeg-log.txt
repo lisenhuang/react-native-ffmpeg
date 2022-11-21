@@ -318,3 +318,134 @@ LOG
 LOG  Output #0, mp4, to 'file:///Users/eason/Library/Developer/CoreSimulator/Devices/86E29423-3B23-491D-900A-5CA84B87D29E/data/Containers/Data/Application/DFCD02BB-DD68-4403-9D56-B1DCC9963E2C/Documents//0.5522272365262626.mp4':
 LOG  Output file #0 does not contain any stream
 LOG  ERROR
+
+
+# mp4 file download
+LOG  Loading ffmpeg-kit-react-native.
+LOG  Loaded ffmpeg-kit-react-native-ios-full-gpl-arm64_simulator-5.1.0.
+LOG  ffmpeg version n5.1.2
+LOG   Copyright (c) 2000-2022 the FFmpeg developers
+LOG  
+LOG    built with Apple clang version 14.0.0 (clang-1400.0.29.102)
+LOG    configuration: --cross-prefix=arm64-ios-darwin- --sysroot=/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk --prefix=/Users/taner/Projects/ffmpeg-kit/prebuilt/apple-ios-arm64-simulator/ffmpeg --pkg-config=/opt/homebrew/bin/pkg-config --enable-version3 --arch=aarch64 --cpu=armv8 --target-os=darwin --enable-neon --enable-asm --ar=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ar --cc=clang --cxx=clang++ --as='/Users/taner/Projects/ffmpeg-kit/.tmp/gas-preprocessor.pl -arch aarch64 -- clang -arch arm64 -target arm64-apple-ios12.1-simulator -march=armv8-a+crc+crypto -mcpu=generic -DFFMPEG_KIT_ARM64_SIMULATOR -Wno-unused-function -Wno-deprecated-declarations -fstrict-aliasing -DIOS -DFFMPEG_KIT_BUILD_DATE=20220929 -isysroot /Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk -O2 -mios-simulator-version-min=12.1 -I/Applications/Xcode-v13.4.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator16.0.sdk/usr/include' --ranlib=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib --strip=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip --nm=/Applications/Xcode-v13.4.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm --extra-ldflags='-mios-simulator-version-min=12.1' --disable-autodetect --enable-cross-compile --enable-pic --enable-inline-asm --enable-optimizations --enable-swscale --enable-shared --disable-static --install-name-dir='@rpath' --enable-pthreads --disable-v4l2-m2m --disable-outdev=v4l2 --disable-outdev=fbdev --disable-indev=v4l2 --disable-indev=fbdev --enable-small --disable-xmm-clobber-test --disable-debug --disable-neon-clobber-test --disable-programs --disable-postproc --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-sndio --disable-schannel --disable-securetransport --disable-xlib --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --disable-alsa --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-gmp --enable-gnutls --enable-libmp3lame --enable-libass --enable-libtheora --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libxml2 --enable-libopencore-amrnb --enable-libshine --enable-libspeex --enable-libdav1d --enable-libkvazaar --enable-libx264 --enable-libxvid --enable-libx265 --enable-libvidstab --enable-libilbc --enable-libopus --enable-libsnappy --enable-libsoxr --enable-libtwolame --disable-sdl2 --enable-libvo-amrwbenc --enable-libzimg --disable-openssl --enable-zlib --enable-audiotoolbox --disable-outdev=audiotoolbox --enable-bzlib --enable-videotoolbox --enable-avfoundation --enable-iconv --disable-coreimage --disable-appkit --disable-opencl --disable-opengl --enable-gpl
+LOG    libavutil      57. 28.100 / 57. 28.100
+LOG    libavcodec     59. 37.100 / 59. 37.100
+LOG    libavformat    59. 27.100 / 59. 27.100
+LOG    libavdevice    59.  7.100 / 59.  7.100
+LOG    libavfilter     8. 44.100 /  8. 44.100
+LOG    libswscale      6.  7.100 /  6.  7.100
+LOG    libswresample   4.  7.100 /  4.  7.100
+LOG  Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'https://v96.toutiaovod.com/dbd9367226b148dfb4594f2a7ccec4bc/637baa45/video/tos/cn/tos-cn-ve-4/43bdf84bfc48423698e2f611b7105810/?a=13&ch=0&cr=0&dr=0&net=5&cd=0%7C0%7C1%7C0&cv=1&br=1030&bt=1030&cs=0&ds=3&ft=FqpZnoGUUmfrbdaO0ND1YmAo6kItGhYJHS9eFsZzsrr12ni7t&mime_type=video_mp4&qs=0&rc=Zzc1NzxpZ2VlNzpoPDU2NEBpMzw4aTc6ZjxzZzMzNDczM0AuYTNgYTJhXzExMV8vYjU1YSNlMHBncjRfanBgLS1kLS9zcw%3D%3D&l=2022112123405301020810013211114B24&btag=a0030':
+LOG    Metadata:
+LOG      major_brand     :
+LOG  isom
+LOG  
+LOG      minor_version   :
+LOG  512
+LOG  
+LOG      compatible_brands:
+LOG  isomiso2avc1mp41
+LOG  
+LOG      comment         :
+LOG  vid:v02004g10000cdspm9bc77u4jfs539h0
+LOG  
+LOG      encoder         :
+LOG  Lavf58.76.100
+LOG  
+LOG    Duration:
+LOG  00:00:48.38
+LOG  , start:
+LOG  0.000000
+LOG  , bitrate:
+LOG  1055 kb/s
+LOG  
+LOG    Stream #0:0
+LOG  [0x1]
+LOG  (und)
+LOG  : Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], 921 kb/s
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  12800 tbn
+LOG   (default)
+LOG  
+LOG      Metadata:
+LOG        handler_name    :
+LOG  VideoHandler
+LOG  
+LOG        vendor_id       :
+LOG  [0][0][0][0]
+LOG  
+LOG    Stream #0:1
+LOG  [0x2]
+LOG  (und)
+LOG  : Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 128 kb/s
+LOG   (default)
+LOG  
+LOG      Metadata:
+LOG        handler_name    :
+LOG  SoundHandler
+LOG  
+LOG        vendor_id       :
+LOG  [0][0][0][0]
+LOG  
+LOG  Output #0, mp4, to 'file:///Users/eason/Library/Developer/CoreSimulator/Devices/86E29423-3B23-491D-900A-5CA84B87D29E/data/Containers/Data/Application/1130E764-2F51-4CBC-B35E-BAED2314A3C3/Library/Caches//0.5754413643382763.mp4':
+LOG    Metadata:
+LOG      major_brand     :
+LOG  isom
+LOG  
+LOG      minor_version   :
+LOG  512
+LOG  
+LOG      compatible_brands:
+LOG  isomiso2avc1mp41
+LOG  
+LOG      comment         :
+LOG  vid:v02004g10000cdspm9bc77u4jfs539h0
+LOG  
+LOG      encoder         :
+LOG  Lavf59.27.100
+LOG  
+LOG    Stream #0:0
+LOG  (und)
+LOG  : Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], q=2-31, 921 kb/s
+LOG  ,
+LOG  25 fps,
+LOG  25 tbr,
+LOG  12800 tbn
+LOG   (default)
+LOG  
+LOG      Metadata:
+LOG        handler_name    :
+LOG  VideoHandler
+LOG  
+LOG        vendor_id       :
+LOG  [0][0][0][0]
+LOG  
+LOG    Stream #0:1
+LOG  (und)
+LOG  : Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 128 kb/s
+LOG   (default)
+LOG  
+LOG      Metadata:
+LOG        handler_name    :
+LOG  SoundHandler
+LOG  
+LOG        vendor_id       :
+LOG  [0][0][0][0]
+LOG  
+LOG  Stream mapping:
+LOG    Stream #0:0 -> #0:0
+LOG   (copy)
+LOG  
+LOG    Stream #0:1 -> #0:1
+LOG   (copy)
+LOG  
+LOG  Press [q] to stop, [?] for help
+LOG  frame=    1 fps=0.0 q=-1.0 size=       0kB time=00:00:00.00 bitrate=N/A speed=   0x
+LOG  frame=  541 fps=0.0 q=-1.0 size=    2560kB time=00:00:21.54 bitrate= 973.3kbits/s speed=42.1x
+LOG  frame=  929 fps=917 q=-1.0 size=    4608kB time=00:00:37.07 bitrate=1018.1kbits/s speed=36.6x
+LOG  frame= 1209 fps=906 q=-1.0 Lsize=    6232kB time=00:00:48.38 bitrate=1055.2kbits/s speed=36.2x
+LOG  video:5438kB audio:757kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.603833%
+LOG  frame= 1209 fps=904 q=-1.0 Lsize=N/A time=00:00:48.38 bitrate=N/A speed=36.2x
+LOG  video:5438kB audio:757kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
