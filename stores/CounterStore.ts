@@ -1,6 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
-export class CounterStore {
+export default class CounterStore {
   constructor() {
     makeObservable(this)
   }

@@ -2,39 +2,84 @@
  * show Downloading from mobx data
  * show Downloaded from database
  */
-import { Button, Text, View, FlatList } from 'react-native'
+import { Button, Text, View, FlatList, Image, Alert, Pressable } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Downloading } from '../stores/DownloadingStore'
+import fileSizeFormat from '../utils/fileSizeFormat'
+import durationFormat from '../utils/durationFormat'
+import { FFmpegKit } from 'ffmpeg-kit-react-native'
+import { Downloaded } from '../stores/DownloadedStore'
+import { useNavigation } from '@react-navigation/native'
+import * as FileSystem from 'expo-file-system'
+import { folder } from './Webpage'
+import { SwipeListView } from 'react-native-swipe-list-view'
+import { CameraRoll } from "@react-native-camera-roll/camera-roll"
+import Toast from 'react-native-root-toast'
 
 let mockDownloadings: Downloading[] = []
-
 for (let i=1; i<16; i++) {
   mockDownloadings.push({
     ffmpegSessionId: 0,
-    title: `Title ${i}`,
+    title: `TitleTitleTitleTitleTitleTitleTitleTitleTitleTitle ${i}`,
     sizeBytes: 1234567,
     duration: 123,
     progress: 0.66,
     videoUrl: 'string',
+    localStorePath: 'localStorePath'
   })
 }
 
+let mockDownloaded: Downloaded[] = []
+for (let i=1; i<16; i++) {
+  mockDownloaded.push({
+    title: `TitleTitleTitleTitleTitleTitleTitleTitleTitleTitle ${i}`,
+    dlDate: 1669090914000, 
+    sizeBytes: 1234567,
+    duration: 123,
+    coverImg: 'https://reactnative.dev/img/tiny_logo.png',
+    videoLocalUrl: '/aaa/bbb/ccc.mp4',
+    webUrl: 'webUrl',
+    videoRemoteUrl: 'videoRemoteUrl',
+    favorite: 0
+  })
+}
 
 const Download = observer(() =>{
   const downloadingStorage = useStore('downloadingStore')
+  const downloadedStore = useStore('downloadedStore')
+  const sqliteStore = useStore('sqliteStore')
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloading')
+  const [downloadeds, setDownloadeds] = useState<(Downloaded&{key: string})[]>([])
+
+  const closeRow = (rowMap: any, rowKey: any) => {
+    if (rowMap[rowKey]) {
+        rowMap[rowKey].closeRow();
+    }
+  }
+
+  useEffect(()=>{
+    // console.log('downloadedStore.downloadeds', downloadedStore.downloadeds)
+    let _downloadeds = []
+    for (const key in downloadedStore.downloadeds || []) {
+      _downloadeds.push({...downloadedStore.downloadeds[key],
+        key
+      })
+    }
+    setDownloadeds(_downloadeds)
+  }, [JSON.stringify(downloadedStore.downloadeds||[])])
+
   return (
-    <View>
+    <View style={{flex: 1}}>
       <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}}>
         <Button
-          title='Downloading'
+          title='Downloading⬇️'
           color={selected==='downloading'?'':'#aaaaaa'}
           onPress={()=>setSelected('downloading')}
         />
         <Button
-          title='Downloaded'
+          title='Downloaded✅'
           color={selected==='downloaded'?'':'#aaaaaa'}
           onPress={()=>setSelected('downloaded')}
         />
@@ -42,27 +87,176 @@ const Download = observer(() =>{
 
       {selected==='downloading'&&
         <FlatList 
-          data={downloadingStorage.downloadings} 
+          data={ downloadingStorage.downloadings } // downloadingStorage.downloadings || mockDownloadings
           renderItem={({item}) => <DownloadingItem dling={item} />}
           style={{marginBottom: 32}}
         />
+      }
+      {selected==='downloaded'&&downloadedStore.downloadeds.length>0&&
+        <View style={{marginBottom: 80}}>
+          <SwipeListView
+            data={downloadeds}
+            renderItem={ (data, rowMap) => (
+              <DownloadedItem dled={data.item} />
+            )}
+            renderHiddenItem={ (data, rowMap) => (
+              <View style={{
+                display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10, flex: 1,
+                backgroundColor: '#ff0000'
+              }}>
+                <Pressable style={{backgroundColor: '#ff0000', justifyContent: 'center', paddingHorizontal: 5}}
+                  onPress={()=>{
+                    rowMap[data.item.key]?.closeRow()
+                    Alert.alert('Delete', data.item.title, [
+                      {text: "Cancel", style: "cancel"},
+                      {text: "OK", onPress: () => {
+                          const videoLocalUrl = data.item.videoLocalUrl
+                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = '${videoLocalUrl}' LIMIT 1`, results=>{
+                            FileSystem.deleteAsync(videoLocalUrl)
+                            FileSystem.deleteAsync(data.item.coverImg)
+                            const downloadeds = downloadedStore.downloadeds?.filter(item=>{return item.videoLocalUrl!==videoLocalUrl})
+                            downloadedStore.setDownloadeds(downloadeds)
+                          })
+                        }
+                      }
+                    ])
+                  }}
+                >
+                  <Text>Delete</Text>
+                </Pressable>
+                <Pressable style={{backgroundColor: '#00ff00', justifyContent: 'center', paddingHorizontal: 5}}
+                  onPress={()=>{
+                    rowMap[data.item.key]?.closeRow()
+                    const videoLocalUrl = data.item.videoLocalUrl
+                    const _favorite = data.item.favorite?0:1
+                    const sql = `UPDATE videos SET favorite=${_favorite} WHERE videoLocalUrl = '${videoLocalUrl}' LIMIT 1`
+                    console.log('sql', sql)
+                    sqliteStore.exec(sql, results=>{
+                      let downloadeds:Downloaded[] = []
+                      for (const downloaded of downloadedStore.downloadeds || []) {
+                        let favorite = downloaded.favorite
+                        if (downloaded.videoLocalUrl===videoLocalUrl) {
+                          favorite = 1===favorite?0:1
+                        }
+                        downloadeds.push({...downloaded, favorite})
+                      }
+                      downloadedStore.setDownloadeds(downloadeds)
+                    })
+                  }}
+                >
+                  {1===data.item.favorite&&<Text>Cancel</Text>}
+                  <Text>Favorite</Text>
+                </Pressable>
+                <Pressable style={{backgroundColor: '#0000ff', justifyContent: 'center', paddingHorizontal: 5}}
+                  onPress={()=>{
+                    rowMap[data.item.key]?.closeRow()
+                    const videoLocalUrl = data.item.videoLocalUrl
+                    CameraRoll.save(videoLocalUrl).then(()=>{
+                      Toast.show('Saved to album', {
+                        duration: Toast.durations.SHORT,
+                        position: Toast.positions.CENTER
+                      })
+                    })
+                  }}
+                >
+                  <Text>Save</Text>
+                </Pressable>
+              </View>
+            )}
+            leftOpenValue={0}
+            rightOpenValue={-160}
+          />
+          <Button
+            title="Delete ALL"
+            onPress={()=>{
+              Alert.alert('Delete', 'All video downloaded?', [
+                {text: "Cancel", style: "cancel"},
+                {text: "OK", onPress: () => {
+                    FileSystem.deleteAsync(folder).then(()=>{
+                      FileSystem.makeDirectoryAsync(folder)
+                    })
+                    sqliteStore.exec('DELETE FROM videos', results=>{
+                      console.log('delete all', results)
+                      downloadedStore.setDownloadeds([])
+                    })
+                  }
+                }
+              ])
+            }}
+          />
+        </View>
       }
     </View>
   )
 })
 export default Download
 
-function DownloadingItem(props: {
+const DownloadingItem = observer((props: {
   dling: Downloading
-}) {
+}) => {
+  const title = props.dling.title?.trim()||`Video-${props.dling.ffmpegSessionId}`
+  const downloadingStore = useStore('downloadingStore')
   return (
-<View style={{backgroundColor: '#ffffff', marginBottom: 10, padding: 10}}>
-  <Text style={{fontWeight: 'bold'}}>{props.dling.title}</Text>
-  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-    <Text>{props.dling.progress}</Text>
-    <Text style={{marginHorizontal: 10}}>{props.dling.sizeBytes}</Text>
-    <Text>{props.dling.duration}</Text>
+<View style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
+  <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
+    <Text style={{fontWeight: 'bold'}} numberOfLines={1}>{title}</Text>
+    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+      <Text>{(props.dling.progress*100).toFixed(0)}%</Text>
+      <Text style={{marginHorizontal: 10}}>{fileSizeFormat(props.dling.sizeBytes)}</Text>
+      <Text>{durationFormat(props.dling.duration)}</Text>
+    </View>
   </View>
+  <Button
+    title='Cancel'
+    onPress={()=>{
+      Alert.alert('Stop this downloading?', title, [
+        {text: "Cancel", style: "cancel"},
+        {text: "Yes", onPress:()=>{
+          FFmpegKit.cancel(props.dling.ffmpegSessionId||-1).finally(()=>{
+            FileSystem.deleteAsync(props.dling.localStorePath)
+          })
+        }}
+      ])
+    }}
+  />
 </View>
+  )
+})
+
+function DownloadedItem(props: {
+  dled: Downloaded
+}) {
+  const navigation = useNavigation()
+  return (
+<Pressable 
+  style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
+  onPress={()=>{
+    console.log(props.dled.videoLocalUrl)
+    navigation.navigate("video-player" as never, {
+      videoLocalUrl: props.dled.videoLocalUrl,
+      title: props.dled.title
+    } as never)
+  }}
+>
+  <Image
+    style={{height: 45, width: 80}}
+    source={{
+      uri: props.dled.coverImg,
+    }}
+  />
+  <View style={{marginHorizontal: 10, justifyContent: 'center', width: 0, flexGrow: 1}}>
+    <Text 
+      style={{fontWeight: 'bold', marginBottom: 8}} 
+      numberOfLines={1}
+    >
+      {props.dled.favorite?'⭐️':''}{props.dled.title?.trim()}
+    </Text>
+    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+      <Text>{fileSizeFormat(props.dled.sizeBytes)}</Text>
+      <Text style={{marginHorizontal: 10}}>{durationFormat(props.dled.duration)}</Text>
+      <Text>{new Date(props.dled.dlDate).toLocaleDateString()}</Text>
+    </View>
+  </View>
+</Pressable>
   )
 }

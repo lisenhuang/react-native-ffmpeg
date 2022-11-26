@@ -1,8 +1,13 @@
 import { FlatList, Text, View, Button } from 'react-native'
+import durationFormat from '../utils/durationFormat'
+import fileSizeFormat from '../utils/fileSizeFormat'
 export type ListData = {
   size: number, 
   duration: number,
-  videoUrl: string
+  videoUrl: string,
+  isM3u8?: boolean, // used to calc process of mp4 or m3u8
+  webUrl: string,
+  webTitle: string
 }
 
 const Sniffs = (props: {
@@ -25,11 +30,10 @@ const Sniffs = (props: {
               onPress={()=>props.download(index)}
             />
           </View>
-          <View>
+          <View style={{width: 0, flexGrow: 1}}>
             <Text 
               style={{fontSize: 16, fontWeight: 'bold', width:'100%'}}
               numberOfLines={1}
-              ellipsizeMode='tail'
             >Video-{index+1}</Text>
             <View style={{
               display: 'flex', flexDirection: 'row'
@@ -45,21 +49,3 @@ const Sniffs = (props: {
 }
 
 export default Sniffs
-
-function fileSizeFormat(bytes: number): string {
-  const gigabytes = bytes/1024/1024/1024
-  const megabytes = bytes/1024/1024
-  if (gigabytes>1) {
-    return `${gigabytes.toFixed(2)}GB`
-  } else {
-    return `${megabytes.toFixed(2)}MB`
-  }
-}
-
-function durationFormat(duration: number): string {
-  if (duration<1) return ''
-  const hour = Math.floor(duration/3600)
-  const minute = Math.floor( (duration-hour*3600)/60 )
-  const second = Math.ceil(duration%60)
-  return `${hour}:${minute}:${second}`
-}

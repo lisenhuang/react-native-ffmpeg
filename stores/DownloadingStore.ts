@@ -7,6 +7,7 @@ export type Downloading = {
   duration: number // eg: 123.34,
   progress: number, // 0-1, 1: 100%
   videoUrl: string, // used to avoid repeat download
+  localStorePath: string
 }
 
 export class DownloadingStore {

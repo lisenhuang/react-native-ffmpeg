@@ -1,9 +1,9 @@
 /**
  * try to access google.com, if success, use google search, otherwise, use toutiao search
  */
-import { Text, View, TextInput, Button, Alert, Pressable, StyleSheet } from 'react-native'
+import { Text, View, TextInput, Button, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, Dimensions } from 'react-native'
 import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -13,9 +13,13 @@ import axios from 'axios';
 import Sniffs, { ListData } from '../components/Sniffs'
 import convertAbsoluteUrl from '../utils/convertAbsoluteUrl';
 import { Downloading } from '../stores/DownloadingStore';
+import { useNavigation } from '@react-navigation/native';
+import Toast from 'react-native-root-toast'
+import fileSizeFormat from '../utils/fileSizeFormat';
+import jsInsert from '../utils/js-inserted';
 
 const m3u8Parser = require('m3u8-parser')
-const Url = require('url-parse')
+const windowWidth = Dimensions.get('window').width
 
 const domainSuffixs = [
   'com', 'net', 'org', 'cn', 'co', 'top', 'cc'
@@ -30,16 +34,26 @@ for (let i=0; i<8; i++) {
   listDataMock.push({
     size: Math.random()*1024*1024*1024, 
     duration: Math.random()*3600,
-    videoUrl: 'http://techslides.com/demos/sample-videos/small.mp4'
+    videoUrl: 'http://techslides.com/demos/sample-videos/small.mp4',
+    webTitle: 'webTitle',
+    webUrl: 'webUrl'
   })
 }
 
-const folder = FileSystem.cacheDirectory // https://docs.expo.dev/versions/latest/sdk/filesystem/#filesystemdocumentdirectory
+export const folder = FileSystem.documentDirectory + 'downloads' // https://docs.expo.dev/versions/latest/sdk/filesystem/#filesystemdocumentdirectory
+FileSystem.getInfoAsync(folder).then(res=>{
+  if (!res.exists) {
+    FileSystem.makeDirectoryAsync(folder)
+  }
+})
 
 const Webpage = observer(() =>{
+  const navigation = useNavigation()
   const downloadingStore = useStore('downloadingStore')
-  const [sessionIds, setSessionIds] = useState<Record<string, number>>({}) // url->sessionId
-  const [webUrl, setWebviewUrl] = useState<string>() // https://so.toutiao.com/
+  const downloadedStore = useStore('downloadedStore')
+  const sqliteStore = useStore('sqliteStore')
+  const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
+  
   const [inputVal, setInputVal] = useState('')
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
   const [showSniffs, setShowSniffs] = useState(false)
@@ -47,28 +61,22 @@ const Webpage = observer(() =>{
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
   const [webTitle, setWebTitle] = useState('')
+  const [webUrl, setWebUrl] = useState('')
+  const [webviewLoading, setWebviewLoading] = useState(false)
+
+  if (!initWebUrl) {
+    navigation.setOptions({headerTitle: 'Home', headerLeft: null, headerRight: null})
+  } else {
+    navigation.setOptions({headerLeft: ()=>(<Button title='Home' onPress={goHome} />)})
+    navigation.setOptions({headerRight: ()=>(<Button title='Favorite' />)})
+  }
 
   useEffect(()=>{
-    {
-      // const url1 = 'https://m3u8.asxe.eu.org/I-love-my-dad/540p.m3u8'
-      // const url2 = 'https://m3u8.asxe.eu.org/I-love-my-dad/720p.m3u8'
-      // const url3 = 'https://m3u8.asxe.eu.org/I-love-my-dad/1080p.m3u8'
-      // ffmpegDL(url1)
-      // ffmpegDL(url2)
-      // ffmpegDL(url3)
-      // setTimeout(()=>{
-      //   if (sessionIds?.[url3]) { // FFmpegKit.cancel(undefined) will cancel all
-      //     FFmpegKit.cancel(sessionIds?.[url3])
-      //   }
-      // }, 2000)
-    }
-
-    axios('https://www.google.com/', {method: 'head', timeout: 3_000}).then(({status})=>{
+    axios('https://www.google.com/', {method: 'head', timeout: 5_000}).then(({status})=>{
       if (200===status) {
         setSearchEngine(SEARCH_ENGINE.GOOGLE)
         return
       }
-      // console.log('status', status)
       setSearchEngine(SEARCH_ENGINE.TOUTIAO)
     }).catch(()=>{
       setSearchEngine(SEARCH_ENGINE.TOUTIAO)
@@ -77,34 +85,98 @@ const Webpage = observer(() =>{
 
   // generate sessionId and add to downloadingStorage
   function ffmpegDL(urlInfo: ListData) {
+    let duration = urlInfo.duration
     const url = urlInfo.videoUrl
     /* if url in downloaded database, also ignore */
-    if ( downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
+    if (downloadingStore.downloadings.find(item=>{return item.videoUrl===url})) {
+      Toast.show('This video is downloading', {
+        duration: Toast.durations.SHORT,
+        position: Toast.positions.CENTER
+      })
+      return
+    }
+    if (downloadedStore.downloadeds.find(item=>{return item.videoRemoteUrl===url})) {
+      Toast.show('This video has been downloaded', {
+        duration: Toast.durations.SHORT,
+        position: Toast.positions.CENTER
+      })
       return
     }
     let msg = ''
-    FFmpegKit.executeAsync(`-i "${url}" -c copy ${folder}/${Math.random()}.mp4`,
+    const videoLocalUrl = `${folder}/${Math.random()}.mp4`
+    let noticeDownloadStart = false
+    const headers = `\
+      -headers "user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36" \
+      -headers "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9" \
+      -headers "accept-encoding: gzip, deflate, br" \
+      -headers "accept-language: zh-CN,zh;q=0.9,en;q=0.8" \
+      -headers "referer: ${urlInfo.webUrl}" \
+    `
+    FFmpegKit.executeAsync(`-i "${url}" ${headers} -c copy ${videoLocalUrl}`,
       async session => { // completeCallback
         const returnCode = await session.getReturnCode()
         if (ReturnCode.isSuccess(returnCode)) {
           console.log('SUCCESS', url)
-          /* Generate Cover Inage */
+          FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
+            const coverImg = `${folder}/${Math.random()}.jpg`
+            FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
+              sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
+              VALUES (
+                '${urlInfo.webTitle?.replaceAll(`'`, `"`)}', 
+                ${new Date().getTime()}, 
+                ${res.size||0},
+                ${duration},
+                '${coverImg?.replaceAll(`'`, `"`)}', 
+                '${videoLocalUrl?.replaceAll(`'`, `"`)}',
+                '${urlInfo.webUrl?.replaceAll(`'`, `"`)}'
+              )`, (result)=>{
+                console.log(sqliteStore.exec, result)
+                downloadedStore.setDownloadeds([
+                  {
+                    title: urlInfo.webTitle, 
+                    dlDate: new Date().getTime(), 
+                    sizeBytes: res.size||0, 
+                    duration, 
+                    coverImg, 
+                    videoLocalUrl,
+                    webUrl: urlInfo.webUrl,
+                    videoRemoteUrl: urlInfo.videoUrl,
+                    favorite: 0
+                  },
+                  ...downloadedStore.downloadeds
+                ])
+                Toast.show('A video downloaded', {
+                  duration: Toast.durations.SHORT,
+                  position: Toast.positions.CENTER
+                })
+              })
+            })
+          })
         } else if (ReturnCode.isCancel(returnCode)) {
           console.log('CANCEL', url)
+          Toast.show('A download canceled', {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.CENTER
+          })
         } else {
           console.log('ERROR', url)
+          Toast.show('A download failed', {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.BOTTOM
+          })
         }
         const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
         downloadingStore.setDownloadings(_downloadings)
       }, log => {
-        // console.log(log.getMessage())
+        if (!noticeDownloadStart) {
+          noticeDownloadStart = true
+          Toast.show('Download start', {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.CENTER
+          })
+        }
+        // console.log(new Date(), log.getMessage())
         const sessionId = log.getSessionId()
-        // if (!sessionIds?.[url]) {
-        //   setSessionIds(prev=>{
-        //     prev[url] = sessionId
-        //     return prev
-        //   })
-        // }
         if ( sessionId && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
           downloadingStore.setDownloadings(
           [...downloadingStore.downloadings,
@@ -112,26 +184,28 @@ const Webpage = observer(() =>{
               ffmpegSessionId: sessionId,
               title: webTitle,
               sizeBytes: urlInfo.size,
-              duration: urlInfo.duration, // eg: 123.34,
+              duration, // eg: 123.34,
               progress: 0, // 0-1, 1: 100%
               videoUrl: urlInfo.videoUrl, // used to avoid repeat download
+              localStorePath: videoLocalUrl
             }
           ])
         }
         msg += log.getMessage()
         const msgLines = msg.split('\n')
-        let duration = ''
+        let durationString = ''
         let time = ''
         for (const key in msgLines||[]) {
           const line = msgLines[key]
           if (line.includes('Duration:')) {
-            duration = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
+            durationString = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
           } else if (line.includes('time=')) {
             time = line.split('time=')?.[1]?.split(' ')[0]?.trim()
           }
         }
-        if (duration && time) {
-          const progress = new Date(`1970-01-01T${time}Z`).getTime()/new Date(`1970-01-01T${duration}Z`).getTime()
+        duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
+        if (duration>0 && time && urlInfo.isM3u8) {
+          const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
           // console.log(sessionId, (progress*100).toFixed(2)+'%' )
           let _downloadings: Downloading[] = []
           for (let downloading of downloadingStore.downloadings || []) {
@@ -142,6 +216,20 @@ const Webpage = observer(() =>{
           }
           downloadingStore.setDownloadings(_downloadings)
         }
+      }, statistics => {
+        // console.log(new Date(), 'getBitrate', statistics.getBitrate(), 'getSize', statistics.getSize(), 'getTime', statistics.getTime(), 'getVideoFrameNumber', statistics.getVideoFrameNumber(), 'getVideoQuality', statistics.getVideoQuality())
+        if (urlInfo.isM3u8) return
+        const progress = statistics.getSize()/urlInfo.size
+        if (progress<=0) return
+        // console.log(new Date(), progress)
+        let _downloadings: Downloading[] = []
+        for (let downloading of downloadingStore.downloadings || []) {
+          if (downloading.videoUrl===url) {
+            downloading = {...downloading, progress, duration}
+          }
+          _downloadings.push(downloading)
+        }
+        downloadingStore.setDownloadings(_downloadings)
       }
     )
   }
@@ -149,28 +237,35 @@ const Webpage = observer(() =>{
   const btnSearchPress = () =>{
     const inputValue = inputVal?.trim()
     if (new RegExp('^https?://').test(inputValue.toLowerCase())) {
-      setWebviewUrl(inputValue)
+      setInitWebviewUrl(inputValue)
       return
     }
     const splited = inputValue.split('.')
     if ( splited.length>1 &&  domainSuffixs.includes( splited.pop()?.toLowerCase()||'' )) {
-      setWebviewUrl(`http://${inputValue}`)
+      setInitWebviewUrl(`http://${inputValue}`)
       return
     }
-    setWebviewUrl(`${searchEngine}${inputValue}`)
+    setInitWebviewUrl(`${searchEngine}${inputValue}`)
   }
 
   function postMessageHandler(message: string) {
+    console.log('postMessageHandler', message)
     if (!message) return
     if (postedMsgs.includes(message)) return
     setPostMsgs(prev=>[...prev, message])
-    console.log(new Date(), typeof message, message)
-    let msgJson: {title?: string, video?: string} = {} // title just used for test
+    // console.log(new Date(), typeof message, message)
+    let msgJson: {title?: string, video?: string, url?:string, from?: string} = {} // title just used for test
     try {
       msgJson = JSON.parse(message)
     } catch(e){}
+    const title = msgJson?.title?.trim()
+    if (title) {
+      setWebTitle(title)
+      navigation.setOptions({headerTitle: title})
+    }
     const videoUrl = msgJson?.video?.trim()
-    if (!videoUrl) return
+    // console.log('videoUrl', videoUrl)
+    if (!videoUrl || 0===videoUrl?.toLowerCase()?.indexOf('blob:')) return
     // get header to detect if it is a video or m3u8
     axios(
       videoUrl,
@@ -179,18 +274,18 @@ const Webpage = observer(() =>{
       const contentType = headers?.['content-type'] || headers?.['Content-Type']
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
       let duration = 0
-      console.log('contentType', contentType, 'contentLength', sizeBytes)
+      // console.log('contentType', contentType, 'contentLength', sizeBytes)
       if (0===contentType?.trim()?.indexOf('video/')) { // is video file
-        console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
+        // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
         if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
-        setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
+        setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}])
       } else {
         axios.get(videoUrl).then(({data})=>{
           let parser = new m3u8Parser.Parser()
           parser.push(data)
           parser.end()
           let manifest = parser.manifest
-          console.log(JSON.stringify(manifest))
+          // console.log(JSON.stringify(manifest))
           if ((manifest.playlists?.length||0)>0) {
             let m3u8Uri = manifest.playlists[0].uri
             if (!m3u8Uri) return
@@ -201,14 +296,14 @@ const Webpage = observer(() =>{
                 parser.push(data)
                 parser.end()
                 manifest = parser.manifest
-                console.log('m3u8 in list', JSON.stringify(manifest))
+                // console.log('m3u8 in list', JSON.stringify(manifest))
                 // calc total duration
                 for (const segment of manifest.segments||[]) {
                   duration += segment.duration
                 }
-                console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
+                // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
                 if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
-                setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
+                setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
                 // get first sigment file size and calc video size
                 let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
                 if (tsUrl0) {
@@ -217,7 +312,7 @@ const Webpage = observer(() =>{
                     const ts1Size = headers?.['content-length'] || headers?.['Content-Length'] || '0'
                     sizeBytes = Number( ts1Size ) * (manifest.segments?.length||0)
                     /* update sizeBytes in listData with videoUrl */
-                    console.log('sizeBytes update', sizeBytes)
+                    // console.log('sizeBytes update', sizeBytes)
                     setListData(prev=>{
                       let newListData:ListData[] = []
                       for (let item of prev||[]) {
@@ -226,7 +321,7 @@ const Webpage = observer(() =>{
                         }
                         newListData.push(item)
                       }
-                      console.log('newListData', newListData)
+                      // console.log('newListData', newListData)
                       return newListData
                     })
                   })
@@ -244,7 +339,7 @@ const Webpage = observer(() =>{
             }
             // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
             if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
-            setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl }])
+            setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
 
             // get first sigment file size and calc video size
             let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
@@ -269,23 +364,31 @@ const Webpage = observer(() =>{
               })
             }
           }
+        }).catch(e=>{
+          console.error('Axios error get videoUrl', videoUrl, e)
         })
       }
+    }).catch(e=>{
+      console.error('Axios error get HEAD', videoUrl, e)
     })
   }
 
   const flingGestureLeft = Gesture.Fling().direction(Directions.RIGHT).onEnd(() => {
-    // console.log('Gesture Directions.RIGHT')
-    if (!webViewCanGoBack && webUrl) {
-      Alert.alert("Close webpage?", "", [
-        {text: "Cancel"},
-        {text: "YES", onPress: () => {
-          setWebviewUrl(undefined)
-          handleWrbUrlChange()
-        }}
-      ])
+    console.log('Gesture Directions.RIGHT')
+    if (!webViewCanGoBack && initWebUrl) {
+      goHome()
     }
   })
+
+  function goHome() {
+    Alert.alert("Close webpage?", "", [
+      {text: "Cancel"},
+      {text: "YES", onPress: () => {
+        setInitWebviewUrl(undefined)
+        handleWrbUrlChange()
+      }}
+    ])
+  }
 
   function handleWrbUrlChange() {
     setListData([])
@@ -295,11 +398,11 @@ const Webpage = observer(() =>{
 
   return (
     <GestureDetector gesture={flingGestureLeft}>
-      <View style={{ flex: 1, justifyContent: 'center'}}>
-        {!webUrl&&<><View style={styles.inputContainer}>
+      <Pressable onPress={()=>Keyboard.dismiss()} style={{ flex: 1, justifyContent: 'center'}}>
+        {!initWebUrl&&<><View style={styles.inputContainer}>
           <TextInput
             style={{width: '100%'}}
-            placeholder='input URL'
+            placeholder='input URL or keywords'
             value={inputVal}
             autoCapitalize="none"
             onChangeText={setInputVal}
@@ -309,52 +412,35 @@ const Webpage = observer(() =>{
             onSubmitEditing={btnSearchPress}
           />
           </View>
-          <Button
-          title='Search'
-          onPress={btnSearchPress}
-        /></>}
+          <View style={{alignSelf: 'center'}}>
+            <Button
+              title='Search'
+              onPress={btnSearchPress}
+            />
+          </View>
+        </>}
 
-        {webUrl&&<WebView
-          source={{ uri: webUrl }}
+        {initWebUrl&&<WebView
+          // userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1'
+          onLoadStart={()=>{setWebviewLoading(true)}}
+          onLoadEnd={()=>{setWebviewLoading(false)}}
+          source={{ uri: initWebUrl }}
           style={{flex:1}}
           useWebKit={true}
           allowsBackForwardNavigationGestures
           allowsInlineMediaPlayback
-          injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
           onNavigationStateChange={(navState)=>{
-            setWebTitle(navState.title||'')
+            setWebTitle(navState.title||'Video')
+            navigation.setOptions({headerTitle: navState.title||'Home'})
+            setWebUrl(navState.url)
             handleWrbUrlChange()
             setWebViewCanGoBack(navState.canGoBack)
           }}
           onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
-          injectedJavaScriptBeforeContentLoaded = {`
-            setInterval(()=>{
-              const titleNode = document.querySelector('title')
-              if (window===window.parent) {
-                // window.ReactNativeWebView?.postMessage(JSON.stringify({title: titleNode.innerText}))
-              } else {
-                // window.parent?.postMessage(JSON.stringify({title: titleNode.innerText}), '*')
-              }
-              const videoElems = document.querySelectorAll('video')
-              for (const videoElem of videoElems || []) {
-                if (window===window.parent) {
-                  window.ReactNativeWebView?.postMessage(JSON.stringify({video: videoElem.src}))
-                } else {
-                  window.parent?.postMessage(JSON.stringify({video: videoElem.src}), '*')
-                }
-                for (const courceElem of videoElem.getElementsByTagName('source') || []) {
-                  if (window===window.parent) {
-                    window.ReactNativeWebView?.postMessage(JSON.stringify({video: courceElem.src}))
-                  } else {
-                    window.parent?.postMessage(JSON.stringify({video: courceElem.src}), '*')
-                  }
-                }
-              }
-            }, 1000)
-            window.addEventListener('message', (e)=>{
-              window.ReactNativeWebView?.postMessage(e.data)
-            }, false)
-          `}
+          injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
+          injectedJavaScriptBeforeContentLoaded = {jsInsert}
+          injectedJavaScriptForMainFrameOnly={false}
+          injectedJavaScript = {''}
         />}
 
         {(listDatas?.length||0)>0&&<Pressable style={styles.floatBtn}
@@ -372,9 +458,21 @@ const Webpage = observer(() =>{
               setShowSniffs(false)
             }}
           />
-          <Sniffs listData={listDatas||[]} download={(index: number)=>{ffmpegDL(listDatas[index])}}/>
+          <Sniffs listData={listDatas||[]} download={(index: number)=>{
+            Alert.alert('Download it?', 
+            `${fileSizeFormat(listDatas[index].size)}`, [
+              {text: "Cancel"},
+              {text: "YES", onPress: () => {
+                ffmpegDL(listDatas[index])
+              }}
+            ])
+          }}/>
         </View>}
-      </View>
+        
+        {initWebUrl&&webviewLoading&&
+          <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10, width: 20}}/>
+        }
+      </Pressable>
     </GestureDetector>
   )
 })
