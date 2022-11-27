@@ -5,7 +5,8 @@
     "start": "npx expo start --dev-client",
     "android": "npx expo run:android",
     "ios": "npx expo run:ios",
-    "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios'"
+    "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios' --assets-dest='ios'",
+    "run:ios": "react-native run-ios"
   },
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "4.0.0",
@@ -19,12 +20,12 @@
     "expo": "~47.0.8",
     "expo-av": "^13.0.1",
     "expo-build-properties": "0.4.1",
+    "expo-screen-orientation": "^5.0.1",
     "expo-splash-screen": "~0.17.5",
     "expo-sqlite": "~11.0.0",
     "expo-status-bar": "~1.4.2",
     "ffmpeg-kit-react-native": "5.1.0",
     "m3u8-parser": "^6.0.0",
-    "metro-core": "^0.73.3",
     "mobx": "^6.7.0",
     "mobx-react-lite": "^3.4.0",
     "react": "18.1.0",

@@ -72,7 +72,7 @@ const Webpage = observer(() =>{
   }
 
   useEffect(()=>{
-    axios('https://www.google.com/', {method: 'head', timeout: 5_000}).then(({status})=>{
+    axios('https://www.google.com/', {method: 'head', timeout: 5000}).then(({status})=>{
       if (200===status) {
         setSearchEngine(SEARCH_ENGINE.GOOGLE)
         return
@@ -122,13 +122,13 @@ const Webpage = observer(() =>{
             FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
               sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
               VALUES (
-                '${urlInfo.webTitle?.replaceAll(`'`, `"`)}', 
+                '${urlInfo.webTitle?.replace(/\'/g, `"`)}', 
                 ${new Date().getTime()}, 
                 ${res.size||0},
                 ${duration},
-                '${coverImg?.replaceAll(`'`, `"`)}', 
-                '${videoLocalUrl?.replaceAll(`'`, `"`)}',
-                '${urlInfo.webUrl?.replaceAll(`'`, `"`)}'
+                '${coverImg?.replace(/\'/g, `"`)}', 
+                '${videoLocalUrl?.replace(/\'/g, `"`)}',
+                '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
               )`, (result)=>{
                 console.log(sqliteStore.exec, result)
                 downloadedStore.setDownloadeds([
@@ -278,6 +278,7 @@ const Webpage = observer(() =>{
       if (0===contentType?.trim()?.indexOf('video/')) { // is video file
         // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
         if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
+        if (!initWebUrl) return
         setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}])
       } else {
         axios.get(videoUrl).then(({data})=>{
@@ -303,6 +304,7 @@ const Webpage = observer(() =>{
                 }
                 // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
                 if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
+                if (!initWebUrl) return
                 setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
                 // get first sigment file size and calc video size
                 let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
@@ -339,6 +341,7 @@ const Webpage = observer(() =>{
             }
             // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
             if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
+            if (!initWebUrl) return
             setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
 
             // get first sigment file size and calc video size
@@ -398,7 +401,7 @@ const Webpage = observer(() =>{
 
   return (
     <GestureDetector gesture={flingGestureLeft}>
-      <Pressable onPress={()=>Keyboard.dismiss()} style={{ flex: 1, justifyContent: 'center'}}>
+      <View style={{ flex: 1, justifyContent: 'center'}}>
         {!initWebUrl&&<><View style={styles.inputContainer}>
           <TextInput
             style={{width: '100%'}}
@@ -472,7 +475,7 @@ const Webpage = observer(() =>{
         {initWebUrl&&webviewLoading&&
           <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10, width: 20}}/>
         }
-      </Pressable>
+      </View>
     </GestureDetector>
   )
 })
