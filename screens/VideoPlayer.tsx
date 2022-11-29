@@ -29,6 +29,8 @@ const VideoPlayer = () => {
       useNativeControls
       resizeMode={ResizeMode.CONTAIN}
       onFullscreenUpdate={setOrientation}
+      posterSource={ {uri: params.poster} }
+      isMuted={params.muted}
     />
   )
 }
