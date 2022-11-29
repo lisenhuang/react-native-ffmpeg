@@ -223,9 +223,10 @@ const DownloadingItem = observer((props: {
   )
 })
 
-function DownloadedItem(props: {
+const DownloadedItem = observer((props: {
   dled: Downloaded
-}) {
+}) => {
+  const settingStore = useStore('settingStore')
   const navigation = useNavigation()
   return (
 <Pressable 
@@ -234,7 +235,9 @@ function DownloadedItem(props: {
     console.log(props.dled.videoLocalUrl)
     navigation.navigate("video-player" as never, {
       videoLocalUrl: props.dled.videoLocalUrl,
-      title: props.dled.title
+      title: props.dled.title,
+      poster: props.dled.coverImg,
+      muted: settingStore.mute
     } as never)
   }}
 >
@@ -259,4 +262,4 @@ function DownloadedItem(props: {
   </View>
 </Pressable>
   )
-}
+})
