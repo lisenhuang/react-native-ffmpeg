@@ -14,6 +14,8 @@ import { View } from 'react-native'
 import { RootSiblingParent } from 'react-native-root-siblings'
 import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
+import Setting from './screens/Setting'
+
 LogBox.ignoreAllLogs()
 
 
@@ -85,6 +87,7 @@ function Home() {
     <Tab.Navigator>
       <Tab.Screen name='Webpage' component={Webpage} />
       <Tab.Screen name="Downloads" component={Download} />
+      <Tab.Screen name="Setting" component={Setting} />
     </Tab.Navigator>
   )
 }
