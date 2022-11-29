@@ -52,8 +52,9 @@ const Webpage = observer(() =>{
   const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
+  const settingStore = useStore('settingStore')
+
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
-  
   const [inputVal, setInputVal] = useState('')
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
   const [showSniffs, setShowSniffs] = useState(false)
@@ -125,7 +126,7 @@ const Webpage = observer(() =>{
                 '${urlInfo.webTitle?.replace(/\'/g, `"`)}', 
                 ${new Date().getTime()}, 
                 ${res.size||0},
-                ${duration},
+                ${duration||0},
                 '${coverImg?.replace(/\'/g, `"`)}', 
                 '${videoLocalUrl?.replace(/\'/g, `"`)}',
                 '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
@@ -378,6 +379,7 @@ const Webpage = observer(() =>{
 
   const flingGestureLeft = Gesture.Fling().direction(Directions.RIGHT).onEnd(() => {
     console.log('Gesture Directions.RIGHT')
+    Keyboard.dismiss()
     if (!webViewCanGoBack && initWebUrl) {
       goHome()
     }
@@ -401,7 +403,9 @@ const Webpage = observer(() =>{
 
   return (
     <GestureDetector gesture={flingGestureLeft}>
-      <View style={{ flex: 1, justifyContent: 'center'}}>
+      <View 
+        style={{ flex: 1, justifyContent: 'center'}}
+      >
         {!initWebUrl&&<><View style={styles.inputContainer}>
           <TextInput
             style={{width: '100%'}}
@@ -424,7 +428,9 @@ const Webpage = observer(() =>{
         </>}
 
         {initWebUrl&&<WebView
-          // userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1'
+          userAgent={settingStore.pcMode?
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
+            :''}
           onLoadStart={()=>{setWebviewLoading(true)}}
           onLoadEnd={()=>{setWebviewLoading(false)}}
           source={{ uri: initWebUrl }}
@@ -441,7 +447,7 @@ const Webpage = observer(() =>{
           }}
           onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
           injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
-          injectedJavaScriptBeforeContentLoaded = {jsInsert}
+          injectedJavaScriptBeforeContentLoaded = {jsInsert(settingStore.mute, settingStore.removeOnClick)}
           injectedJavaScriptForMainFrameOnly={false}
           injectedJavaScript = {''}
         />}
