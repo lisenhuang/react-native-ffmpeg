@@ -15,6 +15,7 @@ import { RootSiblingParent } from 'react-native-root-siblings'
 import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
+import Dev from './screens/Dev'
 
 LogBox.ignoreAllLogs()
 
@@ -73,6 +74,7 @@ const App = observer(() => {
       <NavigationContainer>
         <Stack.Navigator>
           {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
+          {/* <Stack.Screen name="dev" component={Dev} /> */}
           <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} />
           <Stack.Screen name="video-player" component={VideoPlayer} />
         </Stack.Navigator>
