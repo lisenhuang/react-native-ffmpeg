@@ -14,6 +14,9 @@ export default class SettingStore {
   @observable
   removeOnClick = true
 
+  @observable
+  keepAwake = false
+
   @action
   setMute(mute: boolean) {
     this.mute = mute
@@ -27,5 +30,10 @@ export default class SettingStore {
   @action
   setRemoveOnClick(removeOnClick: boolean) {
     this.removeOnClick = removeOnClick
+  }
+
+  @action
+  setKeepAwake(keepAwake: boolean) {
+    this.keepAwake = keepAwake
   }
 }

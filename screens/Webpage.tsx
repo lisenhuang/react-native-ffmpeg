@@ -17,6 +17,7 @@ import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-root-toast'
 import fileSizeFormat from '../utils/fileSizeFormat';
 import jsInsert from '../utils/js-inserted';
+import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
 
 const m3u8Parser = require('m3u8-parser')
 const windowWidth = Dimensions.get('window').width
@@ -250,7 +251,7 @@ const Webpage = observer(() =>{
   }
 
   function postMessageHandler(message: string) {
-    console.log('postMessageHandler', message)
+    // console.log('postMessageHandler', message)
     if (!message) return
     if (postedMsgs.includes(message)) return
     setPostMsgs(prev=>[...prev, message])
@@ -281,95 +282,17 @@ const Webpage = observer(() =>{
         if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
         if (!initWebUrl) return
         setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}])
-      } else {
-        axios.get(videoUrl).then(({data})=>{
-          let parser = new m3u8Parser.Parser()
-          parser.push(data)
-          parser.end()
-          let manifest = parser.manifest
-          // console.log(JSON.stringify(manifest))
-          if ((manifest.playlists?.length||0)>0) {
-            let m3u8Uri = manifest.playlists[0].uri
-            if (!m3u8Uri) return
-            if (!(new RegExp('^https?://').test(m3u8Uri?.trim()||''))) { // a relative url, need to add domain prefix
-              m3u8Uri = convertAbsoluteUrl(videoUrl, m3u8Uri)
-              axios.get(m3u8Uri).then(({data})=>{
-                parser = new m3u8Parser.Parser()
-                parser.push(data)
-                parser.end()
-                manifest = parser.manifest
-                // console.log('m3u8 in list', JSON.stringify(manifest))
-                // calc total duration
-                for (const segment of manifest.segments||[]) {
-                  duration += segment.duration
-                }
-                // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-                if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
-                if (!initWebUrl) return
-                setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
-                // get first sigment file size and calc video size
-                let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
-                if (tsUrl0) {
-                  tsUrl0 = convertAbsoluteUrl(m3u8Uri, tsUrl0)
-                  axios(tsUrl0, {method: 'HEAD'}).then(({headers})=>{
-                    const ts1Size = headers?.['content-length'] || headers?.['Content-Length'] || '0'
-                    sizeBytes = Number( ts1Size ) * (manifest.segments?.length||0)
-                    /* update sizeBytes in listData with videoUrl */
-                    // console.log('sizeBytes update', sizeBytes)
-                    setListData(prev=>{
-                      let newListData:ListData[] = []
-                      for (let item of prev||[]) {
-                        if (item.videoUrl===videoUrl) {
-                          item = {...item, size: sizeBytes}
-                        }
-                        newListData.push(item)
-                      }
-                      // console.log('newListData', newListData)
-                      return newListData
-                    })
-                  })
-                }
-              }).catch((e)=>{
-                console.error('get m3u8 in list error', m3u8Uri)
-              })
-            }
-          } else if (0===(manifest.segments?.length||0)) {
-            return
-          } else {
-            // calc total duration
-            for (const segment of manifest.segments||[]) {
-              duration += segment.duration
-            }
-            // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-            if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
-            if (!initWebUrl) return
-            setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, isM3u8: true, webTitle, webUrl }])
-
-            // get first sigment file size and calc video size
-            let tsUrl0 = manifest.segments?.[0]?.uri?.trim()
-            if (tsUrl0) {
-              tsUrl0 = convertAbsoluteUrl(videoUrl, tsUrl0)
-              axios(tsUrl0, {method: 'HEAD'}).then(({headers})=>{
-                const ts1Size = headers?.['content-length'] || headers?.['Content-Length'] || '0'
-                sizeBytes = Number( ts1Size ) * (manifest.segments?.length||0)
-                /* update sizeBytes in listData with videoUrl */
-                // console.log('sizeBytes update', sizeBytes)
-                setListData(prev=>{
-                  let newListData:ListData[] = []
-                  for (let item of prev||[]) {
-                    if (item.videoUrl===videoUrl) {
-                      item = {...item, size: sizeBytes}
-                    }
-                    newListData.push(item)
-                  }
-                  // console.log('newListData', newListData)
-                  return newListData
-                })
-              })
-            }
+      } else { // is m3u8 url
+        getM3u8UrlInfos(videoUrl).then(res=>{
+          for (const m3u8Info of res) {
+            // console.log(m3u8Info.url)
+            setListData(prev=>{
+              if (!prev.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) {
+                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: webTitle, webUrl}]
+              }
+              return prev
+            })
           }
-        }).catch(e=>{
-          console.error('Axios error get videoUrl', videoUrl, e)
         })
       }
     }).catch(e=>{
@@ -452,13 +375,13 @@ const Webpage = observer(() =>{
           injectedJavaScript = {''}
         />}
 
-        {(listDatas?.length||0)>0&&<Pressable style={styles.floatBtn}
+        {initWebUrl&&<Pressable style={styles.floatBtn}
           onPress={()=>{setShowSniffs(true)}}
         >
           <Text style={{color: '#ffffff', fontWeight: 'bold'}}>{listDatas?.length}</Text>
         </Pressable>}
 
-        {showSniffs&&(listDatas?.length||0)>0&&<View
+        {showSniffs&&<View
           style={styles.sniffList}
         >
           <Button

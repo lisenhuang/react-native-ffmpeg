@@ -16,7 +16,7 @@ const Sniffs = (props: {
 }) => {
   return (
     <View>
-      <FlatList
+      {props.listData.length>0&&<FlatList
         data={props.listData}
         renderItem={({item, index}) => <View style={{
           marginBottom: 8, paddingHorizontal: 8,
@@ -38,12 +38,15 @@ const Sniffs = (props: {
             <View style={{
               display: 'flex', flexDirection: 'row'
             }}>
-              <Text style={{marginRight: 8}}>{fileSizeFormat(item.size)}</Text>
-              <Text>{durationFormat(item.duration)}</Text>
+              {item.size>0&&<Text style={{marginRight: 8}}>{fileSizeFormat(item.size)}</Text>}
+              {item.duration>0&&<Text>{durationFormat(item.duration)}</Text>}
             </View>
           </View>
         </View>}
-      />
+      />}
+      {0===props.listData.length&&<View style={{padding: 10}}>
+        <Text>No videos found</Text>
+      </View>}
     </View>
   );
 }
