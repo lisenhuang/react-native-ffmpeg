@@ -10,7 +10,7 @@ export type Downloading = {
   localStorePath: string
 }
 
-export class DownloadingStore {
+export default class DownloadingStore {
   constructor() {
     makeObservable(this)
   }

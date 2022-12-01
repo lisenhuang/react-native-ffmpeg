@@ -54,6 +54,7 @@ const Webpage = observer(() =>{
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const settingStore = useStore('settingStore')
+  const headersStore = useStore('headersStore')
 
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
   const [inputVal, setInputVal] = useState('')
@@ -132,7 +133,7 @@ const Webpage = observer(() =>{
                 '${videoLocalUrl?.replace(/\'/g, `"`)}',
                 '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
               )`, (result)=>{
-                console.log(sqliteStore.exec, result)
+                console.log('sqliteStore.exec', result)
                 downloadedStore.setDownloadeds([
                   {
                     title: urlInfo.webTitle, 
@@ -256,10 +257,21 @@ const Webpage = observer(() =>{
     if (postedMsgs.includes(message)) return
     setPostMsgs(prev=>[...prev, message])
     // console.log(new Date(), typeof message, message)
-    let msgJson: {title?: string, video?: string, url?:string, from?: string} = {} // title just used for test
+    let msgJson: {
+      title?: string, 
+      video?: string, 
+      href?:string, // current webpage url
+      from?: string, // 'src', 'fetch', 'xhr', undefined
+      'user-agent'?: string
+    } = {} // title just used for test
     try {
       msgJson = JSON.parse(message)
     } catch(e){}
+    if (msgJson['user-agent']) {
+      if (!headersStore.headers['user-agent']) {
+        headersStore.updateHeader({'user-agent': msgJson['user-agent']})
+      }
+    }
     const title = msgJson?.title?.trim()
     if (title) {
       setWebTitle(title)
@@ -271,7 +283,10 @@ const Webpage = observer(() =>{
     // get header to detect if it is a video or m3u8
     axios(
       videoUrl,
-      {method: 'HEAD'}
+      {
+        method: 'HEAD',
+        headers: headersStore.headers
+      }
     ).then(({headers})=>{
       const contentType = headers?.['content-type'] || headers?.['Content-Type']
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
@@ -301,7 +316,7 @@ const Webpage = observer(() =>{
   }
 
   const flingGestureLeft = Gesture.Fling().direction(Directions.RIGHT).onEnd(() => {
-    console.log('Gesture Directions.RIGHT')
+    // console.log('Gesture Directions.RIGHT')
     Keyboard.dismiss()
     if (!webViewCanGoBack && initWebUrl) {
       goHome()
@@ -365,6 +380,7 @@ const Webpage = observer(() =>{
             setWebTitle(navState.title||'Video')
             navigation.setOptions({headerTitle: navState.title||'Home'})
             setWebUrl(navState.url)
+            headersStore.updateHeader({referer: navState.url})
             handleWrbUrlChange()
             setWebViewCanGoBack(navState.canGoBack)
           }}

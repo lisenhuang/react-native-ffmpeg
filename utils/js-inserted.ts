@@ -38,7 +38,7 @@ setInterval(()=>{
   for (const aElem of aElems) {
     if (
       ${removeOnClick} &&
-      aElem.onclick?.toLowerCase()?.replace(/ /g, '').includes('open(') &&
+      aElem.onclick?.toString()?.toLowerCase()?.replace(/ /g, '').includes('open(') &&
       0!==aElem.href?.trim()?.indexOf('javascript')
     ) {
       aElem.removeAttribute('onClick')
@@ -90,6 +90,11 @@ window.fetch = async (...args) => {
   }
   return response
 }
+
+const userAgentMsg = JSON.stringify({'user-agent': navigator.userAgent})
+// const hrefMsg = JSON.stringify({href: location.href})
+window.ReactNativeWebView?.postMessage(userAgentMsg) // only send parents' ua
+// window.ReactNativeWebView?.postMessage(hrefMsg) // only send parents' href
 
 `
 }
