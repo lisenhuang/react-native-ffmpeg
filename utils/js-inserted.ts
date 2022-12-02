@@ -5,33 +5,29 @@ window.addEventListener('message', (e)=>{
 }, false)
 
 setInterval(()=>{
+  const title = document.querySelector('title').innerText?.trim()
+
   const videoElems = document.getElementsByTagName('video')
   for (const videoElem of videoElems || []) {
     ${muted?'videoElem.muted = "muted"':''}
     const videoUrl = videoElem.src?.trim()
     if (videoUrl && 0!==videoUrl.toLowerCase().indexOf('blob:')) {
       if (window===window.parent) {
-        window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl}))
+        window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}))
       } else {
-        window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl}), '*')
+        window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}), '*')
       }
     }
     for (const courceElem of videoElem.getElementsByTagName('source') || []) {
       const videoUrl = courceElem.src?.trim()
       if (videoUrl && 0!==videoUrl.toLowerCase().indexOf('blob:')) {
         if (window===window.parent) {
-          window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl}))
+          window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}))
         } else {
-          window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl}), '*')
+          window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}), '*')
         }
       }
     }
-  }
-
-  const titleNode = document.querySelector('title')
-  const title = titleNode.innerText?.trim()
-  if (title) {
-    window.ReactNativeWebView?.postMessage(JSON.stringify({title}))
   }
 
   const aElems = document.querySelectorAll('a')
@@ -59,7 +55,8 @@ XMLHttpRequest.prototype.send = function(value) {
         ( 0===contentType?.trim()?.toLowerCase()?.indexOf('video/') && 'video/MP2T'.toLowerCase()!==contentType?.trim()?.toLowerCase())
       ) && '.m4s'!==url?.trim()?.toLowerCase()?.slice(-4)
     ) {
-      const msgToPost = JSON.stringify({contentType, contentLength, from: 'xhr', video: url})
+      const title = document.querySelector('title').innerText?.trim()
+      const msgToPost = JSON.stringify({contentType, contentLength, from: 'xhr', video: url, title})
       if (window===window.parent) {
         window.ReactNativeWebView?.postMessage(msgToPost)
       } else {
@@ -81,7 +78,8 @@ window.fetch = async (...args) => {
     ['application/x-mpegURL'.toLowerCase(), 'application/vnd.apple.mpegURL'.toLowerCase()].includes(contentType?.trim()?.toLowerCase()) || 
     ( 0===contentType?.trim()?.toLowerCase()?.indexOf('video/') && 'video/MP2T'.toLowerCase()!==contentType?.trim()?.toLowerCase())
   ) {
-    const msgToPost = JSON.stringify({contentType, contentLength, from: 'fetch', video: url})
+    const title = document.querySelector('title').innerText?.trim()
+    const msgToPost = JSON.stringify({contentType, contentLength, from: 'fetch', video: url, title})
     if (window===window.parent) {
       window.ReactNativeWebView?.postMessage(msgToPost)
     } else {
@@ -92,9 +90,7 @@ window.fetch = async (...args) => {
 }
 
 const userAgentMsg = JSON.stringify({'user-agent': navigator.userAgent})
-// const hrefMsg = JSON.stringify({href: location.href})
 window.ReactNativeWebView?.postMessage(userAgentMsg) // only send parents' ua
-// window.ReactNativeWebView?.postMessage(hrefMsg) // only send parents' href
 
 `
 }
