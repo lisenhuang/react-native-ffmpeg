@@ -1,6 +1,6 @@
 import axios from "axios"
 
-type Headers = Record<string, string|undefined>
+export type Headers = Record<string, string|undefined>
 export default function getRespHeaders(url:string, reqHeaders:Headers={}, respHeaderKeys:string[]=['content-length', 'content-type']): Promise<Headers> {
   return new Promise((resolve, reject)=>{
     let respHeaders:Headers = {}
