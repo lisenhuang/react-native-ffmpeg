@@ -6,11 +6,10 @@ import Webpage from './screens/Webpage'
 import Download from './screens/Download'
 import VideoPlayer from './screens/VideoPlayer'
 import SqliteTest from './screens/SQLiteTest'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
-import { View } from 'react-native'
 import { RootSiblingParent } from 'react-native-root-siblings'
 import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
@@ -18,7 +17,6 @@ import Setting from './screens/Setting'
 import Dev from './screens/Dev'
 
 LogBox.ignoreAllLogs()
-
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
