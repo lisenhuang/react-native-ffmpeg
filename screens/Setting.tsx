@@ -2,15 +2,15 @@ import { Text, View, Switch, StyleSheet } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
-import { useEffect } from 'react'
 import Toast from 'react-native-root-toast'
 
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
 
-  useEffect(()=>{
-    if (settingStore.keepAwake) {
+  function handleKeepAwake(ifAwake: boolean) {
+    settingStore.setKeepAwake(ifAwake)
+    if (ifAwake) {
       activateKeepAwake().then(()=>{
         Toast.show('Keep awake On', {
           duration: Toast.durations.SHORT,
@@ -25,7 +25,7 @@ const Setting = observer(() => {
         position: Toast.positions.BOTTOM
       })
     })
-  }, [settingStore.keepAwake])
+  }
   
   return (
     <View>
@@ -41,7 +41,7 @@ const Setting = observer(() => {
         describe='To prevent user-unfriendly ADs'
       />
 
-    <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>settingStore.setKeepAwake(e)} 
+    <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
         describe='Kepp the screen always on'
       />
     </View>
