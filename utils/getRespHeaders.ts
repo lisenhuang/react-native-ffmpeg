@@ -1,0 +1,39 @@
+import axios from "axios"
+
+type Headers = Record<string, string|undefined>
+export default function getRespHeaders(url:string, reqHeaders:Headers={}, respHeaderKeys:string[]=['content-length', 'content-type']): Promise<Headers> {
+  return new Promise((resolve, reject)=>{
+    let respHeaders:Headers = {}
+    axios(
+      url,
+      {
+        method: 'HEAD',
+        headers: reqHeaders
+      }
+    ).then(({headers})=>{
+      respHeaders = JSON.parse(JSON.stringify(headers))
+      resolve(respHeaders)
+    }).catch(()=>{
+      const request = new XMLHttpRequest()
+      request.onreadystatechange = (e) => {
+        if (request.readyState===XMLHttpRequest.HEADERS_RECEIVED) { // 2
+          for (const respHeaderKey of respHeaderKeys) {
+            respHeaders[respHeaderKey] = request.getResponseHeader(respHeaderKey)||''
+          }
+          resolve(respHeaders)
+          request.abort() // must in the end
+          return
+        } else if(request.readyState===XMLHttpRequest.DONE) { // 4
+          reject(request.statusText)
+        }
+      }
+      request.open('GET', url)
+      for (const name in reqHeaders) {
+        // must call it after calling open(), but before calling send(): 
+        // https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/setRequestHeader
+        request.setRequestHeader(name, reqHeaders[name]||'')
+      }
+      request.send()
+    })
+  })
+}
