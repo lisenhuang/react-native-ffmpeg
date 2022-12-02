@@ -196,6 +196,8 @@ const DownloadingItem = observer((props: {
 }) => {
   const title = props.dling.title?.trim()||`Video-${props.dling.ffmpegSessionId}`
   const downloadingStore = useStore('downloadingStore')
+  let progress = props.dling.progress
+  if (progress>0.99) progress = 0.99
   return (
 <View style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
   <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
