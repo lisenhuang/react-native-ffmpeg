@@ -1,6 +1,3 @@
-/**
- * try to access google.com, if success, use google search, otherwise, use toutiao search
- */
 import { Text, View, TextInput, Button, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, Dimensions } from 'react-native'
 import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
 import React, { useEffect, useState } from 'react';
@@ -11,15 +8,15 @@ import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
 import axios from 'axios';
 import Sniffs, { ListData } from '../components/Sniffs'
-import convertAbsoluteUrl from '../utils/convertAbsoluteUrl';
 import { Downloading } from '../stores/DownloadingStore';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-root-toast'
 import fileSizeFormat from '../utils/fileSizeFormat';
 import jsInsert from '../utils/js-inserted';
 import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
+import getRespHeaders from '../utils/getRespHeaders';
+import generateHeadersForFfmpeg from '../utils/generateHeadersForFfmpeg';
 
-const m3u8Parser = require('m3u8-parser')
 const windowWidth = Dimensions.get('window').width
 
 const domainSuffixs = [
@@ -108,13 +105,7 @@ const Webpage = observer(() =>{
     let msg = ''
     const videoLocalUrl = `${folder}/${Math.random()}.mp4`
     let noticeDownloadStart = false
-    const headers = `\
-      -headers "user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36" \
-      -headers "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9" \
-      -headers "accept-encoding: gzip, deflate, br" \
-      -headers "accept-language: zh-CN,zh;q=0.9,en;q=0.8" \
-      -headers "referer: ${urlInfo.webUrl}" \
-    `
+    const headers = generateHeadersForFfmpeg(headersStore.headers)
     FFmpegKit.executeAsync(`-i "${url}" ${headers} -c copy ${videoLocalUrl}`,
       async session => { // completeCallback
         const returnCode = await session.getReturnCode()
@@ -281,14 +272,8 @@ const Webpage = observer(() =>{
     // console.log('videoUrl', videoUrl)
     if (!videoUrl || 0===videoUrl?.toLowerCase()?.indexOf('blob:')) return
     // get header to detect if it is a video or m3u8
-    axios(
-      videoUrl,
-      {
-        method: 'HEAD',
-        headers: headersStore.headers
-      }
-    ).then(({headers})=>{
-      const contentType = headers?.['content-type'] || headers?.['Content-Type']
+    getRespHeaders(videoUrl, headersStore.headers).then((headers)=>{
+      const contentType = headers?.['content-type'] || headers?.['Content-Type'] || ''
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
       let duration = 0
       // console.log('contentType', contentType, 'contentLength', sizeBytes)
@@ -377,11 +362,14 @@ const Webpage = observer(() =>{
           allowsBackForwardNavigationGestures
           allowsInlineMediaPlayback
           onNavigationStateChange={(navState)=>{
+            // console.log('navState.url', navState.url)
             setWebTitle(navState.title||'Video')
             navigation.setOptions({headerTitle: navState.title||'Home'})
             setWebUrl(navState.url)
             headersStore.updateHeader({referer: navState.url})
-            handleWrbUrlChange()
+            if (navState.url!==webUrl) { // same navState.url might be triggered several time
+              handleWrbUrlChange()
+            }
             setWebViewCanGoBack(navState.canGoBack)
           }}
           onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
