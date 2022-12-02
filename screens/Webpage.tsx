@@ -56,7 +56,7 @@ const Webpage = observer(() =>{
   const [inputVal, setInputVal] = useState('')
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
   const [showSniffs, setShowSniffs] = useState(false)
-  const [listDatas, setListData] = useState<ListData[]>([])
+  const [listDatas, setListData] = useState<ListData[]>([]) // sniff list
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
   const [webTitle, setWebTitle] = useState('')
