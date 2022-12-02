@@ -14,8 +14,7 @@ import Toast from 'react-native-root-toast'
 import fileSizeFormat from '../utils/fileSizeFormat';
 import jsInsert from '../utils/js-inserted';
 import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
-import getRespHeaders from '../utils/getRespHeaders';
-import generateHeadersForFfmpeg from '../utils/generateHeadersForFfmpeg';
+import getRespHeaders from '../utils/getRespHeaders'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -105,8 +104,10 @@ const Webpage = observer(() =>{
     let msg = ''
     const videoLocalUrl = `${folder}/${Math.random()}.mp4`
     let noticeDownloadStart = false
-    const headers = generateHeadersForFfmpeg(headersStore.headers)
-    FFmpegKit.executeAsync(`-i "${url}" ${headers} -c copy ${videoLocalUrl}`,
+    const userAgent = headersStore.headers['user-agent'] || ''
+    const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}`
+    // console.log('ffmpeg cli', cli)
+    FFmpegKit.executeAsync(cli, // `-user_agent "${userAgent}" -i "${url}" ${headers} -c copy ${videoLocalUrl}`
       async session => { // completeCallback
         const returnCode = await session.getReturnCode()
         if (ReturnCode.isSuccess(returnCode)) {
@@ -281,14 +282,19 @@ const Webpage = observer(() =>{
         // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
         if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
         if (!initWebUrl) return
-        setListData(prev=>[...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}])
+        setListData(prev=>{
+          if (!prev.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
+            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}]
+          }
+          return prev
+        })
       } else { // is m3u8 url
-        getM3u8UrlInfos(videoUrl).then(res=>{
+        getM3u8UrlInfos(videoUrl, headersStore.headers).then(res=>{
           for (const m3u8Info of res) {
             // console.log(m3u8Info.url)
             setListData(prev=>{
-              if (!prev.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) {
-                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: webTitle, webUrl}]
+              if (!prev.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) { // if size and duration the same, regard the same video
+                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl}]
               }
               return prev
             })
