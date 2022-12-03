@@ -1,8 +1,9 @@
-import { Text, View, Switch, StyleSheet } from 'react-native'
+import { Text, View, StyleSheet } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
+import { Appbar, Switch } from 'react-native-paper'
 
 
 const Setting = observer(() => {
@@ -29,6 +30,10 @@ const Setting = observer(() => {
   
   return (
     <View>
+      <Appbar.Header>
+        <Appbar.Content title='Setting' />
+      </Appbar.Header>
+
       <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>settingStore.setMute(e)} 
         describe='Mute video on web and video player'
       />

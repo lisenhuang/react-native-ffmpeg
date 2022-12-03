@@ -6,7 +6,7 @@ import Webpage from './screens/Webpage'
 import Download from './screens/Download'
 import VideoPlayer from './screens/VideoPlayer'
 import SqliteTest from './screens/SQLiteTest'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
@@ -15,7 +15,7 @@ import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
-import { Provider as PaperProvider } from 'react-native-paper'
+import { Provider as PaperProvider, BottomNavigation, DefaultTheme } from 'react-native-paper'
 
 LogBox.ignoreAllLogs()
 
@@ -67,19 +67,31 @@ const App = observer(() => {
       downloadedStore.setDownloadeds(_downloadeds)
     })
   }, [Boolean(sqliteStore.db)])
+
+  const theme = {
+    ...DefaultTheme,
+    roundness: 2,
+    colors: {
+      ...DefaultTheme.colors,
+      primary: 'rgb(239, 156, 51)',
+      accent: 'rgb(239, 156, 51)',
+    },
+  }
+
   return (
-    <PaperProvider>
-    <RootSiblingParent>
-      <StatusBar barStyle="dark-content"/>
-      <NavigationContainer>
-        <Stack.Navigator>
-          {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
-          {/* <Stack.Screen name="dev" component={Dev} /> */}
-          <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} />
-          <Stack.Screen name="video-player" component={VideoPlayer} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </RootSiblingParent>
+    <PaperProvider theme={theme}>
+      <RootSiblingParent>
+        <StatusBar barStyle="dark-content"/>
+        <NavigationContainer>
+          <Stack.Navigator>
+            {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
+            {/* <Stack.Screen name="dev" component={Dev} /> */}
+            {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
+            <Stack.Screen name="TabsView" component={HomePaper} options={{headerShown: false}} />
+            <Stack.Screen name="video-player" component={VideoPlayer} options={{headerShown: false}} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </RootSiblingParent>
     </PaperProvider>
   );
 })
@@ -92,5 +104,29 @@ function Home() {
       <Tab.Screen name="Downloads" component={Download} />
       <Tab.Screen name="Setting" component={Setting} />
     </Tab.Navigator>
+  )
+}
+
+function HomePaper() {
+  const [index, setIndex] = useState(0);
+  const [routes] =  useState([
+    { key: 'webpage', title: 'Webpage', icon: 'web' },
+    { key: 'download', title: 'Downloads', icon: 'download-circle' },
+    { key: 'setting', title: 'Setting', icon: 'cog' },
+  ]);
+
+  const renderScene = BottomNavigation.SceneMap({
+    webpage: Webpage,
+    download: Download,
+    setting: Setting,
+  });
+
+  return (
+    <BottomNavigation
+      navigationState={{ index, routes }}
+      onIndexChange={setIndex}
+      renderScene={renderScene}
+      safeAreaInsets={{bottom: 16}}
+    />
   )
 }

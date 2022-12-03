@@ -1,6 +1,7 @@
-import { FlatList, Text, View, Button } from 'react-native'
+import { FlatList, Text, View } from 'react-native'
 import durationFormat from '../utils/durationFormat'
 import fileSizeFormat from '../utils/fileSizeFormat'
+import {Button} from 'react-native-paper'
 export type ListData = {
   size: number, 
   duration: number,
@@ -26,9 +27,8 @@ const Sniffs = (props: {
         }}>
           <View>
             <Button
-              title='Download'
               onPress={()=>props.download(index)}
-            />
+            >Download</Button>
           </View>
           <View style={{width: 0, flexGrow: 1}}>
             <Text 

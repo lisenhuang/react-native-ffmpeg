@@ -21,17 +21,13 @@
         }
       ]
     ],
-    "name": "react-native-ffmpeg",
-    "slug": "react-native-ffmpeg",
+    "name": "Web Video Download",
+    "slug": "Web Video Download",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+    
     "updates": {
       "fallbackToCacheTimeout": 0
     },

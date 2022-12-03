@@ -2,7 +2,7 @@
  * show Downloading from mobx data
  * show Downloaded from database
  */
-import { Button, Text, View, FlatList, Image, Alert, Pressable } from 'react-native'
+import { Text, View, FlatList, Image, Alert, Pressable } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { useEffect, useState } from 'react'
@@ -17,6 +17,7 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
+import { Appbar, Button } from 'react-native-paper'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<16; i++) {
@@ -72,17 +73,25 @@ const Download = observer(() =>{
 
   return (
     <View style={{flex: 1}}>
-      <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}}>
+      <Appbar.Header>
+        <Appbar.Content title='Downloads' />
+      </Appbar.Header>
+    
+      <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}} className='my-3'>
         <Button
-          title='Downloading⬇️'
-          color={selected==='downloading'?'':'#aaaaaa'}
           onPress={()=>setSelected('downloading')}
-        />
+          mode="outlined"
+          color={selected==='downloaded'?'#aaaaaa':''}
+          icon='progress-download'
+          uppercase={false}
+        >Downloading</Button>
         <Button
-          title='Downloaded✅'
-          color={selected==='downloaded'?'':'#aaaaaa'}
           onPress={()=>setSelected('downloaded')}
-        />
+          mode="outlined"
+          color={selected==='downloading'?'#aaaaaa':''}
+          icon='download-circle-outline'
+          uppercase={false}
+        >Downloaded</Button>
       </View>
 
       {selected==='downloading'&&
@@ -167,7 +176,6 @@ const Download = observer(() =>{
             rightOpenValue={-160}
           />
           <Button
-            title="Delete ALL"
             onPress={()=>{
               Alert.alert('Delete', 'All video downloaded?', [
                 {text: "Cancel", style: "cancel"},
@@ -183,7 +191,7 @@ const Download = observer(() =>{
                 }
               ])
             }}
-          />
+          >Delete ALL</Button>
         </View>
       }
     </View>
@@ -209,7 +217,6 @@ const DownloadingItem = observer((props: {
     </View>
   </View>
   <Button
-    title='Cancel'
     onPress={()=>{
       Alert.alert('Stop this downloading?', title, [
         {text: "Cancel", style: "cancel"},
@@ -220,7 +227,7 @@ const DownloadingItem = observer((props: {
         }}
       ])
     }}
-  />
+  >Cancel</Button>
 </View>
   )
 })

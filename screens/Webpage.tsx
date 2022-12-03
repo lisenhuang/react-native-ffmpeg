@@ -1,4 +1,4 @@
-import { Text, View, TextInput, Button, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, Dimensions } from 'react-native'
+import { Text, View, TextInput, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, Dimensions } from 'react-native'
 import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
 import React, { useEffect, useState } from 'react';
 import * as FileSystem from 'expo-file-system'
@@ -15,6 +15,7 @@ import fileSizeFormat from '../utils/fileSizeFormat';
 import jsInsert from '../utils/js-inserted';
 import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
 import getRespHeaders from '../utils/getRespHeaders'
+import { Appbar, Button } from 'react-native-paper'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -59,15 +60,15 @@ const Webpage = observer(() =>{
   const [listDatas, setListData] = useState<ListData[]>([]) // sniff list
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
-  const [webTitle, setWebTitle] = useState('')
+  const [webTitle, setWebTitle] = useState('Home')
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
 
   if (!initWebUrl) {
     navigation.setOptions({headerTitle: 'Home', headerLeft: null, headerRight: null})
   } else {
-    navigation.setOptions({headerLeft: ()=>(<Button title='Home' onPress={goHome} />)})
-    navigation.setOptions({headerRight: ()=>(<Button title='Favorite' />)})
+    // navigation.setOptions({headerLeft: ()=>(<Button title='Home' onPress={goHome} />)})
+    // navigation.setOptions({headerRight: ()=>(<Button title='Favorite' />)})
   }
 
   useEffect(()=>{
@@ -284,7 +285,7 @@ const Webpage = observer(() =>{
         if (!initWebUrl) return
         setListData(prev=>{
           if (!prev.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
-            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: webTitle, webUrl}]
+            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl}]
           }
           return prev
         })
@@ -328,92 +329,96 @@ const Webpage = observer(() =>{
     setListData([])
     setPostMsgs([])
     setShowSniffs(false)
+    setWebTitle('Home')
   }
 
   return (
     <GestureDetector gesture={flingGestureLeft}>
-      <View 
-        style={{ flex: 1, justifyContent: 'center'}}
-      >
-        {!initWebUrl&&<><View style={styles.inputContainer}>
-          <TextInput
-            style={{width: '100%'}}
-            placeholder='input URL or keywords'
-            value={inputVal}
-            autoCapitalize="none"
-            onChangeText={setInputVal}
-            returnKeyType='search'
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-            onSubmitEditing={btnSearchPress}
-          />
-          </View>
-          <View style={{alignSelf: 'center'}}>
-            <Button
-              title='Search'
-              onPress={btnSearchPress}
+      <View style={{flex: 1}}>
+        <Appbar.Header>
+          {initWebUrl&&<Appbar.Action icon='home' onPress={goHome} />}
+          <Appbar.Content title={webTitle} />
+        </Appbar.Header>
+       
+        <View style={{ flex: 1, justifyContent: 'center'}}>
+          {!initWebUrl&&<><View style={styles.inputContainer}>
+            <TextInput
+              style={{width: '100%'}}
+              placeholder='input URL or keywords'
+              value={inputVal}
+              autoCapitalize="none"
+              onChangeText={setInputVal}
+              returnKeyType='search'
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              onSubmitEditing={btnSearchPress}
             />
-          </View>
-        </>}
+            </View>
+            <View style={{alignSelf: 'center'}}>
+              <Button
+                onPress={btnSearchPress}
+              >Search</Button>
+            </View>
+          </>}
 
-        {initWebUrl&&<WebView
-          userAgent={settingStore.pcMode?
-            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
-            :''}
-          onLoadStart={()=>{setWebviewLoading(true)}}
-          onLoadEnd={()=>{setWebviewLoading(false)}}
-          source={{ uri: initWebUrl }}
-          style={{flex:1}}
-          useWebKit={true}
-          allowsBackForwardNavigationGestures
-          allowsInlineMediaPlayback
-          onNavigationStateChange={(navState)=>{
-            // console.log('navState.url', navState.url)
-            setWebTitle(navState.title||'Video')
-            navigation.setOptions({headerTitle: navState.title||'Home'})
-            setWebUrl(navState.url)
-            headersStore.updateHeader({referer: navState.url})
-            if (navState.url!==webUrl) { // same navState.url might be triggered several time
-              handleWrbUrlChange()
-            }
-            setWebViewCanGoBack(navState.canGoBack)
-          }}
-          onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
-          injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
-          injectedJavaScriptBeforeContentLoaded = {jsInsert(settingStore.mute, settingStore.removeOnClick)}
-          injectedJavaScriptForMainFrameOnly={false}
-          injectedJavaScript = {''}
-        />}
-
-        {initWebUrl&&<Pressable style={styles.floatBtn}
-          onPress={()=>{setShowSniffs(true)}}
-        >
-          <Text style={{color: '#ffffff', fontWeight: 'bold'}}>{listDatas?.length}</Text>
-        </Pressable>}
-
-        {showSniffs&&<View
-          style={styles.sniffList}
-        >
-          <Button
-            title='Close↓'
-            onPress={()=>{
-              setShowSniffs(false)
+          {initWebUrl&&<WebView
+            userAgent={settingStore.pcMode?
+              'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
+              :''}
+            onLoadStart={()=>{setWebviewLoading(true)}}
+            onLoadEnd={()=>{setWebviewLoading(false)}}
+            source={{ uri: initWebUrl }}
+            style={{flex:1}}
+            useWebKit={true}
+            allowsBackForwardNavigationGestures
+            allowsInlineMediaPlayback
+            onNavigationStateChange={(navState)=>{
+              // console.log('navState.url', navState.url)
+              setWebTitle(navState.title||'Video')
+              navigation.setOptions({headerTitle: navState.title||'Home'})
+              setWebUrl(navState.url)
+              headersStore.updateHeader({referer: navState.url})
+              if (navState.url!==webUrl) { // same navState.url might be triggered several time
+                handleWrbUrlChange()
+              }
+              setWebViewCanGoBack(navState.canGoBack)
             }}
-          />
-          <Sniffs listData={listDatas||[]} download={(index: number)=>{
-            Alert.alert('Download it?', 
-            `${fileSizeFormat(listDatas[index].size)}`, [
-              {text: "Cancel"},
-              {text: "YES", onPress: () => {
-                ffmpegDL(listDatas[index])
+            onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
+            injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
+            injectedJavaScriptBeforeContentLoaded = {jsInsert(settingStore.mute, settingStore.removeOnClick)}
+            injectedJavaScriptForMainFrameOnly={false}
+            injectedJavaScript = {''}
+          />}
+
+          {initWebUrl&&<Pressable style={styles.floatBtn}
+            onPress={()=>{setShowSniffs(true)}}
+          >
+            <Text style={{color: '#000000', fontWeight: 'bold'}}>{listDatas?.length}</Text>
+          </Pressable>}
+
+          {showSniffs&&<View
+            style={styles.sniffList}
+          >
+            <Button
+              onPress={()=>{
+                setShowSniffs(false)
               }}
-            ])
-          }}/>
-        </View>}
-        
-        {initWebUrl&&webviewLoading&&
-          <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10, width: 20}}/>
-        }
+            >Close↓</Button>
+            <Sniffs listData={listDatas||[]} download={(index: number)=>{
+              Alert.alert('Download it?', 
+              `${fileSizeFormat(listDatas[index].size)}`, [
+                {text: "Cancel"},
+                {text: "YES", onPress: () => {
+                  ffmpegDL(listDatas[index])
+                }}
+              ])
+            }}/>
+          </View>}
+          
+          {initWebUrl&&webviewLoading&&
+            <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10, width: 20}}/>
+          }
+        </View>
       </View>
     </GestureDetector>
   )
@@ -422,7 +427,7 @@ export default Webpage
 
 const styles = StyleSheet.create({
   floatBtn: {
-    width: 48, height: 48, backgroundColor: '#ff0000',
+    width: 48, height: 48, backgroundColor: 'rgb(239, 156, 51)',
     borderRadius: 9999, position: 'absolute', left: 16, bottom: 16,
     justifyContent: 'center', alignItems: 'center'
   },
