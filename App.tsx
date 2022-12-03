@@ -15,6 +15,7 @@ import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
+import { Provider as PaperProvider } from 'react-native-paper'
 
 LogBox.ignoreAllLogs()
 
@@ -67,6 +68,7 @@ const App = observer(() => {
     })
   }, [Boolean(sqliteStore.db)])
   return (
+    <PaperProvider>
     <RootSiblingParent>
       <StatusBar barStyle="dark-content"/>
       <NavigationContainer>
@@ -78,6 +80,7 @@ const App = observer(() => {
         </Stack.Navigator>
       </NavigationContainer>
     </RootSiblingParent>
+    </PaperProvider>
   );
 })
 export default App
