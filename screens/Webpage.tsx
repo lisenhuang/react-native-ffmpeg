@@ -84,7 +84,7 @@ const Webpage = observer(() =>{
   }, [])
 
   // generate sessionId and add to downloadingStorage
-  function ffmpegDL(urlInfo: ListData) {
+  function ffmpegDL(urlInfo: ListData, videoTitle: string) {
     let duration = urlInfo.duration
     const url = urlInfo.videoUrl
     /* if url in downloaded database, also ignore */
@@ -106,8 +106,8 @@ const Webpage = observer(() =>{
     const videoLocalUrl = `${folder}/${Math.random()}.mp4`
     let noticeDownloadStart = false
     const userAgent = headersStore.headers['user-agent'] || ''
-    const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}`
-    // console.log('ffmpeg cli', cli)
+    const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
+    console.log('ffmpeg cli', cli)
     FFmpegKit.executeAsync(cli, // `-user_agent "${userAgent}" -i "${url}" ${headers} -c copy ${videoLocalUrl}`
       async session => { // completeCallback
         const returnCode = await session.getReturnCode()
@@ -118,7 +118,7 @@ const Webpage = observer(() =>{
             FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
               sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
               VALUES (
-                '${urlInfo.webTitle?.replace(/\'/g, `"`)}', 
+                '${videoTitle?.replace(/\'/g, `"`)}', 
                 ${new Date().getTime()}, 
                 ${res.size||0},
                 ${duration||0},
@@ -129,7 +129,7 @@ const Webpage = observer(() =>{
                 console.log('sqliteStore.exec', result)
                 downloadedStore.setDownloadeds([
                   {
-                    title: urlInfo.webTitle, 
+                    title: videoTitle, 
                     dlDate: new Date().getTime(), 
                     sizeBytes: res.size||0, 
                     duration, 
@@ -147,6 +147,8 @@ const Webpage = observer(() =>{
                 })
               })
             })
+          }).catch(e=>{
+            console.error('Error getInfoAsync', urlInfo, e)
           })
         } else if (ReturnCode.isCancel(returnCode)) {
           console.log('CANCEL', url)
@@ -158,7 +160,7 @@ const Webpage = observer(() =>{
           console.log('ERROR', url)
           Toast.show('A download failed', {
             duration: Toast.durations.SHORT,
-            position: Toast.positions.BOTTOM
+            position: Toast.positions.CENTER
           })
         }
         const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
@@ -178,7 +180,7 @@ const Webpage = observer(() =>{
           [...downloadingStore.downloadings,
             {
               ffmpegSessionId: sessionId,
-              title: webTitle,
+              title: videoTitle,
               sizeBytes: urlInfo.size,
               duration, // eg: 123.34,
               progress: 0, // 0-1, 1: 100%
@@ -194,12 +196,15 @@ const Webpage = observer(() =>{
         for (const key in msgLines||[]) {
           const line = msgLines[key]
           if (line.includes('Duration:')) {
+            // console.log('Duration:', line)
             durationString = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
           } else if (line.includes('time=')) {
+            // console.log('time=', line)
             time = line.split('time=')?.[1]?.split(' ')[0]?.trim()
           }
         }
         duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
+        // console.log('asfqwefdcwef', `1970-01-01T${time}Z`, `1970-01-01T${durationString}Z`)
         if (duration>0 && time && urlInfo.isM3u8) {
           const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
           // console.log(sessionId, (progress*100).toFixed(2)+'%' )
@@ -214,8 +219,10 @@ const Webpage = observer(() =>{
         }
       }, statistics => {
         // console.log(new Date(), 'getBitrate', statistics.getBitrate(), 'getSize', statistics.getSize(), 'getTime', statistics.getTime(), 'getVideoFrameNumber', statistics.getVideoFrameNumber(), 'getVideoQuality', statistics.getVideoQuality())
+        // console.log('urlInfo.isM3u8', urlInfo.isM3u8)
         if (urlInfo.isM3u8) return
         const progress = statistics.getSize()/urlInfo.size
+        // console.log('progress', progress)
         if (progress<=0) return
         // console.log(new Date(), progress)
         let _downloadings: Downloading[] = []
@@ -285,7 +292,7 @@ const Webpage = observer(() =>{
         if (!initWebUrl) return
         setListData(prev=>{
           if (!prev.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
-            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl}]
+            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl, isM3u8: false}]
           }
           return prev
         })
@@ -295,7 +302,7 @@ const Webpage = observer(() =>{
             // console.log(m3u8Info.url)
             setListData(prev=>{
               if (!prev.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) { // if size and duration the same, regard the same video
-                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl}]
+                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl, isM3u8: true}]
               }
               return prev
             })
@@ -344,7 +351,7 @@ const Webpage = observer(() =>{
           {!initWebUrl&&<><View style={styles.inputContainer}>
             <TextInput
               style={{width: '100%'}}
-              placeholder='input URL or keywords'
+              placeholder='URL or keyword'
               value={inputVal}
               autoCapitalize="none"
               onChangeText={setInputVal}
@@ -354,7 +361,7 @@ const Webpage = observer(() =>{
               onSubmitEditing={btnSearchPress}
             />
             </View>
-            <View style={{alignSelf: 'center'}}>
+            <View style={{alignSelf: 'center', marginBottom: '50%'}}>
               <Button
                 onPress={btnSearchPress}
               >Search</Button>
@@ -409,7 +416,7 @@ const Webpage = observer(() =>{
               `${fileSizeFormat(listDatas[index].size)}`, [
                 {text: "Cancel"},
                 {text: "YES", onPress: () => {
-                  ffmpegDL(listDatas[index])
+                  ffmpegDL(listDatas[index], webTitle)
                 }}
               ])
             }}/>
@@ -427,7 +434,7 @@ export default Webpage
 
 const styles = StyleSheet.create({
   floatBtn: {
-    width: 48, height: 48, backgroundColor: 'rgb(239, 156, 51)',
+    width: 48, height: 48, backgroundColor: 'rgb(255,152,4)',
     borderRadius: 9999, position: 'absolute', left: 16, bottom: 16,
     justifyContent: 'center', alignItems: 'center'
   },

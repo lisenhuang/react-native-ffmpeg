@@ -68,6 +68,11 @@ const Download = observer(() =>{
         key
       })
     }
+
+    // for (const key in mockDownloaded || []) {
+    //   _downloadeds.push({...mockDownloaded[key], key})
+    // }
+
     setDownloadeds(_downloadeds)
   }, [JSON.stringify(downloadedStore.downloadeds||[])])
 
@@ -75,6 +80,23 @@ const Download = observer(() =>{
     <View style={{flex: 1}}>
       <Appbar.Header>
         <Appbar.Content title='Downloads' />
+        {selected==='downloaded'&&downloadeds.length>0&&<Appbar.Action icon='delete'
+          onPress={()=>{
+            Alert.alert('Delete', 'Delete ALL downloaded videos?', [
+              {text: "Cancel", style: "cancel"},
+              {text: "OK", onPress: () => {
+                  FileSystem.deleteAsync(folder).then(()=>{
+                    FileSystem.makeDirectoryAsync(folder)
+                  })
+                  sqliteStore.exec('DELETE FROM videos', results=>{
+                    console.log('delete all', results)
+                    downloadedStore.setDownloadeds([])
+                  })
+                }
+              }
+            ])
+          }}
+        />}
       </Appbar.Header>
     
       <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}} className='my-3'>
@@ -94,15 +116,22 @@ const Download = observer(() =>{
         >Downloaded</Button>
       </View>
 
-      {selected==='downloading'&&
+      {selected==='downloading'&&downloadingStorage.downloadings.length>0&&
         <FlatList 
           data={ downloadingStorage.downloadings } // downloadingStorage.downloadings || mockDownloadings
           renderItem={({item}) => <DownloadingItem dling={item} />}
-          style={{marginBottom: 32}}
+          style={{marginBottom: 0}}
         />
       }
-      {selected==='downloaded'&&downloadedStore.downloadeds.length>0&&
-        <View style={{marginBottom: 80}}>
+
+      {selected==='downloading'&&0===downloadingStorage.downloadings.length&&
+        <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
+          <Text>No downloading tasks</Text>
+        </View>
+      }
+      
+      {selected==='downloaded'&&downloadeds.length>0&&
+        <View style={{flex: 1}}>
           <SwipeListView
             data={downloadeds}
             renderItem={ (data, rowMap) => (
@@ -175,23 +204,12 @@ const Download = observer(() =>{
             leftOpenValue={0}
             rightOpenValue={-160}
           />
-          <Button
-            onPress={()=>{
-              Alert.alert('Delete', 'All video downloaded?', [
-                {text: "Cancel", style: "cancel"},
-                {text: "OK", onPress: () => {
-                    FileSystem.deleteAsync(folder).then(()=>{
-                      FileSystem.makeDirectoryAsync(folder)
-                    })
-                    sqliteStore.exec('DELETE FROM videos', results=>{
-                      console.log('delete all', results)
-                      downloadedStore.setDownloadeds([])
-                    })
-                  }
-                }
-              ])
-            }}
-          >Delete ALL</Button>
+        </View>
+      }
+
+      {selected==='downloaded'&&0===downloadeds.length&&
+        <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
+          <Text>No videos downloaded</Text>
         </View>
       }
     </View>
@@ -221,8 +239,15 @@ const DownloadingItem = observer((props: {
       Alert.alert('Stop this downloading?', title, [
         {text: "Cancel", style: "cancel"},
         {text: "Yes", onPress:()=>{
-          FFmpegKit.cancel(props.dling.ffmpegSessionId||-1).finally(()=>{
-            FileSystem.deleteAsync(props.dling.localStorePath)
+          // console.log('cancel downloading', props.dling.ffmpegSessionId)
+          const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==props.dling.videoUrl})
+          downloadingStore.setDownloadings(_downloadings)
+          FFmpegKit.cancel(props.dling.ffmpegSessionId||-1).catch(error=>{
+            console.error('cancel downloading error', error)
+          }).finally(()=>{
+            FileSystem.deleteAsync(props.dling.localStorePath).catch(error=>{
+              console.error('cancel downloading error delete file', error)
+            })
           })
         }}
       ])

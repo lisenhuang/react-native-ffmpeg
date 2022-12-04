@@ -4,10 +4,13 @@ import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
 import { Appbar, Switch } from 'react-native-paper'
+import { useEffect, useState } from 'react'
 
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
+  const downloadingStore = useStore('downloadingStore')
+  const [showDevInfo, setShowDevInfo] = useState(false)
 
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
@@ -15,7 +18,7 @@ const Setting = observer(() => {
       activateKeepAwake().then(()=>{
         Toast.show('Keep awake On', {
           duration: Toast.durations.SHORT,
-          position: Toast.positions.BOTTOM
+          position: Toast.positions.CENTER
         })
       })
       return
@@ -23,7 +26,7 @@ const Setting = observer(() => {
     deactivateKeepAwake().then(()=>{
       Toast.show('Keep awake Off', {
         duration: Toast.durations.SHORT,
-        position: Toast.positions.BOTTOM
+        position: Toast.positions.CENTER
       })
     })
   }
@@ -42,13 +45,25 @@ const Setting = observer(() => {
         describe='To open webpage in PC version'
       />
 
-      <ItemSwitch title='Remove onClick at <a> tags' value={settingStore.removeOnClick} setValue={(e)=>settingStore.setRemoveOnClick(e)} 
-        describe='To prevent user-unfriendly ADs'
+      <ItemSwitch title='Prevent user-unfriendly ADs' value={settingStore.removeOnClick} setValue={(e)=>settingStore.setRemoveOnClick(e)} 
+        describe='Normal ADs on web maintains'
       />
 
-    <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
-        describe='Kepp the screen always on'
+      <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
+        describe='Keep the screen always on'
       />
+
+      <ItemSwitch title='Show Dev Info' value={showDevInfo} setValue={(e)=>setShowDevInfo(e)}
+        describe='Show Dev Info'
+      />
+
+      {showDevInfo&&<View style={{padding: 10}}>
+        {downloadingStore.downloadings.map((item, index)=>
+          <Text key={index}>
+            {item.ffmpegSessionId} / ${item.progress} / {item.title}
+          </Text>
+        )}
+      </View>}
     </View>
   )
 })

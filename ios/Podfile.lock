@@ -37,9 +37,9 @@ PODS:
     - React-Core (= 0.70.5)
     - React-jsi (= 0.70.5)
     - ReactCommon/turbomodule/core (= 0.70.5)
-  - ffmpeg-kit-ios-https (5.1)
-  - ffmpeg-kit-react-native/https (5.1.0):
-    - ffmpeg-kit-ios-https (= 5.1)
+  - ffmpeg-kit-ios-full-gpl (5.1.LTS)
+  - ffmpeg-kit-react-native/full-gpl-lts (5.1.0):
+    - ffmpeg-kit-ios-full-gpl (= 5.1.LTS)
     - React-Core
   - fmt (6.2.1)
   - glog (0.3.5)
@@ -352,7 +352,7 @@ DEPENDENCIES:
   - EXSQLite (from `../node_modules/expo-sqlite/ios`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
   - FBReactNativeSpec (from `../node_modules/react-native/React/FBReactNativeSpec`)
-  - ffmpeg-kit-react-native/https (from `/Users/eason/Desktop/git/react-native-ffmpeg/node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec`)
+  - ffmpeg-kit-react-native/full-gpl-lts (from `/Users/eason/Desktop/git/react-native-ffmpeg/node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec`)
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTRequired (from `../node_modules/react-native/Libraries/RCTRequired`)
@@ -390,7 +390,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - ffmpeg-kit-ios-https
+    - ffmpeg-kit-ios-full-gpl
     - fmt
 
 EXTERNAL SOURCES:
@@ -512,7 +512,7 @@ SPEC CHECKSUMS:
   EXSQLite: 13c91c389b3c6241ddcf5c47eaa43289721193fe
   FBLazyVector: affa4ba1bfdaac110a789192f4d452b053a86624
   FBReactNativeSpec: fe8b5f1429cfe83a8d72dc8ed61dc7704cac8745
-  ffmpeg-kit-ios-https: 8dffbe1623a2f227be98fc314294847a97f818e4
+  ffmpeg-kit-ios-full-gpl: dcf885aaed916b54b2ad65750a70e6e979796265
   ffmpeg-kit-react-native: 56ecfcd21536379dd123eade87c3b6fd55f12030
   fmt: ff9d55029c625d3757ed641535fd4a75fedc7ce9
   glog: 04b94705f318337d7ead9e6d17c019bd9b1f6b1b
@@ -549,6 +549,6 @@ SPEC CHECKSUMS:
   RNScreens: 34cc502acf1b916c582c60003dc3089fa01dc66d
   Yoga: eca980a5771bf114c41a754098cd85e6e0d90ed7
 
-PODFILE CHECKSUM: 006a16bcb4bfa3cb4d3d7aa1e590e3fc37787234
+PODFILE CHECKSUM: 6fce4239b109949248938a2f5d0e0a76900dd75a
 
 COCOAPODS: 1.11.3

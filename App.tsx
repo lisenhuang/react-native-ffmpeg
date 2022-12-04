@@ -19,6 +19,18 @@ import { Provider as PaperProvider, BottomNavigation, DefaultTheme } from 'react
 
 LogBox.ignoreAllLogs()
 
+export const CustomTheme = {
+  ...DefaultTheme,
+  roundness: 2,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: 'rgb(255,152,4)',
+    accent: 'rgb(255,152,4)',
+  },
+}
+
+console.log('CustomTheme', CustomTheme)
+
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
 const App = observer(() => {
@@ -68,18 +80,8 @@ const App = observer(() => {
     })
   }, [Boolean(sqliteStore.db)])
 
-  const theme = {
-    ...DefaultTheme,
-    roundness: 2,
-    colors: {
-      ...DefaultTheme.colors,
-      primary: 'rgb(239, 156, 51)',
-      accent: 'rgb(239, 156, 51)',
-    },
-  }
-
   return (
-    <PaperProvider theme={theme}>
+    <PaperProvider theme={CustomTheme}>
       <RootSiblingParent>
         <StatusBar barStyle="dark-content"/>
         <NavigationContainer>
