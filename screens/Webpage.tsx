@@ -48,6 +48,8 @@ FileSystem.getInfoAsync(folder).then(res=>{
   }
 })
 
+type SniffList = Record<string, ListData[]> | undefined // first string is webpage url, if url
+
 const Webpage = observer(() =>{
   const navigation = useNavigation()
   const downloadingStore = useStore('downloadingStore')
@@ -61,6 +63,7 @@ const Webpage = observer(() =>{
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
   const [showSniffs, setShowSniffs] = useState(false)
   const [listDatas, setListData] = useState<ListData[]>([]) // sniff list
+  const [sniffList, setSniffList] = useState<SniffList>()
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
   const [webTitle, setWebTitle] = useState('Home')
@@ -351,6 +354,7 @@ const Webpage = observer(() =>{
 
   function handleWrbUrlChange() {
     setListData([])
+    setSniffList(undefined)
     setPostMsgs([])
     setShowSniffs(false)
     setWebTitle('Home')
@@ -365,7 +369,8 @@ const Webpage = observer(() =>{
           {initWebUrl&&<Menu
             visible={menuVisible}
             onDismiss={closeMenu}
-            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} />}>
+            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} />}
+          >
             <Menu.Item onPress={()=>{
               closeMenu()
               Clipboard.setString(webUrl)
@@ -412,6 +417,7 @@ const Webpage = observer(() =>{
           </>}
 
           {initWebUrl&&<WebView
+            pullToRefreshEnabled
             allowsLinkPreview
             userAgent={settingStore.pcMode?
               'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
@@ -425,13 +431,13 @@ const Webpage = observer(() =>{
             allowsInlineMediaPlayback
             onNavigationStateChange={(navState)=>{
               // console.log('navState.url', navState.url)
-              setWebTitle(navState.title||'Video')
               navigation.setOptions({headerTitle: navState.title||'Home'})
               setWebUrl(navState.url)
               headersStore.updateHeader({referer: navState.url})
               if (navState.url!==webUrl) { // same navState.url might be triggered several time
                 handleWrbUrlChange()
               }
+              setWebTitle(navState.title||'Video')
               setWebViewCanGoBack(navState.canGoBack)
             }}
             onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
@@ -467,7 +473,7 @@ const Webpage = observer(() =>{
           </View>}
           
           {initWebUrl&&webviewLoading&&
-            <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10, width: 20}}/>
+            <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-30}} size={60}/>
           }
         </View>
       </View>

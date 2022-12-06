@@ -29,8 +29,6 @@ export const CustomTheme = {
   },
 }
 
-console.log('CustomTheme', CustomTheme)
-
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
 const App = observer(() => {

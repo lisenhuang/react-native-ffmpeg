@@ -40,6 +40,10 @@ setInterval(()=>{
       aElem.removeAttribute('onClick')
     }
   }
+
+  for (const img of document.querySelectorAll('img') || []) {
+    if ('none' === img.style.pointerEvents) img.style.removeProperty('pointer-events')
+  }
 }, 1000)
 
 XMLHttpRequest.prototype.realSend = XMLHttpRequest.prototype.send

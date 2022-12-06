@@ -2,6 +2,6 @@
   "expo.jsEngine": "jsc",
   "ios.deploymentTarget": "13.0",
   "ffmpeg-kit-react-native.subspecs": [
-    "full-gpl-lts"
+    "https"
   ]
 }
