@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet } from 'react-native'
+import { Text, View, StyleSheet, Alert } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
@@ -37,11 +37,21 @@ const Setting = observer(() => {
         <Appbar.Content title='Setting' />
       </Appbar.Header>
 
-      <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>settingStore.setMute(e)} 
+      <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>{
+        settingStore.setMute(e)
+        Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make mute/unmute effective`, [
+          {text: "Got it",}
+        ])
+      }} 
         describe='Mute video on web and video player'
       />
 
-      <ItemSwitch title='PC Mode' value={settingStore.pcMode} setValue={(e)=>settingStore.setPcMode(e)} 
+      <ItemSwitch title='PC Mode' value={settingStore.pcMode} setValue={(e)=>{
+        settingStore.setPcMode(e)
+        Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
+          {text: "Got it"}
+        ])
+      }} 
         describe='To open webpage in PC version'
       />
 
@@ -60,7 +70,7 @@ const Setting = observer(() => {
       {showDevInfo&&<View style={{padding: 10}}>
         {downloadingStore.downloadings.map((item, index)=>
           <Text key={index}>
-            {item.ffmpegSessionId} / ${item.progress} / {item.title}
+            {item.ffmpegSessionId} / {item.progress} / {item.title}
           </Text>
         )}
       </View>}
