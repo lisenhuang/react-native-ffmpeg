@@ -17,7 +17,7 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Button } from 'react-native-paper'
+import { Appbar, Avatar, Button } from 'react-native-paper'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<16; i++) {
@@ -48,7 +48,7 @@ for (let i=1; i<16; i++) {
 }
 
 const Download = observer(() =>{
-  const downloadingStorage = useStore('downloadingStore')
+  const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloading')
@@ -105,25 +105,26 @@ const Download = observer(() =>{
           color={selected==='downloaded'?'#aaaaaa':''}
           icon='progress-download'
           uppercase={false}
-        >Downloading</Button>
+        >Downloading({downloadingStore.downloadings?.length||0})</Button>
         <Button
           onPress={()=>setSelected('downloaded')}
           mode="outlined"
           color={selected==='downloading'?'#aaaaaa':''}
           icon='download-circle-outline'
           uppercase={false}
-        >Downloaded</Button>
+          className='items-sketch justify-items-stretch'
+        >Downloaded({downloadedStore.downloadeds?.length || 0})</Button>
       </View>
 
-      {selected==='downloading'&&downloadingStorage.downloadings.length>0&&
+      {selected==='downloading'&&downloadingStore.downloadings.length>0&&
         <FlatList 
-          data={ downloadingStorage.downloadings } // downloadingStorage.downloadings || mockDownloadings
+          data={ downloadingStore.downloadings } // downloadingStore.downloadings || mockDownloadings
           renderItem={({item}) => <DownloadingItem dling={item} />}
           style={{marginBottom: 0}}
         />
       }
 
-      {selected==='downloading'&&0===downloadingStorage.downloadings.length&&
+      {selected==='downloading'&&0===downloadingStore.downloadings.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
           <Text>No downloading tasks</Text>
         </View>
