@@ -85,15 +85,14 @@ const Download = observer(() =>{
             Alert.alert('Delete', 'Delete ALL downloaded videos?', [
               {text: "Cancel", style: "cancel"},
               {text: "OK", onPress: () => {
-                  FileSystem.deleteAsync(folder).then(()=>{
-                    FileSystem.makeDirectoryAsync(folder)
-                  })
-                  sqliteStore.exec('DELETE FROM videos', results=>{
-                    console.log('delete all', results)
-                    downloadedStore.setDownloadeds([])
-                  })
-                }
-              }
+                FileSystem.deleteAsync(folder).then(()=>{
+                  FileSystem.makeDirectoryAsync(folder)
+                })
+                sqliteStore.exec('DELETE FROM videos', results=>{
+                  console.log('delete all', results)
+                  downloadedStore.setDownloadeds([])
+                })
+              }}
             ])
           }}
         />}
@@ -189,12 +188,17 @@ const Download = observer(() =>{
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
-                    CameraRoll.save(videoLocalUrl).then(()=>{
-                      Toast.show('Saved to album', {
-                        duration: Toast.durations.SHORT,
-                        position: Toast.positions.CENTER
-                      })
-                    })
+                    Alert.alert('Save', 'Save this video to album?', [
+                      {text: "Cancel", style: "cancel"},
+                      {text: "OK", onPress: () => {
+                        CameraRoll.save(videoLocalUrl).then(()=>{
+                          Toast.show('Saved to album', {
+                            duration: Toast.durations.SHORT,
+                            position: Toast.positions.CENTER
+                          })
+                        })
+                      }}
+                    ])
                   }}
                 >
                   <Text>Save</Text>
