@@ -1,6 +1,8 @@
-import { Text, View, TextInput, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, Dimensions } from 'react-native'
+import { Text, View, TextInput, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
+  Dimensions, InputAccessoryView
+} from 'react-native'
 import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -15,7 +17,8 @@ import fileSizeFormat from '../utils/fileSizeFormat';
 import jsInsert from '../utils/js-inserted';
 import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
 import getRespHeaders from '../utils/getRespHeaders'
-import { Appbar, Button } from 'react-native-paper'
+import { Appbar, Button, Menu } from 'react-native-paper'
+import Clipboard from '@react-native-clipboard/clipboard'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -63,6 +66,10 @@ const Webpage = observer(() =>{
   const [webTitle, setWebTitle] = useState('Home')
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
+
+  const [menuVisible, setMenuVisible] = React.useState(false);
+  const openMenu = () => setMenuVisible(true)
+  const closeMenu = () => setMenuVisible(false)
 
   if (!initWebUrl) {
     navigation.setOptions({headerTitle: 'Home', headerLeft: null, headerRight: null})
@@ -251,8 +258,18 @@ const Webpage = observer(() =>{
     setInitWebviewUrl(`${searchEngine}${inputValue}`)
   }
 
+  function handleSaveImg(message: string) {
+    let json
+    try {
+      json = JSON.parse(message)
+    } catch(e){}
+    if (!json?.img) return
+    console.log('img', json.img)
+  }
+
   function postMessageHandler(message: string) {
     // console.log('postMessageHandler', message)
+    handleSaveImg(message)
     if (!message) return
     if (postedMsgs.includes(message)) return
     setPostMsgs(prev=>[...prev, message])
@@ -343,32 +360,59 @@ const Webpage = observer(() =>{
     <GestureDetector gesture={flingGestureLeft}>
       <View style={{flex: 1}}>
         <Appbar.Header>
-          {initWebUrl&&<Appbar.Action icon='home' onPress={goHome} />}
+          {/* {initWebUrl&&<Appbar.Action icon='home' onPress={goHome} />} */}
           <Appbar.Content title={webTitle} />
+          {initWebUrl&&<Menu
+            visible={menuVisible}
+            onDismiss={closeMenu}
+            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} />}>
+            <Menu.Item onPress={()=>{
+              closeMenu()
+              Clipboard.setString(webUrl)
+              Toast.show('URL copied', {
+                duration: Toast.durations.SHORT,
+                position: Toast.positions.CENTER
+              })
+            }} title="Copy URL" icon='content-copy' />
+            <Menu.Item onPress={goHome} title="Back Home" icon='home' />
+          </Menu>}
         </Appbar.Header>
-       
+
         <View style={{ flex: 1, justifyContent: 'center'}}>
-          {!initWebUrl&&<><View style={styles.inputContainer}>
-            <TextInput
-              style={{width: '100%'}}
-              placeholder='URL or keyword'
-              value={inputVal}
-              autoCapitalize="none"
-              onChangeText={setInputVal}
-              returnKeyType='search'
-              autoCorrect={false}
-              clearButtonMode="while-editing"
-              onSubmitEditing={btnSearchPress}
-            />
+          {!initWebUrl&&<>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={{width: '100%'}}
+                placeholder='URL or keyword'
+                value={inputVal}
+                autoCapitalize="none"
+                onChangeText={setInputVal}
+                returnKeyType='search'
+                autoCorrect={false}
+                clearButtonMode="while-editing"
+                onSubmitEditing={btnSearchPress}
+                enablesReturnKeyAutomatically
+                inputAccessoryViewID='inputAccessoryViewID'
+              />
             </View>
             <View style={{alignSelf: 'center', marginBottom: '50%'}}>
               <Button
                 onPress={btnSearchPress}
               >Search</Button>
             </View>
+            <InputAccessoryView nativeID='inputAccessoryViewID'>
+              <View style={{backgroundColor: 'rgb(240,240,241)'}}>
+                <Button
+                  onPress={() => Keyboard.dismiss()}
+                  uppercase={false}
+                  style={{alignSelf: 'flex-end'}}
+                >Dnoe</Button>
+              </View>
+            </InputAccessoryView>
           </>}
 
           {initWebUrl&&<WebView
+            allowsLinkPreview
             userAgent={settingStore.pcMode?
               'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
               :''}
