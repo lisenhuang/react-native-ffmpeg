@@ -322,14 +322,8 @@ const Webpage = observer(() =>{
       // console.log('contentType', contentType, 'contentLength', sizeBytes)
       if (0===contentType?.trim()?.indexOf('video/')) { // is video file
         // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
-        if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
+        if (sniffList?.[webUrl]?.find(item=>{return item.videoUrl===videoUrl})) return
         if (!initWebUrl) return
-        setListData(prev=>{
-          if (!prev?.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
-            return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl, isM3u8: false}]
-          }
-          return prev
-        })
         setSniffList(prev=>{
           if (!prev?.[webUrl]?.find(item=>{return item.size===sizeBytes})) {
             // return prev
@@ -343,12 +337,6 @@ const Webpage = observer(() =>{
         getM3u8UrlInfos(videoUrl, headersStore.headers).then(res=>{
           for (const m3u8Info of res) {
             // console.log(m3u8Info.url)
-            setListData(prev=>{
-              if (!prev?.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) { // if size and duration the same, regard the same video
-                return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl, isM3u8: true}]
-              }
-              return prev
-            })
             setSniffList(prev=>{
               if (!prev?.[webUrl]?.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) {
                 let newItem: Record<string, ListData[]> = {}
@@ -385,6 +373,7 @@ const Webpage = observer(() =>{
 
   function handleWrbUrlChange() {
     setListData([])
+    setSniffList(undefined)
     setSniffList(undefined)
     setPostMsgs([])
     setShowSniffs(false)
@@ -487,7 +476,7 @@ const Webpage = observer(() =>{
           {initWebUrl&&<Pressable style={styles.floatBtn}
             onPress={()=>{setShowSniffs(true)}}
           >
-            <Text style={{color: '#000000', fontWeight: 'bold'}}>{listDatas?.length}</Text>
+            <Text style={{color: '#000000', fontWeight: 'bold'}}>{sniffList?.[webUrl]?.length||0}</Text>
           </Pressable>}
 
           {showSniffs&&<View
@@ -498,12 +487,12 @@ const Webpage = observer(() =>{
                 setShowSniffs(false)
               }}
             >Close↓</Button>
-            <Sniffs listData={listDatas||[]} download={(index: number)=>{
+            <Sniffs listData={sniffList?.[webUrl]||[]} download={(index: number)=>{
               Alert.alert('Download it?', 
-              `${fileSizeFormat(listDatas[index].size)}`, [
+              `${fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0)}`, [
                 {text: "Cancel"},
                 {text: "YES", onPress: () => {
-                  ffmpegDL(listDatas[index], webTitle)
+                  ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle)
                 }}
               ])
             }}/>
