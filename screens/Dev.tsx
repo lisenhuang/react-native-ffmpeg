@@ -1,7 +1,7 @@
 import { Linking, View, Alert } from "react-native"
 import { Button } from 'react-native-paper'
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
-
+import NetInfo from "@react-native-community/netinfo"
 
 const Dev = () => {
   function btnClick() {
@@ -20,7 +20,10 @@ const Dev = () => {
   }
 
   function networkTestClick() {
-    Alert.alert('Network', 'status')
+    NetInfo.fetch().then(state => {
+      console.log("Connection state", state)
+      Alert.alert('Network', JSON.stringify(state))
+    })
   }
 
   return (
@@ -29,7 +32,7 @@ const Dev = () => {
     Press me
   </Button>
 
-  <Button mode="contained" onPress={networkTestClick}>
+  <Button mode="contained" onPress={networkTestClick} className='mt-4'>
     Net work test
   </Button>
 </View>

@@ -1,5 +1,5 @@
 import { Text, View, TextInput, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
-  Dimensions, InputAccessoryView
+  Dimensions, InputAccessoryView, Linking
 } from 'react-native'
 import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,6 +19,7 @@ import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
 import getRespHeaders from '../utils/getRespHeaders'
 import { Appbar, Button, Menu } from 'react-native-paper'
 import Clipboard from '@react-native-clipboard/clipboard'
+import NetInfo from "@react-native-community/netinfo"
 
 const windowWidth = Dimensions.get('window').width
 
@@ -248,17 +249,29 @@ const Webpage = observer(() =>{
   }
 
   const btnSearchPress = () =>{
-    const inputValue = inputVal?.trim()
-    if (new RegExp('^https?://').test(inputValue.toLowerCase())) {
-      setInitWebviewUrl(inputValue)
-      return
-    }
-    const splited = inputValue.split('.')
-    if ( splited.length>1 &&  domainSuffixs.includes( splited.pop()?.toLowerCase()||'' )) {
-      setInitWebviewUrl(`http://${inputValue}`)
-      return
-    }
-    setInitWebviewUrl(`${searchEngine}${inputValue}`)
+    NetInfo.fetch().then(state => {
+      if (!state.isInternetReachable) {
+        Alert.alert('Internet unreachable', 
+          `Need to grant permission "Wireless Data" before searching`,
+          [
+            {text: "Cancel", style: "cancel"},
+            {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
+          ]
+        )
+        return
+      }
+      const inputValue = inputVal?.trim()
+      if (new RegExp('^https?://').test(inputValue.toLowerCase())) {
+        setInitWebviewUrl(inputValue)
+        return
+      }
+      const splited = inputValue.split('.')
+      if ( splited.length>1 &&  domainSuffixs.includes( splited.pop()?.toLowerCase()||'' )) {
+        setInitWebviewUrl(`http://${inputValue}`)
+        return
+      }
+      setInitWebviewUrl(`${searchEngine}${inputValue}`)
+    })
   }
 
   function handleSaveImg(message: string) {

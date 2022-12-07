@@ -2,7 +2,7 @@
  * show Downloading from mobx data
  * show Downloaded from database
  */
-import { Text, View, FlatList, Image, Alert, Pressable } from 'react-native'
+import { Text, View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { useEffect, useState } from 'react'
@@ -18,6 +18,7 @@ import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
 import { Appbar, Button } from 'react-native-paper'
+import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<16; i++) {
@@ -189,17 +190,29 @@ const Download = observer(() =>{
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
-                    Alert.alert('Save', 'Save this video to album?', [
-                      {text: "Cancel", style: "cancel"},
-                      {text: "OK", onPress: () => {
-                        CameraRoll.save(videoLocalUrl).then(()=>{
-                          Toast.show('Saved to album', {
-                            duration: Toast.durations.SHORT,
-                            position: Toast.positions.CENTER
-                          })
-                        })
-                      }}
-                    ])
+                    check(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY).then(res=>{
+                      if (res===RESULTS.BLOCKED) {
+                        Alert.alert('Permission Required', 
+                          `Need to grant permission "Add Photos Only" before saving`,
+                          [
+                            {text: "Cancel", style: "cancel"},
+                            {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
+                          ]
+                        )
+                      } else {
+                        Alert.alert('Save', 'Save this video to album?', [
+                          {text: "Cancel", style: "cancel"},
+                          {text: "OK", onPress: () => {
+                            CameraRoll.save(videoLocalUrl).then(()=>{
+                              Toast.show('Saved to album', {
+                                duration: Toast.durations.SHORT,
+                                position: Toast.positions.CENTER
+                              })
+                            })
+                          }}
+                        ])
+                      }
+                    })
                   }}
                 >
                   <Text>Save</Text>
