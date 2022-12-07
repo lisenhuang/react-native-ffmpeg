@@ -17,7 +17,7 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Avatar, Button } from 'react-native-paper'
+import { Appbar, Button } from 'react-native-paper'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<16; i++) {

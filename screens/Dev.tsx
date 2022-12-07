@@ -1,18 +1,37 @@
-import { View } from "react-native"
-import { Button, Paragraph } from 'react-native-paper'
+import { Linking, View, Alert } from "react-native"
+import { Button } from 'react-native-paper'
+import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 
 
 const Dev = () => {
   function btnClick() {
-    
+    check(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY).then(res=>{
+      console.log('PHOTO_LIBRARY_ADD_ONLY', res)
+      if (res===RESULTS.BLOCKED) {
+        Alert.alert('Permission Required', 
+          `You need to grant permission "Add Photos Only" before saving`,
+          [
+            {text: "Cancel", style: "cancel"},
+            {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
+          ]
+        )
+      }
+    })
+  }
+
+  function networkTestClick() {
+    Alert.alert('Network', 'status')
   }
 
   return (
 <View className="flex-1 items-center justify-center bg-white">
-  <Button icon="camera" mode="contained" onPress={() => console.log('Pressed')}>
+  <Button mode="contained" onPress={btnClick}>
     Press me
   </Button>
-  <Paragraph className='text-[#0000ff]'>Paragraph</Paragraph>
+
+  <Button mode="contained" onPress={networkTestClick}>
+    Net work test
+  </Button>
 </View>
   )
 }

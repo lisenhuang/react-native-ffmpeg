@@ -113,12 +113,14 @@ function HomePaper() {
     { key: 'webpage', title: 'Webpage', icon: 'web' },
     { key: 'download', title: 'Downloads', icon: 'download-circle' },
     { key: 'setting', title: 'Setting', icon: 'cog' },
+    { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({
     webpage: Webpage,
     download: Download,
     setting: Setting,
+    dev: Dev
   });
 
   return (

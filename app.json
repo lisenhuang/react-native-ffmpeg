@@ -38,8 +38,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "To save video to album",
-        "NSPhotoLibraryAddUsageDescription": "To save video to album"
+        "NSPhotoLibraryAddUsageDescription": "To save video to album only"
       }
     },
     "android": {
