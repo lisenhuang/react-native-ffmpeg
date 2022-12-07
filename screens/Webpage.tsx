@@ -70,6 +70,7 @@ const Webpage = observer(() =>{
   const [webTitle, setWebTitle] = useState('Home')
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
+  const [webviewKey, setwebviewKey] = useState(Math.random())
 
   const [menuVisible, setMenuVisible] = React.useState(false);
   const openMenu = () => setMenuVisible(true)
@@ -250,7 +251,7 @@ const Webpage = observer(() =>{
 
   const btnSearchPress = () =>{
     NetInfo.fetch().then(state => {
-      if (!state.isInternetReachable) {
+      if (!state.isConnected) {
         Alert.alert('Internet unreachable', 
           `Need to grant permission "Wireless Data" before searching`,
           [
@@ -324,8 +325,17 @@ const Webpage = observer(() =>{
         if (listDatas?.find(item=>{return item.videoUrl===videoUrl})) return
         if (!initWebUrl) return
         setListData(prev=>{
-          if (!prev.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
+          if (!prev?.find(item=>{return item.size===sizeBytes})) { // if size the same, regard the same video
             return [...prev, {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl, isM3u8: false}]
+          }
+          return prev
+        })
+        setSniffList(prev=>{
+          if (!prev?.[webUrl]?.find(item=>{return item.size===sizeBytes})) {
+            // return prev
+            let newItem: Record<string, ListData[]> = {}
+            newItem[webUrl] = [...(prev?.[webUrl]||[]), {size: sizeBytes, duration, videoUrl, webTitle: title?title:webTitle, webUrl, isM3u8: false}]
+            return {...prev, ...newItem}
           }
           return prev
         })
@@ -334,8 +344,16 @@ const Webpage = observer(() =>{
           for (const m3u8Info of res) {
             // console.log(m3u8Info.url)
             setListData(prev=>{
-              if (!prev.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) { // if size and duration the same, regard the same video
+              if (!prev?.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) { // if size and duration the same, regard the same video
                 return [...prev, {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl, isM3u8: true}]
+              }
+              return prev
+            })
+            setSniffList(prev=>{
+              if (!prev?.[webUrl]?.find(item=>{return item.duration===m3u8Info.duration&&item.size===m3u8Info.size})) {
+                let newItem: Record<string, ListData[]> = {}
+                newItem[webUrl] = [...(prev?.[webUrl]||[]), {size: m3u8Info.size, duration: m3u8Info.duration, videoUrl: m3u8Info.url, webTitle: title?title:webTitle, webUrl, isM3u8: true}]
+                return {...prev, ...newItem}
               }
               return prev
             })
@@ -392,6 +410,11 @@ const Webpage = observer(() =>{
                 position: Toast.positions.CENTER
               })
             }} title="Copy URL" icon='content-copy' />
+            <Menu.Item onPress={()=>{
+              closeMenu()
+              setInitWebviewUrl(webUrl)
+              setwebviewKey(Math.random())
+            }} title="Refresh" icon='refresh' />
             <Menu.Item onPress={goHome} title="Back Home" icon='home' />
           </Menu>}
         </Appbar.Header>
@@ -430,6 +453,7 @@ const Webpage = observer(() =>{
           </>}
 
           {initWebUrl&&<WebView
+            key={webviewKey}
             pullToRefreshEnabled
             allowsLinkPreview
             userAgent={settingStore.pcMode?

@@ -62,18 +62,6 @@ const Setting = observer(() => {
       <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
         describe='Keep the screen always on'
       />
-
-      <ItemSwitch title='Show Dev Info' value={showDevInfo} setValue={(e)=>setShowDevInfo(e)}
-        describe='Show Dev Info'
-      />
-
-      {showDevInfo&&<View style={{padding: 10}}>
-        {downloadingStore.downloadings.map((item, index)=>
-          <Text key={index}>
-            {item.ffmpegSessionId} / {item.progress} / {item.title}
-          </Text>
-        )}
-      </View>}
     </View>
   )
 })

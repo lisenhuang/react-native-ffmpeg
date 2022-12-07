@@ -141,9 +141,9 @@ const Download = observer(() =>{
             renderHiddenItem={ (data, rowMap) => (
               <View style={{
                 display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10, flex: 1,
-                backgroundColor: '#ff0000'
+                backgroundColor: '#e26150'
               }}>
-                <Pressable style={{backgroundColor: '#ff0000', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: '#e26150', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     Alert.alert('Delete', data.item.title, [
@@ -163,7 +163,7 @@ const Download = observer(() =>{
                 >
                   <Text>Delete</Text>
                 </Pressable>
-                <Pressable style={{backgroundColor: '#00ff00', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: 'rgb(255,152,4)', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
@@ -186,7 +186,7 @@ const Download = observer(() =>{
                   {1===data.item.favorite&&<Text>Cancel</Text>}
                   <Text>Favorite</Text>
                 </Pressable>
-                <Pressable style={{backgroundColor: '#0000ff', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
