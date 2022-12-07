@@ -2,8 +2,9 @@ import { View, Alert, Text } from "react-native"
 import { Appbar, Button } from 'react-native-paper'
 import NetInfo from "@react-native-community/netinfo"
 import { useStore } from "../stores/hooks"
+import { observer } from "mobx-react-lite"
 
-const Dev = () => {
+const Dev = observer(() => {
   const downloadingStore = useStore('downloadingStore')
 
   function networkTestClick() {
@@ -43,5 +44,5 @@ const Dev = () => {
   
 </View>
   )
-}
+})
 export default Dev
