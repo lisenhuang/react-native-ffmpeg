@@ -3,11 +3,14 @@ import { useNavigation, useRoute } from '@react-navigation/native'
 import { Dimensions, View } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { Appbar } from 'react-native-paper'
+import { useStore } from '../stores/hooks'
+import { observer } from "mobx-react-lite"
 
-const VideoPlayer = () => {
+const VideoPlayer = observer(() => {
   const navigation = useNavigation()
   const route = useRoute()
   const params = JSON.parse( JSON.stringify(route.params) )
+  const settingStore = useStore('settingStore')
   // navigation.setOptions({headerTitle: params.title})
 
   function setOrientation() {
@@ -24,6 +27,12 @@ const VideoPlayer = () => {
       <Appbar.Header>
         <Appbar.BackAction onPress={()=>navigation.goBack()} />
         <Appbar.Content title={params.title} />
+        {settingStore.mute&&<Appbar.Action icon='volume-off' onPress={()=>{
+          settingStore.setMute(false)
+        }} />}
+        {!settingStore.mute&&<Appbar.Action icon='volume-high' onPress={()=>{
+          settingStore.setMute(true)
+        }} />}
       </Appbar.Header>
       <Video
         style={{flex: 1}}
@@ -34,10 +43,9 @@ const VideoPlayer = () => {
         resizeMode={ResizeMode.CONTAIN}
         onFullscreenUpdate={setOrientation}
         posterSource={ {uri: params.poster} }
-        isMuted={params.muted}
+        isMuted={settingStore.mute}
       />
     </View>
-    
   )
-}
+})
 export default VideoPlayer

@@ -20,6 +20,8 @@ import getRespHeaders from '../utils/getRespHeaders'
 import { Appbar, Button, Menu } from 'react-native-paper'
 import Clipboard from '@react-native-clipboard/clipboard'
 import NetInfo from "@react-native-community/netinfo"
+import { primaryColor } from '../App';
+import ffmpegDL from '../utils/ffmpegDL';
 
 const windowWidth = Dimensions.get('window').width
 
@@ -96,158 +98,160 @@ const Webpage = observer(() =>{
   }, [])
 
   // generate sessionId and add to downloadingStorage
-  function ffmpegDL(urlInfo: ListData, videoTitle: string) {
-    let duration = urlInfo.duration
-    const url = urlInfo.videoUrl
-    /* if url in downloaded database, also ignore */
-    if (downloadingStore.downloadings.find(item=>{return item.videoUrl===url})) {
-      Toast.show('This video is downloading', {
-        duration: Toast.durations.SHORT,
-        position: Toast.positions.CENTER
-      })
-      return
-    }
-    if (downloadedStore.downloadeds.find(item=>{return item.videoRemoteUrl===url})) {
-      Toast.show('This video has been downloaded', {
-        duration: Toast.durations.SHORT,
-        position: Toast.positions.CENTER
-      })
-      return
-    }
-    let msg = ''
-    const videoLocalUrl = `${folder}/${Math.random()}.mp4`
-    let noticeDownloadStart = false
-    const userAgent = headersStore.headers['user-agent'] || ''
-    const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
-    console.log('ffmpeg cli', cli)
-    FFmpegKit.executeAsync(cli, // `-user_agent "${userAgent}" -i "${url}" ${headers} -c copy ${videoLocalUrl}`
-      async session => { // completeCallback
-        const returnCode = await session.getReturnCode()
-        if (ReturnCode.isSuccess(returnCode)) {
-          console.log('SUCCESS', url)
-          FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
-            const coverImg = `${folder}/${Math.random()}.jpg`
-            FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
-              sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
-              VALUES (
-                '${videoTitle?.replace(/\'/g, `"`)}', 
-                ${new Date().getTime()}, 
-                ${res.size||0},
-                ${duration||0},
-                '${coverImg?.replace(/\'/g, `"`)}', 
-                '${videoLocalUrl?.replace(/\'/g, `"`)}',
-                '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
-              )`, (result)=>{
-                console.log('sqliteStore.exec', result)
-                downloadedStore.setDownloadeds([
-                  {
-                    title: videoTitle, 
-                    dlDate: new Date().getTime(), 
-                    sizeBytes: res.size||0, 
-                    duration, 
-                    coverImg, 
-                    videoLocalUrl,
-                    webUrl: urlInfo.webUrl,
-                    videoRemoteUrl: urlInfo.videoUrl,
-                    favorite: 0
-                  },
-                  ...downloadedStore.downloadeds
-                ])
-                Toast.show('A video downloaded', {
-                  duration: Toast.durations.SHORT,
-                  position: Toast.positions.CENTER
-                })
-              })
-            })
-          }).catch(e=>{
-            console.error('Error getInfoAsync', urlInfo, e)
-          })
-        } else if (ReturnCode.isCancel(returnCode)) {
-          console.log('CANCEL', url)
-          Toast.show('A download canceled', {
-            duration: Toast.durations.SHORT,
-            position: Toast.positions.CENTER
-          })
-        } else {
-          console.log('ERROR', url)
-          Toast.show('A download failed', {
-            duration: Toast.durations.SHORT,
-            position: Toast.positions.CENTER
-          })
-        }
-        const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
-        downloadingStore.setDownloadings(_downloadings)
-      }, log => {
-        if (!noticeDownloadStart) {
-          noticeDownloadStart = true
-          Toast.show('Download start', {
-            duration: Toast.durations.SHORT,
-            position: Toast.positions.CENTER
-          })
-        }
-        // console.log(new Date(), log.getMessage())
-        const sessionId = log.getSessionId()
-        if ( sessionId && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
-          downloadingStore.setDownloadings(
-          [...downloadingStore.downloadings,
-            {
-              ffmpegSessionId: sessionId,
-              title: videoTitle,
-              sizeBytes: urlInfo.size,
-              duration, // eg: 123.34,
-              progress: 0, // 0-1, 1: 100%
-              videoUrl: urlInfo.videoUrl, // used to avoid repeat download
-              localStorePath: videoLocalUrl
-            }
-          ])
-        }
-        msg += log.getMessage()
-        const msgLines = msg.split('\n')
-        let durationString = ''
-        let time = ''
-        for (const key in msgLines||[]) {
-          const line = msgLines[key]
-          if (line.includes('Duration:')) {
-            // console.log('Duration:', line)
-            durationString = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
-          } else if (line.includes('time=')) {
-            // console.log('time=', line)
-            time = line.split('time=')?.[1]?.split(' ')[0]?.trim()
-          }
-        }
-        duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
-        // console.log('asfqwefdcwef', `1970-01-01T${time}Z`, `1970-01-01T${durationString}Z`)
-        if (duration>0 && time && urlInfo.isM3u8) {
-          const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
-          // console.log(sessionId, (progress*100).toFixed(2)+'%' )
-          let _downloadings: Downloading[] = []
-          for (let downloading of downloadingStore.downloadings || []) {
-            if (downloading.videoUrl===url) {
-              downloading = {...downloading, progress}
-            }
-            _downloadings.push(downloading)
-          }
-          downloadingStore.setDownloadings(_downloadings)
-        }
-      }, statistics => {
-        // console.log(new Date(), 'getBitrate', statistics.getBitrate(), 'getSize', statistics.getSize(), 'getTime', statistics.getTime(), 'getVideoFrameNumber', statistics.getVideoFrameNumber(), 'getVideoQuality', statistics.getVideoQuality())
-        // console.log('urlInfo.isM3u8', urlInfo.isM3u8)
-        if (urlInfo.isM3u8) return
-        const progress = statistics.getSize()/urlInfo.size
-        // console.log('progress', progress)
-        if (progress<=0) return
-        // console.log(new Date(), progress)
-        let _downloadings: Downloading[] = []
-        for (let downloading of downloadingStore.downloadings || []) {
-          if (downloading.videoUrl===url) {
-            downloading = {...downloading, progress, duration}
-          }
-          _downloadings.push(downloading)
-        }
-        downloadingStore.setDownloadings(_downloadings)
-      }
-    )
-  }
+
+  // function ffmpegDL(urlInfo: ListData, videoTitle: string) {
+  //   let duration = urlInfo.duration
+  //   const url = urlInfo.videoUrl
+  //   /* if url in downloaded database, also ignore */
+  //   if (downloadingStore.downloadings.find(item=>{return item.videoUrl===url})) {
+  //     Toast.show('This video is downloading', {
+  //       duration: Toast.durations.SHORT,
+  //       position: Toast.positions.CENTER
+  //     })
+  //     return
+  //   }
+  //   if (downloadedStore.downloadeds.find(item=>{return item.videoRemoteUrl===url})) {
+  //     Toast.show('This video has been downloaded', {
+  //       duration: Toast.durations.SHORT,
+  //       position: Toast.positions.CENTER
+  //     })
+  //     return
+  //   }
+  //   let msg = ''
+  //   const videoLocalUrl = `${folder}/${Math.random()}.mp4`
+  //   let noticeDownloadStart = false
+  //   const userAgent = headersStore.headers['user-agent'] || ''
+  //   // const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
+  //   const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
+  //   console.log('ffmpeg cli', cli)
+  //   FFmpegKit.executeAsync(cli,
+  //     async session => { // completeCallback
+  //       const returnCode = await session.getReturnCode()
+  //       if (ReturnCode.isSuccess(returnCode)) {
+  //         console.log('SUCCESS', url)
+  //         FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
+  //           const coverImg = `${folder}/${Math.random()}.jpg`
+  //           FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
+  //             sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
+  //             VALUES (
+  //               '${videoTitle?.replace(/\'/g, `"`)}', 
+  //               ${new Date().getTime()}, 
+  //               ${res.size||0},
+  //               ${duration||0},
+  //               '${coverImg?.replace(/\'/g, `"`)}', 
+  //               '${videoLocalUrl?.replace(/\'/g, `"`)}',
+  //               '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
+  //             )`, (result)=>{
+  //               console.log('sqliteStore.exec', result)
+  //               downloadedStore.setDownloadeds([
+  //                 {
+  //                   title: videoTitle, 
+  //                   dlDate: new Date().getTime(), 
+  //                   sizeBytes: res.size||0, 
+  //                   duration, 
+  //                   coverImg, 
+  //                   videoLocalUrl,
+  //                   webUrl: urlInfo.webUrl,
+  //                   videoRemoteUrl: urlInfo.videoUrl,
+  //                   favorite: 0
+  //                 },
+  //                 ...downloadedStore.downloadeds
+  //               ])
+  //               Toast.show('A video downloaded', {
+  //                 duration: Toast.durations.SHORT,
+  //                 position: Toast.positions.CENTER
+  //               })
+  //             })
+  //           })
+  //         }).catch(e=>{
+  //           console.error('Error getInfoAsync', urlInfo, e)
+  //         })
+  //       } else if (ReturnCode.isCancel(returnCode)) {
+  //         console.log('CANCEL', url)
+  //         Toast.show('A download canceled', {
+  //           duration: Toast.durations.SHORT,
+  //           position: Toast.positions.CENTER
+  //         })
+  //       } else {
+  //         console.log('ERROR', url)
+  //         Toast.show('A download failed', {
+  //           duration: Toast.durations.SHORT,
+  //           position: Toast.positions.CENTER
+  //         })
+  //       }
+  //       const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
+  //       downloadingStore.setDownloadings(_downloadings)
+  //     }, log => {
+  //       if (!noticeDownloadStart) {
+  //         noticeDownloadStart = true
+  //         Toast.show('Download start', {
+  //           duration: Toast.durations.SHORT,
+  //           position: Toast.positions.CENTER
+  //         })
+  //       }
+  //       // console.log(new Date(), log.getMessage())
+  //       const sessionId = log.getSessionId()
+  //       if ( sessionId && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
+  //         downloadingStore.setDownloadings(
+  //         [...downloadingStore.downloadings,
+  //           {
+  //             ffmpegSessionId: sessionId,
+  //             title: videoTitle,
+  //             sizeBytes: urlInfo.size,
+  //             duration, // eg: 123.34,
+  //             progress: 0, // 0-1, 1: 100%
+  //             videoUrl: urlInfo.videoUrl, // used to avoid repeat download
+  //             localStorePath: videoLocalUrl
+  //           }
+  //         ])
+  //       }
+  //       msg += log.getMessage()
+  //       const msgLines = msg.split('\n')
+  //       let durationString = ''
+  //       let time = ''
+  //       for (const key in msgLines||[]) {
+  //         const line = msgLines[key]
+  //         if (line.includes('Duration:')) {
+  //           // console.log('Duration:', line)
+  //           durationString = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
+  //         } else if (line.includes('time=')) {
+  //           // console.log('time=', line)
+  //           time = line.split('time=')?.[1]?.split(' ')[0]?.trim()
+  //         }
+  //       }
+  //       duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
+  //       // console.log('asfqwefdcwef', `1970-01-01T${time}Z`, `1970-01-01T${durationString}Z`)
+  //       if (duration>0 && time && urlInfo.isM3u8) {
+  //         const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
+  //         // console.log(sessionId, (progress*100).toFixed(2)+'%' )
+  //         let _downloadings: Downloading[] = []
+  //         for (let downloading of downloadingStore.downloadings || []) {
+  //           if (downloading.videoUrl===url) {
+  //             downloading = {...downloading, progress}
+  //           }
+  //           _downloadings.push(downloading)
+  //         }
+  //         downloadingStore.setDownloadings(_downloadings)
+  //       }
+  //     }, statistics => {
+  //       // console.log(new Date(), 'getBitrate', statistics.getBitrate(), 'getSize', statistics.getSize(), 'getTime', statistics.getTime(), 'getVideoFrameNumber', statistics.getVideoFrameNumber(), 'getVideoQuality', statistics.getVideoQuality())
+  //       // console.log('urlInfo.isM3u8', urlInfo.isM3u8)
+  //       if (urlInfo.isM3u8) return
+  //       const progress = statistics.getSize()/urlInfo.size
+  //       // console.log('progress', progress)
+  //       if (progress<=0) return
+  //       // console.log(new Date(), progress)
+  //       let _downloadings: Downloading[] = []
+  //       for (let downloading of downloadingStore.downloadings || []) {
+  //         if (downloading.videoUrl===url) {
+  //           downloading = {...downloading, progress, duration}
+  //         }
+  //         _downloadings.push(downloading)
+  //       }
+  //       downloadingStore.setDownloadings(_downloadings)
+  //     }
+  //   )
+  // }
 
   const btnSearchPress = () =>{
     NetInfo.fetch().then(state => {
@@ -315,7 +319,8 @@ const Webpage = observer(() =>{
     // console.log('videoUrl', videoUrl)
     if (!videoUrl || 0===videoUrl?.toLowerCase()?.indexOf('blob:')) return
     // get header to detect if it is a video or m3u8
-    getRespHeaders(videoUrl, headersStore.headers).then((headers)=>{
+    getRespHeaders(videoUrl, headersStore.headers, webUrl).then(({headers, sniffWebUrl})=>{
+      if (sniffWebUrl!==webUrl) return // url changed after header got
       const contentType = headers?.['content-type'] || headers?.['Content-Type'] || ''
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
       let duration = 0
@@ -334,7 +339,8 @@ const Webpage = observer(() =>{
           return prev
         })
       } else { // is m3u8 url
-        getM3u8UrlInfos(videoUrl, headersStore.headers).then(res=>{
+        getM3u8UrlInfos(videoUrl, headersStore.headers, sniffWebUrl).then(res=>{
+          if (sniffWebUrl!==webUrl) return // url changed after header got
           for (const m3u8Info of res) {
             // console.log(m3u8Info.url)
             setSniffList(prev=>{
@@ -367,6 +373,7 @@ const Webpage = observer(() =>{
       {text: "YES", onPress: () => {
         setInitWebviewUrl(undefined)
         handleWrbUrlChange()
+        setWebUrl('')
       }}
     ])
   }
@@ -374,18 +381,32 @@ const Webpage = observer(() =>{
   function handleWrbUrlChange() {
     setListData([])
     setSniffList(undefined)
-    setSniffList(undefined)
     setPostMsgs([])
     setShowSniffs(false)
     setWebTitle('Home')
+  }
+
+  function refresh() {
+    setInitWebviewUrl(webUrl)
+    setwebviewKey(Math.random())
   }
 
   return (
     <GestureDetector gesture={flingGestureLeft}>
       <View style={{flex: 1}}>
         <Appbar.Header>
-          {/* {initWebUrl&&<Appbar.Action icon='home' onPress={goHome} />} */}
+          {initWebUrl&&<Appbar.Action icon='home' onPress={goHome} />}
           <Appbar.Content title={webTitle} />
+          {settingStore.mute&&<Appbar.Action icon='volume-off' onPress={()=>{
+            settingStore.setMute(false)
+            refresh()
+            closeMenu()
+          }} />}
+          {!settingStore.mute&&<Appbar.Action icon='volume-high' onPress={()=>{
+            settingStore.setMute(true)
+            refresh()
+            closeMenu()
+          }} />}
           {initWebUrl&&<Menu
             visible={menuVisible}
             onDismiss={closeMenu}
@@ -401,10 +422,8 @@ const Webpage = observer(() =>{
             }} title="Copy URL" icon='content-copy' />
             <Menu.Item onPress={()=>{
               closeMenu()
-              setInitWebviewUrl(webUrl)
-              setwebviewKey(Math.random())
+              refresh()
             }} title="Refresh" icon='refresh' />
-            <Menu.Item onPress={goHome} title="Back Home" icon='home' />
           </Menu>}
         </Appbar.Header>
 
@@ -454,7 +473,7 @@ const Webpage = observer(() =>{
             style={{flex:1}}
             useWebKit={true}
             allowsBackForwardNavigationGestures
-            allowsInlineMediaPlayback
+            allowsInlineMediaPlayback={true}
             onNavigationStateChange={(navState)=>{
               // console.log('navState.url', navState.url)
               navigation.setOptions({headerTitle: navState.title||'Home'})
@@ -463,14 +482,13 @@ const Webpage = observer(() =>{
               if (navState.url!==webUrl) { // same navState.url might be triggered several time
                 handleWrbUrlChange()
               }
-              setWebTitle(navState.title||'Video')
+              setWebTitle(navState.title||'Webpage')
               setWebViewCanGoBack(navState.canGoBack)
             }}
             onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
             injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
-            injectedJavaScriptBeforeContentLoaded = {jsInsert(settingStore.mute, settingStore.removeOnClick)}
-            injectedJavaScriptForMainFrameOnly={false}
-            injectedJavaScript = {''}
+            injectedJavaScriptBeforeContentLoaded = {`${jsInsert(settingStore.mute, settingStore.removeOnClick)} 
+              ${settingStore.ifInject?settingStore.injectScriptText:''}`}
           />}
 
           {initWebUrl&&<Pressable style={styles.floatBtn}
@@ -492,7 +510,7 @@ const Webpage = observer(() =>{
               `${fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0)}`, [
                 {text: "Cancel"},
                 {text: "YES", onPress: () => {
-                  ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle)
+                  ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
                 }}
               ])
             }}/>
@@ -510,7 +528,7 @@ export default Webpage
 
 const styles = StyleSheet.create({
   floatBtn: {
-    width: 48, height: 48, backgroundColor: 'rgb(255,152,4)',
+    width: 48, height: 48, backgroundColor: '#FF9100',
     borderRadius: 9999, position: 'absolute', left: 16, bottom: 16,
     justifyContent: 'center', alignItems: 'center'
   },

@@ -28,6 +28,7 @@ setInterval(()=>{
         }
       }
     }
+    if (!videoElem.playsInline) videoElem.playsInline = 'playsInline'
   }
 
   const aElems = document.querySelectorAll('a')

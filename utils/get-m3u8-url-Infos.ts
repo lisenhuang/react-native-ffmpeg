@@ -17,7 +17,7 @@ type M3u8Parser = {
     duration: number
   }[]
 }
-export default function getM3u8UrlInfos(url: string, reqHeaders: Headers={}): Promise<M3u8Info[]> {
+export default function getM3u8UrlInfos(url: string, reqHeaders: Headers={}, sniffWebUrl: string): Promise<M3u8Info[]> {
   let m3u8Infos:M3u8Info[] = []
   return new Promise((resolve)=>{
     axios(url, {headers: reqHeaders}).then(async ({data})=>{
@@ -28,11 +28,11 @@ export default function getM3u8UrlInfos(url: string, reqHeaders: Headers={}): Pr
           const data = (await axios(url2, {headers: reqHeaders}))?.data
           const parsed = parseM3u8(data)
           if (parsed.segments?.length>0) {
-            m3u8Infos.push(await getM3u8UrlInfo(url2, parsed, reqHeaders))
+            m3u8Infos.push(await getM3u8UrlInfo(url2, parsed, reqHeaders, sniffWebUrl))
           }
         }
       } else if (parsed.segments?.length>0) {
-        m3u8Infos.push(await getM3u8UrlInfo(url, parsed, reqHeaders))
+        m3u8Infos.push(await getM3u8UrlInfo(url, parsed, reqHeaders, sniffWebUrl))
       }
       resolve(m3u8Infos)
     }).catch(e=>{
@@ -41,7 +41,7 @@ export default function getM3u8UrlInfos(url: string, reqHeaders: Headers={}): Pr
   })
 }
 
-function getM3u8UrlInfo(url: string, parsed: M3u8Parser, reqHeaders: Headers={}): Promise<M3u8Info> {
+function getM3u8UrlInfo(url: string, parsed: M3u8Parser, reqHeaders: Headers={}, sniffWebUrl: string): Promise<M3u8Info> {
   return new Promise(async (resolve)=>{
     let duration = 0
     for (const segment of parsed.segments||[]) {
@@ -50,9 +50,10 @@ function getM3u8UrlInfo(url: string, parsed: M3u8Parser, reqHeaders: Headers={})
     let ts0Url = parsed.segments?.[0]?.uri?.trim()
     if (ts0Url) {
       ts0Url = convertAbsoluteUrl(url, ts0Url)
-      let headers: Headers|undefined
+      let respHeaders: {headers: Headers, sniffWebUrl: string}
       try {
-        headers = await getRespHeaders(ts0Url, reqHeaders) as Headers
+        respHeaders = await getRespHeaders(ts0Url, reqHeaders, sniffWebUrl) as {headers: Headers, sniffWebUrl: string}
+        const headers = respHeaders.headers
         const ts0Size = headers?.['content-length'] || headers?.['Content-Length'] || '0'
         const size = Number( ts0Size ) * (parsed.segments?.length||0)
         resolve({url, size, duration})

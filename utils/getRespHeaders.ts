@@ -1,7 +1,12 @@
 import axios from "axios"
 
 export type Headers = Record<string, string|undefined>
-export default function getRespHeaders(url:string, reqHeaders:Headers={}, respHeaderKeys:string[]=['content-length', 'content-type']): Promise<Headers> {
+export default function getRespHeaders(
+  url:string, 
+  reqHeaders:Headers={}, 
+  sniffWebUrl: string,
+  respHeaderKeys:string[]=['content-length', 'content-type'],
+): Promise<{headers: Headers, sniffWebUrl: string}> {
   return new Promise((resolve, reject)=>{
     let respHeaders:Headers = {}
     axios(
@@ -12,7 +17,7 @@ export default function getRespHeaders(url:string, reqHeaders:Headers={}, respHe
       }
     ).then(({headers})=>{
       respHeaders = JSON.parse(JSON.stringify(headers))
-      resolve(respHeaders)
+      resolve({headers: respHeaders, sniffWebUrl})
     }).catch(()=>{
       const request = new XMLHttpRequest()
       request.onreadystatechange = (e) => {
@@ -20,7 +25,7 @@ export default function getRespHeaders(url:string, reqHeaders:Headers={}, respHe
           for (const respHeaderKey of respHeaderKeys) {
             respHeaders[respHeaderKey] = request.getResponseHeader(respHeaderKey)||''
           }
-          resolve(respHeaders)
+          resolve({headers: respHeaders, sniffWebUrl})
           request.abort() // must in the end
           return
         } else if(request.readyState===XMLHttpRequest.DONE) { // 4

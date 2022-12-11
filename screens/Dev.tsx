@@ -3,9 +3,11 @@ import { Appbar, Button } from 'react-native-paper'
 import NetInfo from "@react-native-community/netinfo"
 import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
+import jsInsert from "../utils/js-inserted"
 
 const Dev = observer(() => {
   const downloadingStore = useStore('downloadingStore')
+  const settingStore = useStore('settingStore')
 
   function networkTestClick() {
     NetInfo.fetch().then(state => {
@@ -15,7 +17,8 @@ const Dev = observer(() => {
   }
 
   function btnClick() {
-    
+    console.log(`${jsInsert(settingStore.mute, settingStore.removeOnClick)} 
+    ${settingStore.ifInject?settingStore.injectScriptText:''}`)
   }
 
   return (

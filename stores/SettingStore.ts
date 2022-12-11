@@ -17,6 +17,22 @@ export default class SettingStore {
   @observable
   keepAwake = false
 
+  @observable
+  ifInject = false
+
+  @observable
+  injectScriptText = ''
+
+  @action
+  setInjectScriptText(injectScriptText: string) {
+    this.injectScriptText = injectScriptText
+  }
+
+  @action
+  setIfInject(ifInject: boolean) {
+    this.ifInject = ifInject
+  }
+
   @action
   setMute(mute: boolean) {
     this.mute = mute

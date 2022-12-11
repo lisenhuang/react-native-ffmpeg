@@ -3,14 +3,14 @@ import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
-import { Appbar, Switch } from 'react-native-paper'
+import { Appbar, Switch, Dialog, Button, Paragraph, TextInput } from 'react-native-paper'
 import { useEffect, useState } from 'react'
 
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
-  const downloadingStore = useStore('downloadingStore')
-  const [showDevInfo, setShowDevInfo] = useState(false)
+  const [scriptText, setScriptText] = useState('')
+  const [showDialog, setShowDialog] = useState(false)
 
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
@@ -32,27 +32,27 @@ const Setting = observer(() => {
   }
   
   return (
-    <View>
+    <View className='flex-1'>
       <Appbar.Header>
         <Appbar.Content title='Setting' />
       </Appbar.Header>
 
-      <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>{
+      {/* <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>{
         settingStore.setMute(e)
         Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make mute/unmute effective`, [
           {text: "Got it",}
         ])
       }} 
         describe='Mute video on web and video player'
-      />
+      /> */}
 
-      <ItemSwitch title='PC Mode' value={settingStore.pcMode} setValue={(e)=>{
+      <ItemSwitch title='PC User-Agent' value={settingStore.pcMode} setValue={(e)=>{
         settingStore.setPcMode(e)
         Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
           {text: "Got it"}
         ])
       }} 
-        describe='To open webpage in PC version'
+        describe='To open webpage in PC layout'
       />
 
       <ItemSwitch title='Prevent user-unfriendly ADs' value={settingStore.removeOnClick} setValue={(e)=>settingStore.setRemoveOnClick(e)} 
@@ -62,6 +62,50 @@ const Setting = observer(() => {
       <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
         describe='Keep the screen always on'
       />
+
+      {/* <ItemSwitch title='Inject JavaScript' value={settingStore.ifInject} setValue={(e)=>{
+        if (settingStore.ifInject) {
+          settingStore.setIfInject(false)
+          return
+        }
+        setShowDialog(true)
+      }}
+        describe='Inject JavaScript to webpage'
+      /> */}
+
+      {/* <ItemSwitch title='Dark Mode' value={false} setValue={(e)=>{}}
+        describe='Default follow the system'
+      /> */}
+
+      <Dialog visible={showDialog}>
+        <Dialog.Title>JavaScript Code</Dialog.Title>
+        <Dialog.Content>
+        <TextInput
+          value={scriptText}
+          onChangeText={text => setScriptText(text)}
+          multiline
+          mode='outlined'
+          placeholder="input js code WITHOUT <script> tag, for example: alert('hello')"
+          dense
+          scrollEnabled
+          autoCapitalize="none"
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          style={{maxHeight: 512, minHeight: 128}}
+        />
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button onPress={()=>setShowDialog(false)}>Cancel</Button>
+          <Button onPress={()=>{
+            setShowDialog(false)
+            if (scriptText) {
+              settingStore.setIfInject(true)
+              settingStore.setInjectScriptText(scriptText)
+            }
+          }}>Submit</Button>
+        </Dialog.Actions>
+      </Dialog>
+
     </View>
   )
 })

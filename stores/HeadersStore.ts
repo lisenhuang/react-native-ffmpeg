@@ -10,6 +10,7 @@ export default class HeadersStore {
     'accept-encoding': 'gzip, deflate, br',
     'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8',
     'connection': 'Keep-Alive',
+    'sec-fetch-dest': 'video',
     referer: undefined,
     'user-agent': undefined
   }

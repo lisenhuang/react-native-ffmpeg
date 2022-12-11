@@ -22,7 +22,7 @@
       ]
     ],
     "name": "Web Video Download",
-    "slug": "Web Video Download",
+    "slug": "web-video-download",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -36,9 +36,12 @@
     ],
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "4",
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
-        "NSPhotoLibraryAddUsageDescription": "To save video to album only"
+        "NSPhotoLibraryAddUsageDescription": "Save videos to album",
+        "NSPhotoLibraryUsageDescription": "Save videos to album",
+        "NSCameraUsageDescription": "Used to scan qrcode or take pictures"
       }
     },
     "android": {

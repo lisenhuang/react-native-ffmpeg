@@ -5,7 +5,7 @@
 import { Text, View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Downloading } from '../stores/DownloadingStore'
 import fileSizeFormat from '../utils/fileSizeFormat'
 import durationFormat from '../utils/durationFormat'
@@ -17,8 +17,10 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Button } from 'react-native-paper'
+import { Appbar, Button, IconButton, Menu } from 'react-native-paper'
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
+import ffmpegDL from '../utils/ffmpegDL'
+import { ListData } from '../components/Sniffs'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<16; i++) {
@@ -29,7 +31,9 @@ for (let i=1; i<16; i++) {
     duration: 123,
     progress: 0.66,
     videoUrl: 'string',
-    localStorePath: 'localStorePath'
+    localStorePath: 'localStorePath',
+    webUrl: 'webUrl',
+    isM3u8: false
   })
 }
 
@@ -52,14 +56,11 @@ const Download = observer(() =>{
   const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
-  const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloading')
+  const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
   const [downloadeds, setDownloadeds] = useState<(Downloaded&{key: string})[]>([])
 
-  const closeRow = (rowMap: any, rowKey: any) => {
-    if (rowMap[rowKey]) {
-        rowMap[rowKey].closeRow();
-    }
-  }
+  let downloadings = downloadingStore.downloadings
+  // downloadings = mockDownloadings
 
   useEffect(()=>{
     // console.log('downloadedStore.downloadeds', downloadedStore.downloadeds)
@@ -69,11 +70,6 @@ const Download = observer(() =>{
         key
       })
     }
-
-    // for (const key in mockDownloaded || []) {
-    //   _downloadeds.push({...mockDownloaded[key], key})
-    // }
-
     setDownloadeds(_downloadeds)
   }, [JSON.stringify(downloadedStore.downloadeds||[])])
 
@@ -106,7 +102,7 @@ const Download = observer(() =>{
           color={selected==='downloaded'?'#aaaaaa':''}
           icon='progress-download'
           uppercase={false}
-        >Downloading({downloadingStore.downloadings?.length||0})</Button>
+        >Downloading({downloadings?.length||0})</Button>
         <Button
           onPress={()=>setSelected('downloaded')}
           mode="outlined"
@@ -117,15 +113,15 @@ const Download = observer(() =>{
         >Downloaded({downloadedStore.downloadeds?.length || 0})</Button>
       </View>
 
-      {selected==='downloading'&&downloadingStore.downloadings.length>0&&
+      {selected==='downloading'&&downloadings.length>0&&
         <FlatList 
-          data={ downloadingStore.downloadings } // downloadingStore.downloadings || mockDownloadings
+          data={ downloadings }
           renderItem={({item}) => <DownloadingItem dling={item} />}
           style={{marginBottom: 0}}
         />
       }
 
-      {selected==='downloading'&&0===downloadingStore.downloadings.length&&
+      {selected==='downloading'&&0===downloadings.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
           <Text>No downloading tasks</Text>
         </View>
@@ -240,8 +236,16 @@ const DownloadingItem = observer((props: {
 }) => {
   const title = props.dling.title?.trim()||`Video-${props.dling.ffmpegSessionId}`
   const downloadingStore = useStore('downloadingStore')
+  const downloadedStore = useStore('downloadedStore')
+  const headersStore = useStore('headersStore')
+  const sqliteStore = useStore('sqliteStore')
   let progress = props.dling.progress
   if (progress>0.99) progress = 0.99
+
+  const [menuVisible, setMenuVisible] = React.useState(false);
+  const openMenu = () => setMenuVisible(true)
+  const closeMenu = () => setMenuVisible(false)
+
   return (
 <View style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
   <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
@@ -252,8 +256,13 @@ const DownloadingItem = observer((props: {
       <Text>{durationFormat(props.dling.duration)}</Text>
     </View>
   </View>
-  <Button
-    onPress={()=>{
+  <Menu
+    visible={menuVisible}
+    onDismiss={closeMenu}
+    anchor={<IconButton icon='dots-vertical' onPress={openMenu} />}
+  >
+    <Menu.Item onPress={()=>{
+      closeMenu()
       Alert.alert('Stop this downloading?', title, [
         {text: "Cancel", style: "cancel"},
         {text: "Yes", onPress:()=>{
@@ -269,8 +278,45 @@ const DownloadingItem = observer((props: {
           })
         }}
       ])
-    }}
-  >Cancel</Button>
+    }} title="Stop" icon='delete-forever' />
+    <Menu.Item onPress={()=>{
+      closeMenu()
+      Alert.alert('Start over', 'Some times, network error might course downloading stopped, you can try to download again.', [
+        {text: "Cancel", style: "cancel"},
+        {text: "Yes", onPress:()=>{
+          const urlInfo: ListData = {
+            size: props.dling.sizeBytes, 
+            duration: props.dling.duration,
+            videoUrl: props.dling.videoUrl,
+            isM3u8: props.dling.isM3u8, // used to calc process of mp4 or m3u8
+            webUrl: props.dling.webUrl,
+            webTitle: props.dling.title
+          }
+          
+          const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==props.dling.videoUrl})
+          downloadingStore.setDownloadings(_downloadings)
+
+          FFmpegKit.cancel(props.dling.ffmpegSessionId||-1).catch(error=>{
+            console.error('cancel downloading error', error)
+          }).finally(()=>{
+            FileSystem.deleteAsync(props.dling.localStorePath).catch(error=>{
+              console.error('cancel downloading error delete file', error)
+            })
+            // redownload after ffmepg cancel finish
+            ffmpegDL(
+              urlInfo, 
+              props.dling.title, 
+              downloadingStore, 
+              downloadedStore,
+              folder,
+              headersStore,
+              sqliteStore
+            )
+          })
+        }}
+      ])
+    }} title="Redownload" icon='refresh' />
+  </Menu>
 </View>
   )
 })

@@ -19,13 +19,15 @@ import { Provider as PaperProvider, BottomNavigation, DefaultTheme } from 'react
 
 LogBox.ignoreAllLogs()
 
-export const CustomTheme = {
+export const primaryColor = '#FF9100'
+
+const CustomTheme = {
   ...DefaultTheme,
   roundness: 2,
   colors: {
     ...DefaultTheme.colors,
-    primary: 'rgb(255,152,4)',
-    accent: 'rgb(255,152,4)',
+    primary: primaryColor,
+    accent: primaryColor,
   },
 }
 
@@ -113,7 +115,7 @@ function HomePaper() {
     { key: 'webpage', title: 'Webpage', icon: 'web' },
     { key: 'download', title: 'Downloads', icon: 'download-circle' },
     { key: 'setting', title: 'Setting', icon: 'cog' },
-    { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
+    // { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({
