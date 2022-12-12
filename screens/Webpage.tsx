@@ -1,8 +1,7 @@
-import { Text, View, TextInput, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
+import { View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
   Dimensions, InputAccessoryView, Linking
 } from 'react-native'
-import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native'
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -10,18 +9,17 @@ import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
 import axios from 'axios';
 import Sniffs, { ListData } from '../components/Sniffs'
-import { Downloading } from '../stores/DownloadingStore';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native'
 import Toast from 'react-native-root-toast'
-import fileSizeFormat from '../utils/fileSizeFormat';
-import jsInsert from '../utils/js-inserted';
-import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos';
+import fileSizeFormat from '../utils/fileSizeFormat'
+import jsInsert from '../utils/js-inserted'
+import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos'
 import getRespHeaders from '../utils/getRespHeaders'
-import { Appbar, Button, Menu } from 'react-native-paper'
+import { Appbar, Button, IconButton, Menu, Text, TextInput } from 'react-native-paper'
 import Clipboard from '@react-native-clipboard/clipboard'
 import NetInfo from "@react-native-community/netinfo"
-import { primaryColor } from '../App';
-import ffmpegDL from '../utils/ffmpegDL';
+import ffmpegDL from '../utils/ffmpegDL'
+import { primaryColor } from '../stores/ThemeStore'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -60,6 +58,7 @@ const Webpage = observer(() =>{
   const sqliteStore = useStore('sqliteStore')
   const settingStore = useStore('settingStore')
   const headersStore = useStore('headersStore')
+  const themeStore = useStore('themeStore')
 
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
   const [inputVal, setInputVal] = useState('')
@@ -410,7 +409,7 @@ const Webpage = observer(() =>{
           {initWebUrl&&<Menu
             visible={menuVisible}
             onDismiss={closeMenu}
-            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} />}
+            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} color={themeStore.theme.colors.text} />}
           >
             <Menu.Item onPress={()=>{
               closeMenu()
@@ -429,33 +428,32 @@ const Webpage = observer(() =>{
 
         <View style={{ flex: 1, justifyContent: 'center'}}>
           {!initWebUrl&&<>
-            <View style={styles.inputContainer}>
-              <TextInput
-                style={{width: '100%'}}
-                placeholder='URL or keyword'
-                value={inputVal}
-                autoCapitalize="none"
-                onChangeText={setInputVal}
-                returnKeyType='search'
-                autoCorrect={false}
-                clearButtonMode="while-editing"
-                onSubmitEditing={btnSearchPress}
-                enablesReturnKeyAutomatically
-                inputAccessoryViewID='inputAccessoryViewID'
-              />
-            </View>
+            <TextInput
+              placeholder='URL or keyword'
+              value={inputVal}
+              autoCapitalize="none"
+              onChangeText={setInputVal}
+              returnKeyType='search'
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              onSubmitEditing={btnSearchPress}
+              enablesReturnKeyAutomatically
+              inputAccessoryViewID='inputAccessoryViewID'
+              mode='outlined'
+              style={{marginHorizontal: 10, paddingRight: 20, marginBottom: 10}}
+            />
             <View style={{alignSelf: 'center', marginBottom: '50%'}}>
               <Button
                 onPress={btnSearchPress}
               >Search</Button>
             </View>
             <InputAccessoryView nativeID='inputAccessoryViewID'>
-              <View style={{backgroundColor: 'rgb(240,240,241)'}}>
+              <View style={{backgroundColor: themeStore.theme.colors.secondaryBackground}}>
                 <Button
                   onPress={() => Keyboard.dismiss()}
                   uppercase={false}
                   style={{alignSelf: 'flex-end'}}
-                >Dnoe</Button>
+                >Done</Button>
               </View>
             </InputAccessoryView>
           </>}
@@ -498,7 +496,10 @@ const Webpage = observer(() =>{
           </Pressable>}
 
           {showSniffs&&<View
-            style={styles.sniffList}
+            style={{...styles.sniffList, 
+              backgroundColor: themeStore.theme.colors.background, 
+              // borderColor: themeStore.theme.colors.placeholder
+            }}
           >
             <Button
               onPress={()=>{
@@ -528,7 +529,7 @@ export default Webpage
 
 const styles = StyleSheet.create({
   floatBtn: {
-    width: 48, height: 48, backgroundColor: '#FF9100',
+    width: 48, height: 48, backgroundColor: primaryColor,
     borderRadius: 9999, position: 'absolute', left: 16, bottom: 16,
     justifyContent: 'center', alignItems: 'center'
   },
@@ -536,7 +537,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%', height: '62%',
-    backgroundColor: '#ffffff',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingBottom: 48,

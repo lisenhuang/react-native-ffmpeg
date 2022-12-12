@@ -15,27 +15,17 @@ import { StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
-import { Provider as PaperProvider, BottomNavigation, DefaultTheme } from 'react-native-paper'
+import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 
 LogBox.ignoreAllLogs()
-
-export const primaryColor = '#FF9100'
-
-const CustomTheme = {
-  ...DefaultTheme,
-  roundness: 2,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: primaryColor,
-    accent: primaryColor,
-  },
-}
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
 const App = observer(() => {
   const sqliteStore = useStore('sqliteStore')
   const downloadedStore = useStore('downloadedStore')
+  const themeStore = useStore('themeStore')
+
   useEffect(()=>{
     if (!sqliteStore.db) {
       const db = SQLite.openDatabase('db4.db')
@@ -81,7 +71,7 @@ const App = observer(() => {
   }, [Boolean(sqliteStore.db)])
 
   return (
-    <PaperProvider theme={CustomTheme}>
+    <PaperProvider theme={themeStore.theme}>
       <RootSiblingParent>
         <StatusBar barStyle="dark-content"/>
         <NavigationContainer>

@@ -1,14 +1,16 @@
-import { Text, View, StyleSheet, Alert } from 'react-native'
+import { View, StyleSheet, Alert } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
-import { Appbar, Switch, Dialog, Button, Paragraph, TextInput } from 'react-native-paper'
-import { useEffect, useState } from 'react'
+import { Appbar, Switch, Dialog, Button, Text, TextInput } from 'react-native-paper'
+import { useState } from 'react'
 
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
+  const themeStore = useStore('themeStore')
+
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
 
@@ -46,9 +48,9 @@ const Setting = observer(() => {
         describe='Mute video on web and video player'
       /> */}
 
-      <ItemSwitch title='PC User-Agent' value={settingStore.pcMode} setValue={(e)=>{
+      <ItemSwitch title='Desktop Mode' value={settingStore.pcMode} setValue={(e)=>{
         settingStore.setPcMode(e)
-        Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
+        Alert.alert('Switch Mode', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
           {text: "Got it"}
         ])
       }} 
@@ -73,9 +75,9 @@ const Setting = observer(() => {
         describe='Inject JavaScript to webpage'
       /> */}
 
-      {/* <ItemSwitch title='Dark Mode' value={false} setValue={(e)=>{}}
+      <ItemSwitch title='Dark Mode' value={themeStore.dark} setValue={(e)=>{themeStore.setDark(e)}}
         describe='Default follow the system'
-      /> */}
+      />
 
       <Dialog visible={showDialog}>
         <Dialog.Title>JavaScript Code</Dialog.Title>
@@ -123,17 +125,18 @@ const styles = StyleSheet.create({
   }
 })
 
-function ItemSwitch(props: {
+const ItemSwitch = observer((props: {
   value: boolean,
   setValue: (e:boolean)=>void,
   title: string,
   describe: string
-}) {
+}) => {
+  const themeStore = useStore('themeStore')
   return (
-    <View style={styles.listItem}>
+    <View style={{...styles.listItem, borderColor: themeStore.theme.colors.placeholder}}>
       <View>
         <Text style={{fontSize: 17, fontWeight: 'bold'}}>{props.title}</Text>
-        <Text>{props.describe}</Text>
+        <Text style={{color: themeStore.theme.colors.placeholder}}>{props.describe}</Text>
       </View>
       <Switch 
         onValueChange={(e)=>props.setValue(e)}
@@ -141,4 +144,4 @@ function ItemSwitch(props: {
       />
     </View>
   )
-}
+})

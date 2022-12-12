@@ -2,7 +2,7 @@
  * show Downloading from mobx data
  * show Downloaded from database
  */
-import { Text, View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
+import { View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import React, { useEffect, useState } from 'react'
@@ -17,7 +17,7 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Button, IconButton, Menu } from 'react-native-paper'
+import { Appbar, Button, IconButton, Menu, Text } from 'react-native-paper'
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
@@ -41,10 +41,10 @@ let mockDownloaded: Downloaded[] = []
 for (let i=1; i<16; i++) {
   mockDownloaded.push({
     title: `TitleTitleTitleTitleTitleTitleTitleTitleTitleTitle ${i}`,
-    dlDate: 1669090914000, 
+    dlDate: 1669090914, 
     sizeBytes: 1234567,
     duration: 123,
-    coverImg: 'https://reactnative.dev/img/tiny_logo.png',
+    coverImg: 'http://so2.360tres.com/sdm/420_207_/t016f2d675f13664fe7.jpg',
     videoLocalUrl: '/aaa/bbb/ccc.mp4',
     webUrl: 'webUrl',
     videoRemoteUrl: 'videoRemoteUrl',
@@ -56,22 +56,33 @@ const Download = observer(() =>{
   const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
+  const themeStore = useStore('themeStore')
+
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
-  const [downloadeds, setDownloadeds] = useState<(Downloaded&{key: string})[]>([])
+  // const [downloadeds, setDownloadeds] = useState<(Downloaded&{key: string})[]>([])
 
   let downloadings = downloadingStore.downloadings
   // downloadings = mockDownloadings
 
-  useEffect(()=>{
-    // console.log('downloadedStore.downloadeds', downloadedStore.downloadeds)
-    let _downloadeds = []
-    for (const key in downloadedStore.downloadeds || []) {
-      _downloadeds.push({...downloadedStore.downloadeds[key],
-        key
-      })
-    }
-    setDownloadeds(_downloadeds)
-  }, [JSON.stringify(downloadedStore.downloadeds||[])])
+  let rowDownloaded = downloadedStore.downloadeds
+  // rowDownloaded = mockDownloaded
+  let downloadeds = []
+  for (const key in rowDownloaded || []) {
+    downloadeds.push({...rowDownloaded[key],
+      key
+    })
+  }
+
+  // useEffect(()=>{
+  //   // console.log('downloadedStore.downloadeds', downloadedStore.downloadeds)
+  //   let _downloadeds = []
+  //   for (const key in downloadedStore.downloadeds || []) {
+  //     _downloadeds.push({...downloadedStore.downloadeds[key],
+  //       key
+  //     })
+  //   }
+  //   setDownloadeds(_downloadeds)
+  // }, [JSON.stringify(downloadedStore.downloadeds||[])])
 
   return (
     <View style={{flex: 1}}>
@@ -99,14 +110,14 @@ const Download = observer(() =>{
         <Button
           onPress={()=>setSelected('downloading')}
           mode="outlined"
-          color={selected==='downloaded'?'#aaaaaa':''}
+          color={selected==='downloaded'?themeStore.theme.colors.disabled:''}
           icon='progress-download'
           uppercase={false}
         >Downloading({downloadings?.length||0})</Button>
         <Button
           onPress={()=>setSelected('downloaded')}
           mode="outlined"
-          color={selected==='downloading'?'#aaaaaa':''}
+          color={selected==='downloading'?themeStore.theme.colors.disabled:''}
           icon='download-circle-outline'
           uppercase={false}
           className='items-sketch justify-items-stretch'
@@ -239,6 +250,7 @@ const DownloadingItem = observer((props: {
   const downloadedStore = useStore('downloadedStore')
   const headersStore = useStore('headersStore')
   const sqliteStore = useStore('sqliteStore')
+  const themeStore = useStore('themeStore')
   let progress = props.dling.progress
   if (progress>0.99) progress = 0.99
 
@@ -247,13 +259,13 @@ const DownloadingItem = observer((props: {
   const closeMenu = () => setMenuVisible(false)
 
   return (
-<View style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
+<View style={{backgroundColor: themeStore.theme.colors.secondaryBackground, display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
   <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
     <Text style={{fontWeight: 'bold'}} numberOfLines={1}>{title}</Text>
     <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-      <Text>{(props.dling.progress*100).toFixed(0)}%</Text>
-      <Text style={{marginHorizontal: 10}}>{fileSizeFormat(props.dling.sizeBytes)}</Text>
-      <Text>{durationFormat(props.dling.duration)}</Text>
+      <Text style={{color: themeStore.theme.colors.placeholder}}>{(props.dling.progress*100).toFixed(0)}%</Text>
+      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.placeholder}}>{fileSizeFormat(props.dling.sizeBytes)}</Text>
+      <Text style={{color: themeStore.theme.colors.placeholder}}>{durationFormat(props.dling.duration)}</Text>
     </View>
   </View>
   <Menu
@@ -325,10 +337,11 @@ const DownloadedItem = observer((props: {
   dled: Downloaded
 }) => {
   const settingStore = useStore('settingStore')
+  const themeStore = useStore('themeStore')
   const navigation = useNavigation()
   return (
 <Pressable 
-  style={{backgroundColor: '#ffffff', display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
+  style={{backgroundColor: themeStore.theme.colors.secondaryBackground, display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
   onPress={()=>{
     console.log(props.dled.videoLocalUrl)
     navigation.navigate("video-player" as never, {
@@ -353,9 +366,9 @@ const DownloadedItem = observer((props: {
       {props.dled.favorite?'⭐️':''}{props.dled.title?.trim()}
     </Text>
     <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-      <Text>{fileSizeFormat(props.dled.sizeBytes)}</Text>
-      <Text style={{marginHorizontal: 10}}>{durationFormat(props.dled.duration)}</Text>
-      <Text>{new Date(props.dled.dlDate).toLocaleDateString()}</Text>
+      <Text style={{color: themeStore.theme.colors.placeholder}}>{fileSizeFormat(props.dled.sizeBytes)}</Text>
+      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.placeholder}}>{durationFormat(props.dled.duration)}</Text>
+      <Text style={{color: themeStore.theme.colors.placeholder}}>{new Date(props.dled.dlDate).toLocaleDateString()}</Text>
     </View>
   </View>
 </Pressable>

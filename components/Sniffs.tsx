@@ -1,7 +1,10 @@
-import { FlatList, Text, View } from 'react-native'
+import { FlatList, View } from 'react-native'
 import durationFormat from '../utils/durationFormat'
 import fileSizeFormat from '../utils/fileSizeFormat'
-import {Button} from 'react-native-paper'
+import { Button, Text } from 'react-native-paper'
+import { observer } from 'mobx-react-lite'
+import { useStore } from '../stores/hooks'
+
 export type ListData = {
   size: number, 
   duration: number,
@@ -11,17 +14,18 @@ export type ListData = {
   webTitle: string
 }
 
-const Sniffs = (props: {
+const Sniffs = observer((props: {
   listData: ListData[],
   download: Function
 }) => {
+  const themeStore = useStore('themeStore')
   return (
-    <View>
+    <View style={{backgroundColor: themeStore.theme.colors.background}}>
       {props.listData.length>0&&<FlatList
         data={props.listData}
         renderItem={({item, index}) => <View style={{
           marginBottom: 8, paddingHorizontal: 8,
-          backgroundColor: '#eeeeee',
+          backgroundColor: themeStore.theme.colors.secondaryBackground,
           paddingVertical: 8,
           display: 'flex', flexDirection: 'row'
         }}>
@@ -49,6 +53,6 @@ const Sniffs = (props: {
       </View>}
     </View>
   );
-}
+})
 
 export default Sniffs

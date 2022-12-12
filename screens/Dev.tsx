@@ -1,4 +1,4 @@
-import { View, Alert, Text } from "react-native"
+import { View, Alert, Text, Appearance } from "react-native"
 import { Appbar, Button } from 'react-native-paper'
 import NetInfo from "@react-native-community/netinfo"
 import { useStore } from "../stores/hooks"
@@ -14,6 +14,10 @@ const Dev = observer(() => {
       console.log("Connection state", state)
       Alert.alert('Network', JSON.stringify(state))
     })
+  }
+
+  function getColorScheme() {
+    Alert.alert('getColorScheme', Appearance.getColorScheme()?.toString() )
   }
 
   function btnClick() {
@@ -34,6 +38,10 @@ const Dev = observer(() => {
 
     <Button mode="contained" onPress={networkTestClick} className='mt-4 self-center'>
       Net work test
+    </Button>
+
+    <Button mode="contained" onPress={getColorScheme} className='mt-4 self-center'>
+      getColorScheme
     </Button>
 
     <View className='p-4 mt-4'>

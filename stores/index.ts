@@ -5,6 +5,7 @@ import DownloadedStore from "./DownloadedStore"
 import SqliteStore from "./SqliteStore"
 import SettingStore from "./SettingStore"
 import HeadersStore from "./HeadersStore"
+import ThemeStore from "./ThemeStore";
 
 export const stores = Object.freeze({
   counterStore: new CounterStore(),
@@ -12,7 +13,8 @@ export const stores = Object.freeze({
   downloadedStore: new DownloadedStore(),
   sqliteStore: new SqliteStore(),
   settingStore: new SettingStore(),
-  headersStore: new HeadersStore,
+  headersStore: new HeadersStore(),
+  themeStore: new ThemeStore(),
 })
 
 export const storesContext = React.createContext(stores)
