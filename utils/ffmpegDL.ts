@@ -138,14 +138,14 @@ export default function ffmpegDL(
         }
       }
       duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
-      // console.log('asfqwefdcwef', `1970-01-01T${time}Z`, `1970-01-01T${durationString}Z`)
+      if (isNaN(duration)) duration = 0
       if (duration>0 && time && urlInfo.isM3u8) {
         const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
         // console.log(sessionId, (progress*100).toFixed(2)+'%' )
         let _downloadings: Downloading[] = []
         for (let downloading of downloadingStore.downloadings || []) {
           if (downloading.videoUrl===url) {
-            downloading = {...downloading, progress}
+            downloading = {...downloading, progress, duration}
           }
           _downloadings.push(downloading)
         }

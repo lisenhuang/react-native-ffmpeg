@@ -23,13 +23,13 @@ import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 
 let mockDownloadings: Downloading[] = []
-for (let i=1; i<16; i++) {
+for (let i=1; i<5; i++) {
   mockDownloadings.push({
     ffmpegSessionId: 0,
-    title: `TitleTitleTitleTitleTitleTitleTitleTitleTitleTitle ${i}`,
-    sizeBytes: 1234567,
-    duration: 123,
-    progress: 0.66,
+    title: `Downloading video - ${i}`,
+    sizeBytes: Math.random()*1000000000,
+    duration: Math.random()*1000,
+    progress: Math.random(),
     videoUrl: 'string',
     localStorePath: 'localStorePath',
     webUrl: 'webUrl',
@@ -38,13 +38,13 @@ for (let i=1; i<16; i++) {
 }
 
 let mockDownloaded: Downloaded[] = []
-for (let i=1; i<16; i++) {
+for (let i=1; i<6; i++) {
   mockDownloaded.push({
-    title: `TitleTitleTitleTitleTitleTitleTitleTitleTitleTitle ${i}`,
-    dlDate: 1669090914, 
-    sizeBytes: 1234567,
-    duration: 123,
-    coverImg: 'http://so2.360tres.com/sdm/420_207_/t016f2d675f13664fe7.jpg',
+    title: `Downloaded video - ${i}`,
+    dlDate: new Date( new Date().getTime() - Math.random()*24*3600*1000*2 ).getTime(), 
+    sizeBytes: Math.random()*1000000000,
+    duration: Math.random()*1000,
+    coverImg: `https://picsum.photos/id/${parseInt((Math.random()*1000).toString())}/200`,
     videoLocalUrl: '/aaa/bbb/ccc.mp4',
     webUrl: 'webUrl',
     videoRemoteUrl: 'videoRemoteUrl',
@@ -121,7 +121,7 @@ const Download = observer(() =>{
           icon='download-circle-outline'
           uppercase={false}
           className='items-sketch justify-items-stretch'
-        >Downloaded({downloadedStore.downloadeds?.length || 0})</Button>
+        >Downloaded({downloadeds?.length || 0})</Button>
       </View>
 
       {selected==='downloading'&&downloadings.length>0&&
@@ -304,6 +304,7 @@ const DownloadingItem = observer((props: {
             webUrl: props.dling.webUrl,
             webTitle: props.dling.title
           }
+          console.log('urlInfo', urlInfo)
           
           const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==props.dling.videoUrl})
           downloadingStore.setDownloadings(_downloadings)

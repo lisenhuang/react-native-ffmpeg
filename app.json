@@ -36,7 +36,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "4",
+      "buildNumber": "5",
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",

@@ -47,7 +47,7 @@ const Dev = observer(() => {
     <View className='p-4 mt-4'>
       {downloadingStore.downloadings.map((item, index)=>
         <Text key={index}>
-          {item.ffmpegSessionId} / {item.progress} / {item.title}
+          {item.ffmpegSessionId} / {item.progress} / {item.title} / {item.duration}
         </Text>
       )}
     </View>
