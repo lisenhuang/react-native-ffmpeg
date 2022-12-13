@@ -468,7 +468,7 @@ const Webpage = observer(() =>{
             onLoadStart={()=>{setWebviewLoading(true)}}
             onLoadEnd={()=>{setWebviewLoading(false)}}
             source={{ uri: initWebUrl }}
-            style={{flex:1}}
+            style={{flex:1, backgroundColor: 'transparent'}}
             useWebKit={true}
             allowsBackForwardNavigationGestures
             allowsInlineMediaPlayback={true}
