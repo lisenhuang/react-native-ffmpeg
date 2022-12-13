@@ -64,5 +64,4 @@ target 'WebVideoDownload' do
 
   permissions_path = '../node_modules/react-native-permissions/ios'
   pod 'Permission-PhotoLibraryAddOnly', :path => "#{permissions_path}/PhotoLibraryAddOnly"
-
 end

@@ -41,8 +41,12 @@
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",
         "NSPhotoLibraryUsageDescription": "Save videos to album",
-        "NSCameraUsageDescription": "Used to scan qrcode or take pictures"
+        "NSCameraUsageDescription": "Used to scan qrcode or take pictures",
+        "CFBundleAllowMixedLocalizations": true
       }
+    },
+    "locales": {
+      "zh": "./languages/zh.json"
     },
     "android": {
       "adaptiveIcon": {
