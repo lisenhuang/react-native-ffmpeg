@@ -530,7 +530,7 @@ export default Webpage
 const styles = StyleSheet.create({
   floatBtn: {
     width: 48, height: 48, backgroundColor: primaryColor,
-    borderRadius: 9999, position: 'absolute', left: 16, bottom: 16,
+    borderRadius: 9999, position: 'absolute', left: 16, bottom: 64,
     justifyContent: 'center', alignItems: 'center'
   },
   sniffList: {
