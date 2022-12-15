@@ -32,7 +32,7 @@ const Sniffs = observer((props: {
           <View>
             <Button
               onPress={()=>props.download(index)}
-            >Download</Button>
+            >Cache</Button>
           </View>
           <View style={{width: 0, flexGrow: 1}}>
             <Text 

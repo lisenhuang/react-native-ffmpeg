@@ -26,7 +26,7 @@ let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
   mockDownloadings.push({
     ffmpegSessionId: 0,
-    title: `Downloading video - ${i}`,
+    title: `Video caching - ${i}`,
     sizeBytes: Math.random()*1000000000,
     duration: Math.random()*1000,
     progress: Math.random(),
@@ -40,7 +40,7 @@ for (let i=1; i<5; i++) {
 let mockDownloaded: Downloaded[] = []
 for (let i=1; i<6; i++) {
   mockDownloaded.push({
-    title: `Downloaded video - ${i}`,
+    title: `Cached video - ${i}`,
     dlDate: new Date( new Date().getTime() - Math.random()*24*3600*1000*2 ).getTime(), 
     sizeBytes: Math.random()*1000000000,
     duration: Math.random()*1000,
@@ -72,25 +72,15 @@ const Download = observer(() =>{
       key
     })
   }
-
-  // useEffect(()=>{
-  //   // console.log('downloadedStore.downloadeds', downloadedStore.downloadeds)
-  //   let _downloadeds = []
-  //   for (const key in downloadedStore.downloadeds || []) {
-  //     _downloadeds.push({...downloadedStore.downloadeds[key],
-  //       key
-  //     })
-  //   }
-  //   setDownloadeds(_downloadeds)
-  // }, [JSON.stringify(downloadedStore.downloadeds||[])])
+  downloadeds.sort((a,b)=> b.favorite - a.favorite)
 
   return (
     <View style={{flex: 1}}>
       <Appbar.Header>
-        <Appbar.Content title='Downloads' />
+        <Appbar.Content title='Cache' />
         {selected==='downloaded'&&downloadeds.length>0&&<Appbar.Action icon='delete'
           onPress={()=>{
-            Alert.alert('Delete', 'Delete ALL downloaded videos?', [
+            Alert.alert('Delete', 'Delete ALL cached videos?', [
               {text: "Cancel", style: "cancel"},
               {text: "OK", onPress: () => {
                 FileSystem.deleteAsync(folder).then(()=>{
@@ -113,7 +103,7 @@ const Download = observer(() =>{
           color={selected==='downloaded'?themeStore.theme.colors.disabled:''}
           icon='progress-download'
           uppercase={false}
-        >Downloading({downloadings?.length||0})</Button>
+        >Caching({downloadings?.length||0})</Button>
         <Button
           onPress={()=>setSelected('downloaded')}
           mode="outlined"
@@ -121,7 +111,7 @@ const Download = observer(() =>{
           icon='download-circle-outline'
           uppercase={false}
           className='items-sketch justify-items-stretch'
-        >Downloaded({downloadeds?.length || 0})</Button>
+        >Cached({downloadeds?.length || 0})</Button>
       </View>
 
       {selected==='downloading'&&downloadings.length>0&&
@@ -134,7 +124,7 @@ const Download = observer(() =>{
 
       {selected==='downloading'&&0===downloadings.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
-          <Text>No downloading tasks</Text>
+          <Text>No caching tasks</Text>
         </View>
       }
       
@@ -193,7 +183,7 @@ const Download = observer(() =>{
                   {1===data.item.favorite&&<Text>Cancel</Text>}
                   <Text>Favorite</Text>
                 </Pressable>
-                <Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
+                {/* <Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
@@ -223,18 +213,18 @@ const Download = observer(() =>{
                   }}
                 >
                   <Text>Save</Text>
-                </Pressable>
+                </Pressable> */}
               </View>
             )}
             leftOpenValue={0}
-            rightOpenValue={-160}
+            rightOpenValue={-118}
           />
         </View>
       }
 
       {selected==='downloaded'&&0===downloadeds.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
-          <Text>No videos downloaded</Text>
+          <Text>No videos cached</Text>
         </View>
       }
     </View>
@@ -275,7 +265,7 @@ const DownloadingItem = observer((props: {
   >
     <Menu.Item onPress={()=>{
       closeMenu()
-      Alert.alert('Stop this downloading?', title, [
+      Alert.alert('Stop this caching?', title, [
         {text: "Cancel", style: "cancel"},
         {text: "Yes", onPress:()=>{
           // console.log('cancel downloading', props.dling.ffmpegSessionId)
@@ -293,7 +283,7 @@ const DownloadingItem = observer((props: {
     }} title="Stop" icon='delete-forever' />
     <Menu.Item onPress={()=>{
       closeMenu()
-      Alert.alert('Start over', 'Some times, network error might course downloading stopped, you can try to download again.', [
+      Alert.alert('Start over', 'Some times, network error might course caching stopped, you can try to cache again.', [
         {text: "Cancel", style: "cancel"},
         {text: "Yes", onPress:()=>{
           const urlInfo: ListData = {
@@ -328,7 +318,7 @@ const DownloadingItem = observer((props: {
           })
         }}
       ])
-    }} title="Redownload" icon='refresh' />
+    }} title="Recache" icon='refresh' />
   </Menu>
 </View>
   )
@@ -360,6 +350,7 @@ const DownloadedItem = observer((props: {
     }}
   />
   <View style={{marginHorizontal: 10, justifyContent: 'center', width: 0, flexGrow: 1}}>
+    
     <Text 
       style={{fontWeight: 'bold', marginBottom: 8}} 
       numberOfLines={1}

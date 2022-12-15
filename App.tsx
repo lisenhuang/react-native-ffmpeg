@@ -73,7 +73,7 @@ const App = observer(() => {
   return (
     <PaperProvider theme={themeStore.theme}>
       <RootSiblingParent>
-        <StatusBar barStyle="dark-content"/>
+        <StatusBar barStyle={themeStore.dark?'light-content':'dark-content'} />
         <NavigationContainer>
           <Stack.Navigator>
             {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
@@ -103,7 +103,7 @@ function HomePaper() {
   const [index, setIndex] = useState(0);
   const [routes] =  useState([
     { key: 'webpage', title: 'Webpage', icon: 'web' },
-    { key: 'download', title: 'Downloads', icon: 'download-circle' },
+    { key: 'download', title: 'Cache', icon: 'download-circle' },
     { key: 'setting', title: 'Setting', icon: 'cog' },
     // { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
   ]);

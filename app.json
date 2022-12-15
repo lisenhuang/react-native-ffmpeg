@@ -21,8 +21,8 @@
         }
       ]
     ],
-    "name": "Web Video Download",
-    "slug": "web-video-download",
+    "name": "Web Video Cacher",
+    "slug": "web-video-cacher",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -36,7 +36,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",

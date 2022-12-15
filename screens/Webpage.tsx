@@ -20,6 +20,7 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import NetInfo from "@react-native-community/netinfo"
 import ffmpegDL from '../utils/ffmpegDL'
 import { primaryColor } from '../stores/ThemeStore'
+import durationFormat from '../utils/durationFormat'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -351,8 +352,9 @@ const Webpage = observer(() =>{
               }}
             >Close↓</Button>
             <Sniffs listData={sniffList?.[webUrl]||[]} download={(index: number)=>{
-              Alert.alert('Download it?', 
-              `${fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0)}`, [
+              Alert.alert('Cache it?', 
+              `${(sniffList?.[webUrl]||[])[index]?.size>0?fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0):''} ${(sniffList?.[webUrl]||[])[index]?.duration>0?durationFormat((sniffList?.[webUrl]||[])[index]?.duration||0):''}`,
+              [
                 {text: "Cancel"},
                 {text: "YES", onPress: () => {
                   ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
