@@ -17,7 +17,7 @@ import { folder } from './Webpage'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Button, IconButton, Menu, Text } from 'react-native-paper'
+import { Appbar, Button, IconButton, Menu, Text, SegmentedButtons } from 'react-native-paper'
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
@@ -95,24 +95,44 @@ const Download = observer(() =>{
           }}
         />}
       </Appbar.Header>
+
+      <SegmentedButtons
+        value={selected}
+        onValueChange={()=>{}}
+        buttons={[
+          {
+            value: 'downloading',
+            label: `Caching(${downloadings?.length || 0})`,
+            onPress: () => setSelected('downloading'),
+            icon: 'progress-download'
+          },
+          { 
+            value: 'downloaded', 
+            label: `Cached(${downloadeds?.length || 0})`,
+            onPress: () => setSelected('downloaded'),
+            icon: 'download-circle-outline'
+          },
+        ]}
+        style={{marginBottom: 10, marginHorizontal: 10}}
+      />
     
-      <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}} className='my-3'>
+      {/* <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}} className='my-3'>
         <Button
           onPress={()=>setSelected('downloading')}
           mode="outlined"
-          color={selected==='downloaded'?themeStore.theme.colors.disabled:''}
+          textColor={selected==='downloaded'?themeStore.theme.colors.inverseSurface:''}
           icon='progress-download'
           uppercase={false}
         >Caching({downloadings?.length||0})</Button>
         <Button
           onPress={()=>setSelected('downloaded')}
           mode="outlined"
-          color={selected==='downloading'?themeStore.theme.colors.disabled:''}
+          textColor={selected==='downloading'?themeStore.theme.colors.inverseSurface:''}
           icon='download-circle-outline'
           uppercase={false}
           className='items-sketch justify-items-stretch'
         >Cached({downloadeds?.length || 0})</Button>
-      </View>
+      </View> */}
 
       {selected==='downloading'&&downloadings.length>0&&
         <FlatList 
@@ -253,9 +273,9 @@ const DownloadingItem = observer((props: {
   <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
     <Text style={{fontWeight: 'bold'}} numberOfLines={1}>{title}</Text>
     <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-      <Text style={{color: themeStore.theme.colors.placeholder}}>{(props.dling.progress*100).toFixed(0)}%</Text>
-      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.placeholder}}>{fileSizeFormat(props.dling.sizeBytes)}</Text>
-      <Text style={{color: themeStore.theme.colors.placeholder}}>{durationFormat(props.dling.duration)}</Text>
+      <Text style={{color: themeStore.theme.colors.outline}}>{(props.dling.progress*100).toFixed(0)}%</Text>
+      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.outline}}>{fileSizeFormat(props.dling.sizeBytes)}</Text>
+      <Text style={{color: themeStore.theme.colors.outline}}>{durationFormat(props.dling.duration)}</Text>
     </View>
   </View>
   <Menu
@@ -280,7 +300,7 @@ const DownloadingItem = observer((props: {
           })
         }}
       ])
-    }} title="Stop" icon='delete-forever' />
+    }} title="Stop" leadingIcon='delete-forever' />
     <Menu.Item onPress={()=>{
       closeMenu()
       Alert.alert('Start over', 'Some times, network error might course caching stopped, you can try to cache again.', [
@@ -318,7 +338,7 @@ const DownloadingItem = observer((props: {
           })
         }}
       ])
-    }} title="Recache" icon='refresh' />
+    }} title="Recache" leadingIcon='refresh' />
   </Menu>
 </View>
   )
@@ -358,9 +378,9 @@ const DownloadedItem = observer((props: {
       {props.dled.favorite?'⭐️':''}{props.dled.title?.trim()}
     </Text>
     <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-      <Text style={{color: themeStore.theme.colors.placeholder}}>{fileSizeFormat(props.dled.sizeBytes)}</Text>
-      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.placeholder}}>{durationFormat(props.dled.duration)}</Text>
-      <Text style={{color: themeStore.theme.colors.placeholder}}>{new Date(props.dled.dlDate).toLocaleDateString()}</Text>
+      <Text style={{color: themeStore.theme.colors.outline}}>{fileSizeFormat(props.dled.sizeBytes)}</Text>
+      <Text style={{marginHorizontal: 10, color: themeStore.theme.colors.outline}}>{durationFormat(props.dled.duration)}</Text>
+      <Text style={{color: themeStore.theme.colors.outline}}>{new Date(props.dled.dlDate).toLocaleDateString()}</Text>
     </View>
   </View>
 </Pressable>

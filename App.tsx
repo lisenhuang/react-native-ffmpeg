@@ -102,9 +102,9 @@ function Home() {
 function HomePaper() {
   const [index, setIndex] = useState(0);
   const [routes] =  useState([
-    { key: 'webpage', title: 'Webpage', icon: 'web' },
-    { key: 'download', title: 'Cache', icon: 'download-circle' },
-    { key: 'setting', title: 'Setting', icon: 'cog' },
+    { key: 'webpage', title: 'Webpage', focusedIcon: 'web' },
+    { key: 'download', title: 'Cache', focusedIcon: 'download-circle' },
+    { key: 'setting', title: 'Setting', focusedIcon: 'cog' },
     // { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
   ]);
 

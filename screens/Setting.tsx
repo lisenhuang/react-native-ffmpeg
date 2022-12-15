@@ -133,10 +133,10 @@ const ItemSwitch = observer((props: {
 }) => {
   const themeStore = useStore('themeStore')
   return (
-    <View style={{...styles.listItem, borderColor: themeStore.theme.colors.placeholder}}>
+    <View style={{...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant}}>
       <View>
         <Text style={{fontSize: 17, fontWeight: 'bold'}}>{props.title}</Text>
-        <Text style={{color: themeStore.theme.colors.placeholder}}>{props.describe}</Text>
+        <Text style={{color: themeStore.theme.colors.onSurfaceVariant}}>{props.describe}</Text>
       </View>
       <Switch 
         onValueChange={(e)=>props.setValue(e)}

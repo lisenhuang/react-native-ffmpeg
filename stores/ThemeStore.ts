@@ -1,5 +1,5 @@
 import { action, makeObservable, observable } from "mobx"
-import { DefaultTheme, DarkTheme } from "react-native-paper"
+import { MD3LightTheme as DefaultTheme, MD3DarkTheme as DarkTheme } from "react-native-paper"
 import {Appearance} from 'react-native'
 
 export const primaryColor = '#FF9100'
