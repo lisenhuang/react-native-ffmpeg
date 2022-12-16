@@ -1,7 +1,7 @@
 import { View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
-  Dimensions, InputAccessoryView, Linking
+  Dimensions, InputAccessoryView, Linking, SafeAreaView
 } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -15,7 +15,7 @@ import fileSizeFormat from '../utils/fileSizeFormat'
 import jsInsert from '../utils/js-inserted'
 import getM3u8UrlInfos from '../utils/get-m3u8-url-Infos'
 import getRespHeaders from '../utils/getRespHeaders'
-import { Appbar, Button, IconButton, Menu, Text, TextInput } from 'react-native-paper'
+import { Appbar, Button, Dialog, Menu, Text, TextInput } from 'react-native-paper'
 import Clipboard from '@react-native-clipboard/clipboard'
 import NetInfo from "@react-native-community/netinfo"
 import ffmpegDL from '../utils/ffmpegDL'
@@ -72,11 +72,12 @@ const Webpage = observer(() =>{
   const [webTitle, setWebTitle] = useState('Home')
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
-  const [webviewKey, setwebviewKey] = useState(Math.random())
 
   const [menuVisible, setMenuVisible] = React.useState(false);
   const openMenu = () => setMenuVisible(true)
   const closeMenu = () => setMenuVisible(false)
+
+  const webviewRef = useRef(null)
 
   if (!initWebUrl) {
     navigation.setOptions({headerTitle: 'Home', headerLeft: null, headerRight: null})
@@ -105,7 +106,7 @@ const Webpage = observer(() =>{
           [
             {text: "Cancel", style: "cancel"},
             {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
-          ]
+          ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
         )
         return
       }
@@ -219,7 +220,7 @@ const Webpage = observer(() =>{
         handleWrbUrlChange()
         setWebUrl('')
       }}
-    ])
+    ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
   }
 
   function handleWrbUrlChange() {
@@ -231,8 +232,7 @@ const Webpage = observer(() =>{
   }
 
   function refresh() {
-    setInitWebviewUrl(webUrl)
-    setwebviewKey(Math.random())
+    (webviewRef.current as any)?.reload()
   }
 
   return (
@@ -254,7 +254,7 @@ const Webpage = observer(() =>{
           {initWebUrl&&<Menu
             visible={menuVisible}
             onDismiss={closeMenu}
-            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} color={themeStore.theme.colors.text} />}
+            anchor={<Appbar.Action icon='dots-vertical' onPress={openMenu} color={themeStore.theme.colors.tertiary} />}
           >
             <Menu.Item onPress={()=>{
               closeMenu()
@@ -263,15 +263,15 @@ const Webpage = observer(() =>{
                 duration: Toast.durations.SHORT,
                 position: Toast.positions.CENTER
               })
-            }} title="Copy URL" icon='content-copy' />
+            }} title="Copy URL" leadingIcon='content-copy' />
             <Menu.Item onPress={()=>{
               closeMenu()
               refresh()
-            }} title="Refresh" icon='refresh' />
+            }} title="Refresh" leadingIcon='refresh' />
           </Menu>}
         </Appbar.Header>
 
-        <View style={{ flex: 1, justifyContent: 'center'}}>
+        <SafeAreaView style={{ flex: 1, justifyContent: 'center'}}>
           {!initWebUrl&&<>
             <TextInput
               placeholder='URL or keyword'
@@ -285,7 +285,9 @@ const Webpage = observer(() =>{
               enablesReturnKeyAutomatically
               inputAccessoryViewID='inputAccessoryViewID'
               mode='outlined'
-              style={{marginHorizontal: 10, paddingRight: 20, marginBottom: 10}}
+              style={{marginHorizontal: 10, paddingRight: 20, paddingLeft: 10, marginBottom: 10}}
+              outlineStyle={{borderRadius: 999}}
+              keyboardAppearance={themeStore.dark?'dark':'light'}
             />
             <View style={{alignSelf: 'center', marginBottom: '50%'}}>
               <Button
@@ -293,7 +295,7 @@ const Webpage = observer(() =>{
               >Search</Button>
             </View>
             <InputAccessoryView nativeID='inputAccessoryViewID'>
-              <View style={{backgroundColor: themeStore.theme.colors.secondaryBackground}}>
+              <View style={{backgroundColor: themeStore.theme.colors.keyboardToobarBg}}>
                 <Button
                   onPress={() => Keyboard.dismiss()}
                   uppercase={false}
@@ -304,16 +306,15 @@ const Webpage = observer(() =>{
           </>}
 
           {initWebUrl&&<WebView
-            key={webviewKey}
-            pullToRefreshEnabled
+            ref={webviewRef}
             allowsLinkPreview
             userAgent={settingStore.pcMode?
               'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
               :''}
             onLoadStart={()=>{setWebviewLoading(true)}}
             onLoadEnd={()=>{setWebviewLoading(false)}}
-            source={{ uri: initWebUrl }}
-            style={{flex:1, backgroundColor: 'transparent'}}
+            source={{ uri: initWebUrl??'' }}
+            style={{flex:1, backgroundColor: 'transparent', display: initWebUrl?'flex':'none'}}
             useWebKit={true}
             allowsBackForwardNavigationGestures
             allowsInlineMediaPlayback={true}
@@ -334,10 +335,10 @@ const Webpage = observer(() =>{
               ${settingStore.ifInject?settingStore.injectScriptText:''}`}
           />}
 
-          {initWebUrl&&<Pressable style={styles.floatBtn}
+          {initWebUrl&&<Pressable style={{...styles.floatBtn, backgroundColor: themeStore.theme.colors.primaryContainer}}
             onPress={()=>{setShowSniffs(true)}}
           >
-            <Text style={{color: '#000000', fontWeight: 'bold'}}>{sniffList?.[webUrl]?.length||0}</Text>
+            <Text style={{color: themeStore.theme.colors.tertiary, fontWeight: 'bold'}}>{sniffList?.[webUrl]?.length||0}</Text>
           </Pressable>}
 
           {showSniffs&&<View
@@ -353,20 +354,21 @@ const Webpage = observer(() =>{
             >Close↓</Button>
             <Sniffs listData={sniffList?.[webUrl]||[]} download={(index: number)=>{
               Alert.alert('Cache it?', 
-              `${(sniffList?.[webUrl]||[])[index]?.size>0?fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0):''} ${(sniffList?.[webUrl]||[])[index]?.duration>0?durationFormat((sniffList?.[webUrl]||[])[index]?.duration||0):''}`,
-              [
-                {text: "Cancel"},
-                {text: "YES", onPress: () => {
-                  ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
-                }}
-              ])
+                `${(sniffList?.[webUrl]||[])[index]?.size>0?fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0):''} ${(sniffList?.[webUrl]||[])[index]?.duration>0?durationFormat((sniffList?.[webUrl]||[])[index]?.duration||0):''}`,
+                [
+                  {text: "Cancel"},
+                  {text: "YES", onPress: () => {
+                    ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
+                  }}
+                ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
+              )
             }}/>
           </View>}
           
           {initWebUrl&&webviewLoading&&
-            <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-30}} size={60}/>
+            <ActivityIndicator style={{position: 'absolute', top: 0, left: windowWidth/2-10}} size={20}/>
           }
-        </View>
+        </SafeAreaView>
       </View>
     </GestureDetector>
   )

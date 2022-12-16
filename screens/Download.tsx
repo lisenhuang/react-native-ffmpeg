@@ -21,6 +21,7 @@ import { Appbar, Button, IconButton, Menu, Text, SegmentedButtons } from 'react-
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
@@ -52,6 +53,8 @@ for (let i=1; i<6; i++) {
   })
 }
 
+let clickCount = 0
+
 const Download = observer(() =>{
   const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
@@ -59,7 +62,27 @@ const Download = observer(() =>{
   const themeStore = useStore('themeStore')
 
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
-  // const [downloadeds, setDownloadeds] = useState<(Downloaded&{key: string})[]>([])
+  const [savable, setSavable] = useState(false)
+  const [downloadedClicked, setDownloadedClicked] = useState(false)
+
+  useEffect(()=>{
+    AsyncStorage.getItem('savable').then(res=>{
+      setSavable(!!res)
+    })
+  }, [])
+
+  useEffect(()=>{
+    clickCount ++
+    const timeout = setTimeout(()=>{
+      clickCount = 0
+    }, 1000)
+    if (10===clickCount) {
+      AsyncStorage.setItem('savable', 'true')
+    }
+    return () =>{
+      clearTimeout(timeout)
+    }
+  }, [downloadedClicked])
 
   let downloadings = downloadingStore.downloadings
   // downloadings = mockDownloadings
@@ -91,7 +114,7 @@ const Download = observer(() =>{
                   downloadedStore.setDownloadeds([])
                 })
               }}
-            ])
+            ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
           }}
         />}
       </Appbar.Header>
@@ -109,30 +132,15 @@ const Download = observer(() =>{
           { 
             value: 'downloaded', 
             label: `Cached(${downloadeds?.length || 0})`,
-            onPress: () => setSelected('downloaded'),
+            onPress: () => {
+              setSelected('downloaded')
+              setDownloadedClicked(prev=>!prev)
+            },
             icon: 'download-circle-outline'
           },
         ]}
         style={{marginBottom: 10, marginHorizontal: 10}}
       />
-    
-      {/* <View style={{display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around'}} className='my-3'>
-        <Button
-          onPress={()=>setSelected('downloading')}
-          mode="outlined"
-          textColor={selected==='downloaded'?themeStore.theme.colors.inverseSurface:''}
-          icon='progress-download'
-          uppercase={false}
-        >Caching({downloadings?.length||0})</Button>
-        <Button
-          onPress={()=>setSelected('downloaded')}
-          mode="outlined"
-          textColor={selected==='downloading'?themeStore.theme.colors.inverseSurface:''}
-          icon='download-circle-outline'
-          uppercase={false}
-          className='items-sketch justify-items-stretch'
-        >Cached({downloadeds?.length || 0})</Button>
-      </View> */}
 
       {selected==='downloading'&&downloadings.length>0&&
         <FlatList 
@@ -175,7 +183,7 @@ const Download = observer(() =>{
                           })
                         }
                       }
-                    ])
+                    ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
                   }}
                 >
                   <Text>Delete</Text>
@@ -203,7 +211,7 @@ const Download = observer(() =>{
                   {1===data.item.favorite&&<Text>Cancel</Text>}
                   <Text>Favorite</Text>
                 </Pressable>
-                {/* <Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
+                {savable&&<Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
@@ -214,7 +222,7 @@ const Download = observer(() =>{
                           [
                             {text: "Cancel", style: "cancel"},
                             {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
-                          ]
+                          ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
                         )
                       } else {
                         Alert.alert('Save', 'Save this video to album?', [
@@ -227,17 +235,17 @@ const Download = observer(() =>{
                               })
                             })
                           }}
-                        ])
+                        ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
                       }
                     })
                   }}
                 >
                   <Text>Save</Text>
-                </Pressable> */}
+                </Pressable>}
               </View>
             )}
             leftOpenValue={0}
-            rightOpenValue={-118}
+            rightOpenValue={savable?-158:-118}
           />
         </View>
       }
@@ -269,7 +277,7 @@ const DownloadingItem = observer((props: {
   const closeMenu = () => setMenuVisible(false)
 
   return (
-<View style={{backgroundColor: themeStore.theme.colors.secondaryBackground, display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
+<View style={{backgroundColor: themeStore.theme.colors.surfaceVariant, display: 'flex', flexDirection: 'row', marginBottom: 10, padding: 10}}>
   <View style={{width: 0, flexGrow: 1, marginHorizontal: 10, justifyContent: 'center'}}>
     <Text style={{fontWeight: 'bold'}} numberOfLines={1}>{title}</Text>
     <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
@@ -299,7 +307,7 @@ const DownloadingItem = observer((props: {
             })
           })
         }}
-      ])
+      ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
     }} title="Stop" leadingIcon='delete-forever' />
     <Menu.Item onPress={()=>{
       closeMenu()
@@ -337,7 +345,7 @@ const DownloadingItem = observer((props: {
             )
           })
         }}
-      ])
+      ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
     }} title="Recache" leadingIcon='refresh' />
   </Menu>
 </View>
@@ -352,7 +360,7 @@ const DownloadedItem = observer((props: {
   const navigation = useNavigation()
   return (
 <Pressable 
-  style={{backgroundColor: themeStore.theme.colors.secondaryBackground, display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
+  style={{backgroundColor: themeStore.theme.colors.surfaceVariant, display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
   onPress={()=>{
     console.log(props.dled.videoLocalUrl)
     navigation.navigate("video-player" as never, {

@@ -11,6 +11,7 @@
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "4.0.0",
     "@expo/config-plugins": "^5.0.4",
+    "@react-native-async-storage/async-storage": "^1.17.11",
     "@react-native-camera-roll/camera-roll": "^5.1.0",
     "@react-native-clipboard/clipboard": "^1.11.1",
     "@react-native-community/netinfo": "^9.3.7",

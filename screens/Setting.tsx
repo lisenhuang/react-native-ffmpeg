@@ -43,7 +43,7 @@ const Setting = observer(() => {
         settingStore.setMute(e)
         Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make mute/unmute effective`, [
           {text: "Got it",}
-        ])
+        ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
       }} 
         describe='Mute video on web and video player'
       /> */}
@@ -52,7 +52,7 @@ const Setting = observer(() => {
         settingStore.setPcMode(e)
         Alert.alert('Switch Mode', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
           {text: "Got it"}
-        ])
+        ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
       }} 
         describe='To open webpage in PC layout'
       />
