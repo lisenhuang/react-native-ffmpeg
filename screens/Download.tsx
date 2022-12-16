@@ -134,7 +134,7 @@ const Download = observer(() =>{
             label: `Cached(${downloadeds?.length || 0})`,
             onPress: () => {
               setSelected('downloaded')
-              setDownloadedClicked(prev=>!prev)
+              if (!savable) setDownloadedClicked(prev=>!prev)
             },
             icon: 'download-circle-outline'
           },
