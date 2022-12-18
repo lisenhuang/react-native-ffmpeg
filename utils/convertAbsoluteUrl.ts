@@ -1,4 +1,5 @@
 const Url = require('url-parse')
+import { URL } from 'react-native-url-polyfill'
 export default function convertAbsoluteUrl(fullUrl: string, relativeUrl: string):string {
   let url = new Url(fullUrl)
   let pathname = url?.pathname
@@ -17,5 +18,5 @@ export default function convertAbsoluteUrl(fullUrl: string, relativeUrl: string)
   } else {
     urlConverted = `${url?.origin}${pathname}/${relativeUrl}`
   }
-  return urlConverted
+  return new URL(urlConverted).toString().replace(/\/\/\//g, '/').replace(/\/\//g, '/')
 }

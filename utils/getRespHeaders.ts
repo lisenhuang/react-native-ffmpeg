@@ -18,13 +18,16 @@ export default function getRespHeaders(
     ).then(({headers})=>{
       respHeaders = JSON.parse(JSON.stringify(headers))
       resolve({headers: respHeaders, sniffWebUrl})
-    }).catch(()=>{
+    }).catch((error)=>{
+      // console.error('error axios getRespHeaders', error)
       const request = new XMLHttpRequest()
       request.onreadystatechange = (e) => {
+        // console.log('request.readyState', request.readyState)
         if (request.readyState===XMLHttpRequest.HEADERS_RECEIVED) { // 2
           for (const respHeaderKey of respHeaderKeys) {
             respHeaders[respHeaderKey] = request.getResponseHeader(respHeaderKey)||''
           }
+          // console.log({headers: respHeaders, sniffWebUrl})
           resolve({headers: respHeaders, sniffWebUrl})
           request.abort() // must in the end
           return

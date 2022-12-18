@@ -105,7 +105,7 @@ function HomePaper() {
     { key: 'webpage', title: 'Webpage', focusedIcon: 'web' },
     { key: 'download', title: 'Cache', focusedIcon: 'download-circle' },
     { key: 'setting', title: 'Setting', focusedIcon: 'cog' },
-    // { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
+    { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({

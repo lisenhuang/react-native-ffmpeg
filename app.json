@@ -45,6 +45,9 @@
         "CFBundleAllowMixedLocalizations": true
       }
     },
+    "splash": {
+      "backgroundColor": "#000000"
+    },
     "locales": {
       "zh": "./languages/zh.json"
     },

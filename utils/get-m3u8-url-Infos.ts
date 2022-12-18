@@ -22,11 +22,21 @@ export default function getM3u8UrlInfos(url: string, reqHeaders: Headers={}, sni
   return new Promise((resolve)=>{
     axios(url, {headers: reqHeaders}).then(async ({data})=>{
       const parsed = parseM3u8(data)
+      // console.log('parsed', parsed)
       if (parsed.playlists?.length && parsed.playlists?.length>0) {
         for (const playlist of parsed.playlists) {
           let url2 = convertAbsoluteUrl(url, playlist.uri)
+          // console.log({url2})
+          // console.log({reqHeaders})
+          // axios(url2, {headers: reqHeaders}).then(({data})=>{
+          //   console.log({data})
+          // }).catch(error=>{
+          //   console.error({error})
+          // })
           const data = (await axios(url2, {headers: reqHeaders}))?.data
+          // console.log('data', data)
           const parsed = parseM3u8(data)
+          // console.log({parsed})
           if (parsed.segments?.length>0) {
             m3u8Infos.push(await getM3u8UrlInfo(url2, parsed, reqHeaders, sniffWebUrl))
           }
@@ -49,7 +59,9 @@ function getM3u8UrlInfo(url: string, parsed: M3u8Parser, reqHeaders: Headers={},
     }
     let ts0Url = parsed.segments?.[0]?.uri?.trim()
     if (ts0Url) {
+      console.log({url, ts0Url})
       ts0Url = convertAbsoluteUrl(url, ts0Url)
+      console.log({ts0Url})
       let respHeaders: {headers: Headers, sniffWebUrl: string}
       try {
         respHeaders = await getRespHeaders(ts0Url, reqHeaders, sniffWebUrl) as {headers: Headers, sniffWebUrl: string}

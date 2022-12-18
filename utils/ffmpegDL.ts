@@ -37,8 +37,8 @@ export default function ffmpegDL(
   const videoLocalUrl = `${folder}/${Math.random()}.mp4`
   let noticeDownloadStart = false
   const userAgent = headersStore.headers['user-agent'] || ''
-  // const cli = `-user_agent "${userAgent}" -headers "referer: ${webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
-  const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
+  const cli = `-user_agent "${userAgent}" -headers "referer: ${urlInfo.webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
+  // const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
   console.log('ffmpeg cli', cli)
   FFmpegKit.executeAsync(cli,
     async session => { // completeCallback
