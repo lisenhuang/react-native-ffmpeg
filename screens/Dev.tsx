@@ -6,7 +6,13 @@ import { observer } from "mobx-react-lite"
 import jsInsert from "../utils/js-inserted"
 import axios from "axios"
 import { URL } from 'react-native-url-polyfill'
+import { NativeModules, Platform } from 'react-native'
 
+const appLanguage =
+  Platform.OS === 'ios'
+    ? NativeModules.SettingsManager.settings.AppleLocale ||
+      NativeModules.SettingsManager.settings.AppleLanguages[0]
+    : NativeModules.I18nManager.localeIdentifier
 
 const Dev = observer(() => {
   const downloadingStore = useStore('downloadingStore')
@@ -21,6 +27,10 @@ const Dev = observer(() => {
 
   function getColorScheme() {
     Alert.alert('getColorScheme', Appearance.getColorScheme()?.toString() )
+  }
+
+  function getLanguage() {
+    Alert.alert('getLanguage', appLanguage )
   }
 
   function btnClick() {
@@ -54,6 +64,10 @@ const Dev = observer(() => {
 
     <Button mode="contained" onPress={getColorScheme} className='mt-4 self-center'>
       getColorScheme
+    </Button>
+
+    <Button mode="contained" onPress={getLanguage} className='mt-4 self-center'>
+      getLanguage
     </Button>
 
     <View className='p-4 mt-4'>

@@ -4,6 +4,8 @@ import fileSizeFormat from '../utils/fileSizeFormat'
 import { Button, Text } from 'react-native-paper'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
+import "../i18n.config"
+import { useTranslation } from "react-i18next"
 
 export type ListData = {
   size: number, 
@@ -19,20 +21,21 @@ const Sniffs = observer((props: {
   download: Function
 }) => {
   const themeStore = useStore('themeStore')
+  const {t} = useTranslation()
   return (
     <View style={{backgroundColor: themeStore.theme.colors.background}}>
       {props.listData.length>0&&<FlatList
         data={props.listData}
         renderItem={({item, index}) => <View style={{
           marginBottom: 8, paddingHorizontal: 8,
-          backgroundColor: themeStore.theme.colors.secondaryBackground,
+          backgroundColor: themeStore.theme.colors.surfaceVariant,
           paddingVertical: 8,
           display: 'flex', flexDirection: 'row'
         }}>
           <View>
             <Button
               onPress={()=>props.download(index)}
-            >Cache</Button>
+            >{t('DOWNLOAD')}</Button>
           </View>
           <View style={{width: 0, flexGrow: 1}}>
             <Text 
@@ -49,7 +52,7 @@ const Sniffs = observer((props: {
         </View>}
       />}
       {0===props.listData.length&&<View style={{padding: 10}}>
-        <Text>No videos found</Text>
+        <Text>{t('NO_VIDEOS_FOUND')}</Text>
       </View>}
     </View>
   );

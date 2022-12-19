@@ -21,6 +21,8 @@ import NetInfo from "@react-native-community/netinfo"
 import ffmpegDL from '../utils/ffmpegDL'
 import { primaryColor } from '../stores/ThemeStore'
 import durationFormat from '../utils/durationFormat'
+import "../i18n.config"
+import { useTranslation } from "react-i18next"
 
 const windowWidth = Dimensions.get('window').width
 
@@ -61,6 +63,8 @@ const Webpage = observer(() =>{
   const headersStore = useStore('headersStore')
   const themeStore = useStore('themeStore')
 
+  const { t } = useTranslation()
+
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
   const [inputVal, setInputVal] = useState('')
   const [webViewCanGoBack, setWebViewCanGoBack] = useState(false)
@@ -69,7 +73,7 @@ const Webpage = observer(() =>{
   const [sniffList, setSniffList] = useState<SniffList>()
   const [searchEngine, setSearchEngine] = useState<string>(SEARCH_ENGINE.GOOGLE)
   const [postedMsgs, setPostMsgs] = useState<string[]>([])
-  const [webTitle, setWebTitle] = useState('Home')
+  const [webTitle, setWebTitle] = useState(t('HOME')!)
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
 
@@ -80,11 +84,12 @@ const Webpage = observer(() =>{
   const webviewRef = useRef(null)
 
   if (!initWebUrl) {
-    navigation.setOptions({headerTitle: 'Home', headerLeft: null, headerRight: null})
-  } else {
-    // navigation.setOptions({headerLeft: ()=>(<Button title='Home' onPress={goHome} />)})
-    // navigation.setOptions({headerRight: ()=>(<Button title='Favorite' />)})
+    navigation.setOptions({headerTitle: t('HOME'), headerLeft: null, headerRight: null})
   }
+
+  useEffect(()=>{
+    refresh()
+  }, [settingStore.pcMode])
 
   useEffect(()=>{
     axios('https://www.google.com/', {method: 'head', timeout: 5000}).then(({status})=>{
@@ -214,9 +219,9 @@ const Webpage = observer(() =>{
   })
 
   function goHome() {
-    Alert.alert("Close webpage?", "", [
-      {text: "Cancel"},
-      {text: "YES", onPress: () => {
+    Alert.alert(`${t('CLOSE_WEBPAGE')}?`, "", [
+      {text: t('CANCEL')!},
+      {text: t('YES')!, onPress: () => {
         setInitWebviewUrl(undefined)
         handleWrbUrlChange()
         setWebUrl('')
@@ -229,7 +234,7 @@ const Webpage = observer(() =>{
     setSniffList(undefined)
     setPostMsgs([])
     setShowSniffs(false)
-    setWebTitle('Home')
+    setWebTitle(t('HOME')!)
   }
 
   function refresh() {
@@ -260,22 +265,22 @@ const Webpage = observer(() =>{
             <Menu.Item onPress={()=>{
               closeMenu()
               Clipboard.setString(webUrl)
-              Toast.show('URL copied', {
+              Toast.show(t('URL_COPIED')!, {
                 duration: Toast.durations.SHORT,
                 position: Toast.positions.CENTER
               })
-            }} title="Copy URL" leadingIcon='content-copy' />
+            }} title={t('COPY_URL')!} leadingIcon='content-copy' />
             <Menu.Item onPress={()=>{
               closeMenu()
               refresh()
-            }} title="Refresh" leadingIcon='refresh' />
+            }} title={t('REFRESH')!} leadingIcon='refresh' />
           </Menu>}
         </Appbar.Header>
 
         <SafeAreaView style={{ flex: 1, justifyContent: 'center'}}>
           {!initWebUrl&&<>
             <TextInput
-              placeholder='URL or keyword'
+              placeholder={t('URL_OR_KEYWORDS')!}
               value={inputVal}
               autoCapitalize="none"
               onChangeText={setInputVal}
@@ -293,7 +298,7 @@ const Webpage = observer(() =>{
             <View style={{alignSelf: 'center', marginBottom: '50%'}}>
               <Button
                 onPress={btnSearchPress}
-              >Search</Button>
+              >{t('SEARCH')}</Button>
             </View>
             <InputAccessoryView nativeID='inputAccessoryViewID'>
               <View style={{backgroundColor: themeStore.theme.colors.keyboardToobarBg}}>
@@ -327,7 +332,7 @@ const Webpage = observer(() =>{
               if (navState.url!==webUrl) { // same navState.url might be triggered several time
                 handleWrbUrlChange()
               }
-              setWebTitle(navState.title||'Webpage')
+              setWebTitle(navState.title||t('WEB_PAGE')!)
               setWebViewCanGoBack(navState.canGoBack)
             }}
             onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
@@ -352,13 +357,13 @@ const Webpage = observer(() =>{
               onPress={()=>{
                 setShowSniffs(false)
               }}
-            >Close↓</Button>
+            >{t('CLOSE')!}↓</Button>
             <Sniffs listData={sniffList?.[webUrl]||[]} download={(index: number)=>{
-              Alert.alert('Cache it?', 
+              Alert.alert(t('DOWNLOAD_IT'), 
                 `${(sniffList?.[webUrl]||[])[index]?.size>0?fileSizeFormat((sniffList?.[webUrl]||[])[index]?.size||0):''} ${(sniffList?.[webUrl]||[])[index]?.duration>0?durationFormat((sniffList?.[webUrl]||[])[index]?.duration||0):''}`,
                 [
-                  {text: "Cancel"},
-                  {text: "YES", onPress: () => {
+                  {text: t('CANCEL')!},
+                  {text: t('YES')!, onPress: () => {
                     ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
                   }}
                 ], {userInterfaceStyle: themeStore.dark?'dark':'light'}

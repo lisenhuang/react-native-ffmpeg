@@ -6,6 +6,8 @@ import DownloadingStore, { Downloading } from "../stores/DownloadingStore"
 import HeadersStore from "../stores/HeadersStore"
 import * as FileSystem from 'expo-file-system'
 import SqliteStore from "../stores/SqliteStore"
+import "../i18n.config"
+import { t } from 'i18next'
 
 export default function ffmpegDL(
   urlInfo: ListData, 
@@ -20,14 +22,14 @@ export default function ffmpegDL(
   const url = urlInfo.videoUrl
   /* if url in downloaded database, also ignore */
   if (downloadingStore.downloadings.find(item=>{return item.videoUrl===url})) {
-    Toast.show('This video is downloading', {
+    Toast.show(t('VIDEO_IS_DOWNLOADING'), {
       duration: Toast.durations.SHORT,
       position: Toast.positions.CENTER
     })
     return
   }
   if (downloadedStore.downloadeds.find(item=>{return item.videoRemoteUrl===url})) {
-    Toast.show('This video has been downloaded', {
+    Toast.show(t('VIDEO_HAS_BEEN_DOWNLOADED'), {
       duration: Toast.durations.SHORT,
       position: Toast.positions.CENTER
     })
@@ -73,7 +75,7 @@ export default function ffmpegDL(
                 },
                 ...downloadedStore.downloadeds
               ])
-              Toast.show('A video downloaded', {
+              Toast.show(t('VIDEO_DOWNLOADED'), {
                 duration: Toast.durations.SHORT,
                 position: Toast.positions.CENTER
               })
@@ -84,13 +86,13 @@ export default function ffmpegDL(
         })
       } else if (ReturnCode.isCancel(returnCode)) {
         console.log('CANCEL', url)
-        Toast.show('A download canceled', {
+        Toast.show(t('VIDEO_CANCELED'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
         })
       } else {
         console.log('ERROR', url)
-        Toast.show('A download failed', {
+        Toast.show(t('DOWNLOAD_FAILED'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
         })
@@ -100,7 +102,7 @@ export default function ffmpegDL(
     }, log => {
       if (!noticeDownloadStart) {
         noticeDownloadStart = true
-        Toast.show('Download start', {
+        Toast.show(t('DOWNLOAD_START'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
         })

@@ -16,6 +16,8 @@ import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
 import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
+import "./i18n.config"
+import { useTranslation } from "react-i18next"
 
 LogBox.ignoreAllLogs()
 
@@ -100,12 +102,13 @@ function Home() {
 }
 
 function HomePaper() {
+  const { t } = useTranslation()
   const [index, setIndex] = useState(0);
   const [routes] =  useState([
-    { key: 'webpage', title: 'Webpage', focusedIcon: 'web' },
-    { key: 'download', title: 'Cache', focusedIcon: 'download-circle' },
-    { key: 'setting', title: 'Setting', focusedIcon: 'cog' },
-    { key: 'dev', title: 'Dev', icon: 'hammer-wrench' },
+    { key: 'webpage', title: t('WEB_PAGE'), focusedIcon: 'web' },
+    { key: 'download', title: t('DOWNLOAD'), focusedIcon: 'download-circle' },
+    { key: 'setting', title: t('SETTINGS'), focusedIcon: 'cog' },
+    // { key: 'dev', title: 'Dev', focusedIcon: 'hammer-wrench' },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({

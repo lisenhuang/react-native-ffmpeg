@@ -22,6 +22,8 @@ import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import "../i18n.config"
+import { t } from 'i18next'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
@@ -60,6 +62,8 @@ const Download = observer(() =>{
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const themeStore = useStore('themeStore')
+
+  // const {t} = useTranslation()
 
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
   const [savable, setSavable] = useState(false)
@@ -100,12 +104,12 @@ const Download = observer(() =>{
   return (
     <View style={{flex: 1}}>
       <Appbar.Header>
-        <Appbar.Content title='Cache' />
+        <Appbar.Content title={t('DOWNLOAD')!} />
         {selected==='downloaded'&&downloadeds.length>0&&<Appbar.Action icon='delete'
           onPress={()=>{
-            Alert.alert('Delete', 'Delete ALL cached videos?', [
-              {text: "Cancel", style: "cancel"},
-              {text: "OK", onPress: () => {
+            Alert.alert(t('DELETE'), `${t('DELETE_ALL_DOWNLOADED_VIDEO')!}?`, [
+              {text: t('CANCEL')!, style: "cancel"},
+              {text: t('YES')!, onPress: () => {
                 FileSystem.deleteAsync(folder).then(()=>{
                   FileSystem.makeDirectoryAsync(folder)
                 })
@@ -125,13 +129,13 @@ const Download = observer(() =>{
         buttons={[
           {
             value: 'downloading',
-            label: `Caching(${downloadings?.length || 0})`,
+            label: `${t('DOWNLOADING')}(${downloadings?.length || 0})`,
             onPress: () => setSelected('downloading'),
             icon: 'progress-download'
           },
           { 
             value: 'downloaded', 
-            label: `Cached(${downloadeds?.length || 0})`,
+            label: `${t('DOWNLOADED')}(${downloadeds?.length || 0})`,
             onPress: () => {
               setSelected('downloaded')
               if (!savable) setDownloadedClicked(prev=>!prev)
@@ -152,7 +156,7 @@ const Download = observer(() =>{
 
       {selected==='downloading'&&0===downloadings.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
-          <Text>No caching tasks</Text>
+          <Text>{t('NO_DOWNLOADIND_TASKS')}</Text>
         </View>
       }
       
@@ -168,12 +172,12 @@ const Download = observer(() =>{
                 display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10, flex: 1,
                 backgroundColor: '#e26150'
               }}>
-                <Pressable style={{backgroundColor: '#e26150', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: '#e26150', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
-                    Alert.alert('Delete', data.item.title, [
-                      {text: "Cancel", style: "cancel"},
-                      {text: "OK", onPress: () => {
+                    Alert.alert(t('DELETE'), data.item.title, [
+                      {text: t('CANCEL')!, style: "cancel"},
+                      {text: t('YES')!, onPress: () => {
                           const videoLocalUrl = data.item.videoLocalUrl
                           sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = '${videoLocalUrl}' LIMIT 1`, results=>{
                             FileSystem.deleteAsync(videoLocalUrl)
@@ -186,9 +190,9 @@ const Download = observer(() =>{
                     ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
                   }}
                 >
-                  <Text>Delete</Text>
+                  <Text>{t('DELETE')}</Text>
                 </Pressable>
-                <Pressable style={{backgroundColor: 'rgb(255,152,4)', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: 'rgb(255,152,4)', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
@@ -209,27 +213,27 @@ const Download = observer(() =>{
                   }}
                 >
                   {1===data.item.favorite&&<Text>Cancel</Text>}
-                  <Text>Favorite</Text>
+                  <Text>{t('FAVORITE')}</Text>
                 </Pressable>
-                {savable&&<Pressable style={{backgroundColor: '#3a88e9', justifyContent: 'center', paddingHorizontal: 5}}
+                {savable&&<Pressable style={{backgroundColor: '#3a88e9', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
                     check(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY).then(res=>{
                       if (res===RESULTS.BLOCKED) {
-                        Alert.alert('Permission Required', 
-                          `Need to grant permission "Add Photos Only" before saving`,
+                        Alert.alert(t('PERMISSION_REQUIRED'), 
+                          t('PHOTO_PERMISSION_DESCRIPTION')!,
                           [
                             {text: "Cancel", style: "cancel"},
                             {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
                           ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
                         )
                       } else {
-                        Alert.alert('Save', 'Save this video to album?', [
-                          {text: "Cancel", style: "cancel"},
-                          {text: "OK", onPress: () => {
+                        Alert.alert(t('SAVE'), `${t('SAVE_THIS_VIDEO_TO_ALBUM')!}?`, [
+                          {text: t('CANCEL')!, style: "cancel"},
+                          {text: t('YES')!, onPress: () => {
                             CameraRoll.save(videoLocalUrl).then(()=>{
-                              Toast.show('Saved to album', {
+                              Toast.show(t('SAVED_TO_ALBUM'), {
                                 duration: Toast.durations.SHORT,
                                 position: Toast.positions.CENTER
                               })
@@ -240,19 +244,19 @@ const Download = observer(() =>{
                     })
                   }}
                 >
-                  <Text>Save</Text>
+                  <Text>{t('SAVE')}</Text>
                 </Pressable>}
               </View>
             )}
             leftOpenValue={0}
-            rightOpenValue={savable?-158:-118}
+            rightOpenValue={savable?-180:-120}
           />
         </View>
       }
 
       {selected==='downloaded'&&0===downloadeds.length&&
         <View style={{flex: 1, alignItems: 'center', justifyContent:'center'}}>
-          <Text>No videos cached</Text>
+          <Text>{t('NO_VIDEO_DOWNLOADED')}</Text>
         </View>
       }
     </View>
@@ -293,9 +297,9 @@ const DownloadingItem = observer((props: {
   >
     <Menu.Item onPress={()=>{
       closeMenu()
-      Alert.alert('Stop this caching?', title, [
-        {text: "Cancel", style: "cancel"},
-        {text: "Yes", onPress:()=>{
+      Alert.alert(`${t('STOP_THIS_DOWNLOADING')}?`, title, [
+        {text: t('CANCEL')!, style: "cancel"},
+        {text: t('YES')!, onPress:()=>{
           // console.log('cancel downloading', props.dling.ffmpegSessionId)
           const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==props.dling.videoUrl})
           downloadingStore.setDownloadings(_downloadings)
@@ -308,12 +312,12 @@ const DownloadingItem = observer((props: {
           })
         }}
       ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
-    }} title="Stop" leadingIcon='delete-forever' />
+    }} title={t('STOP')!} leadingIcon='delete-forever' />
     <Menu.Item onPress={()=>{
       closeMenu()
-      Alert.alert('Start over', 'Some times, network error might course caching stopped, you can try to cache again.', [
-        {text: "Cancel", style: "cancel"},
-        {text: "Yes", onPress:()=>{
+      Alert.alert(t('START_OVER')!, t('START_OVER_EXPLAIN')!, [
+        {text: t('CANCEL')!, style: "cancel"},
+        {text: t('YES')!, onPress:()=>{
           const urlInfo: ListData = {
             size: props.dling.sizeBytes, 
             duration: props.dling.duration,
@@ -346,7 +350,7 @@ const DownloadingItem = observer((props: {
           })
         }}
       ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
-    }} title="Recache" leadingIcon='refresh' />
+    }} title={t('REDOWNLOAD')!} leadingIcon='refresh' />
   </Menu>
 </View>
   )

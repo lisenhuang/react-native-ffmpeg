@@ -5,7 +5,8 @@ import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
 import { Appbar, Switch, Dialog, Button, Text, TextInput } from 'react-native-paper'
 import { useState } from 'react'
-
+import "../i18n.config"
+import { t } from 'i18next'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -18,7 +19,7 @@ const Setting = observer(() => {
     settingStore.setKeepAwake(ifAwake)
     if (ifAwake) {
       activateKeepAwake().then(()=>{
-        Toast.show('Keep awake On', {
+        Toast.show(t('KEEP_AWAKE_ON'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
         })
@@ -26,7 +27,7 @@ const Setting = observer(() => {
       return
     }
     deactivateKeepAwake().then(()=>{
-      Toast.show('Keep awake Off', {
+      Toast.show(t('KEEP_AWAKE_OFF'), {
         duration: Toast.durations.SHORT,
         position: Toast.positions.CENTER
       })
@@ -36,33 +37,21 @@ const Setting = observer(() => {
   return (
     <View className='flex-1'>
       <Appbar.Header>
-        <Appbar.Content title='Setting' />
+        <Appbar.Content title={t('SETTINGS')!} />
       </Appbar.Header>
 
-      {/* <ItemSwitch title='Mute' value={settingStore.mute} setValue={(e)=>{
-        settingStore.setMute(e)
-        Alert.alert('Switch Mute', `If you'v opened a webpage, it is required to close and reopen webpage to make mute/unmute effective`, [
-          {text: "Got it",}
-        ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
-      }} 
-        describe='Mute video on web and video player'
-      /> */}
-
-      <ItemSwitch title='Desktop Mode' value={settingStore.pcMode} setValue={(e)=>{
+      <ItemSwitch title={t('DESKTOP_MODE')} value={settingStore.pcMode} setValue={(e)=>{
         settingStore.setPcMode(e)
-        Alert.alert('Switch Mode', `If you'v opened a webpage, it is required to close and reopen webpage to make this mode effective`, [
-          {text: "Got it"}
-        ], {userInterfaceStyle: themeStore.dark?'dark':'light'})
-      }} 
-        describe='To open webpage in PC layout'
+      }}
+        describe={t('DESKTOP_MODE_DESCRIPTION')}
       />
 
-      <ItemSwitch title='Prevent user-unfriendly ADs' value={settingStore.removeOnClick} setValue={(e)=>settingStore.setRemoveOnClick(e)} 
-        describe='Normal ADs on web maintains'
+      <ItemSwitch title={t('PREVENT_AD_TITLE')} value={settingStore.removeOnClick} setValue={(e)=>settingStore.setRemoveOnClick(e)} 
+        describe={t('PREVENT_AD_DESCRIPTION')}
       />
 
-      <ItemSwitch title='Keep Awake' value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
-        describe='Keep the screen always on'
+      <ItemSwitch title={t('AWAKE_TITLE')} value={settingStore.keepAwake} setValue={(e)=>handleKeepAwake(e)}
+        describe={t('AWAKE_DESCRIPTION')}
       />
 
       {/* <ItemSwitch title='Inject JavaScript' value={settingStore.ifInject} setValue={(e)=>{
@@ -75,8 +64,8 @@ const Setting = observer(() => {
         describe='Inject JavaScript to webpage'
       /> */}
 
-      <ItemSwitch title='Dark Mode' value={themeStore.dark} setValue={(e)=>{themeStore.setDark(e)}}
-        describe='Default follow the system'
+      <ItemSwitch title={t('DARK_TITLE')} value={themeStore.dark} setValue={(e)=>{themeStore.setDark(e)}}
+        describe={t('DARK_DESCRIPTION')}
       />
 
       <Dialog visible={showDialog}>
