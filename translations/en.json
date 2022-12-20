@@ -49,6 +49,7 @@
   "VIDEO_CANCELED": "A download canceled",
   "DOWNLOAD_FAILED": "A download failed",
   "DOWNLOAD_START": "Download start",
-  "DOWNLOAD_IT": "Download it?"
+  "DOWNLOAD_IT": "Download it?",
+  "GO_TO_SETTINGS": "Go to Settings"
 
 }

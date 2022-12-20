@@ -21,9 +21,9 @@
         }
       ]
     ],
-    "name": "Web Video Cacher",
-    "slug": "web-video-cacher",
-    "version": "1.0.0",
+    "name": "PrawnHub",
+    "slug": "prawn-hub",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -36,7 +36,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "6",
+      "buildNumber": "7",
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",

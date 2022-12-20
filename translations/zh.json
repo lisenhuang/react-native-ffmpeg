@@ -49,6 +49,7 @@
   "VIDEO_CANCELED": "一个下载被取消",
   "DOWNLOAD_FAILED": "一个视频下载失败",
   "DOWNLOAD_START": "开始下载",
-  "DOWNLOAD_IT": "是否下载？"
+  "DOWNLOAD_IT": "是否下载？",
+  "GO_TO_SETTINGS": "跳转设置"
 
 }

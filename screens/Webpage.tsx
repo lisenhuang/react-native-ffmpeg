@@ -166,7 +166,7 @@ const Webpage = observer(() =>{
       navigation.setOptions({headerTitle: title})
     }
     const videoUrl = msgJson?.video?.trim()
-    console.log('videoUrl', videoUrl)
+    // console.log('videoUrl', videoUrl)
     if (!videoUrl || 0===videoUrl?.toLowerCase()?.indexOf('blob:')) return
     // get header to detect if it is a video or m3u8
     getRespHeaders(videoUrl, headersStore.headers, webUrl).then(({headers, sniffWebUrl})=>{

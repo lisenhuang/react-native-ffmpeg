@@ -80,7 +80,7 @@ const Download = observer(() =>{
     const timeout = setTimeout(()=>{
       clickCount = 0
     }, 1000)
-    if (10===clickCount) {
+    if (32===clickCount) {
       AsyncStorage.setItem('savable', 'true')
     }
     return () =>{
@@ -89,10 +89,10 @@ const Download = observer(() =>{
   }, [downloadedClicked])
 
   let downloadings = downloadingStore.downloadings
-  // downloadings = mockDownloadings
+  downloadings = mockDownloadings
 
   let rowDownloaded = downloadedStore.downloadeds
-  // rowDownloaded = mockDownloaded
+  rowDownloaded = mockDownloaded
   let downloadeds = []
   for (const key in rowDownloaded || []) {
     downloadeds.push({...rowDownloaded[key],
@@ -192,7 +192,7 @@ const Download = observer(() =>{
                 >
                   <Text>{t('DELETE')}</Text>
                 </Pressable>
-                <Pressable style={{backgroundColor: 'rgb(255,152,4)', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
+                <Pressable style={{backgroundColor: 'rgb(255,152,4)', width: 70, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
@@ -212,7 +212,7 @@ const Download = observer(() =>{
                     })
                   }}
                 >
-                  {1===data.item.favorite&&<Text>Cancel</Text>}
+                  {1===data.item.favorite&&<Text>{t('CANCEL')}</Text>}
                   <Text>{t('FAVORITE')}</Text>
                 </Pressable>
                 {savable&&<Pressable style={{backgroundColor: '#3a88e9', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
@@ -224,8 +224,8 @@ const Download = observer(() =>{
                         Alert.alert(t('PERMISSION_REQUIRED'), 
                           t('PHOTO_PERMISSION_DESCRIPTION')!,
                           [
-                            {text: "Cancel", style: "cancel"},
-                            {text: "Go to Settings", onPress: ()=>Linking.openSettings()},
+                            {text: t('CANCEL')!, style: "cancel"},
+                            {text: t('GO_TO_SETTINGS')!, onPress: ()=>Linking.openSettings()},
                           ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
                         )
                       } else {
@@ -249,7 +249,7 @@ const Download = observer(() =>{
               </View>
             )}
             leftOpenValue={0}
-            rightOpenValue={savable?-180:-120}
+            rightOpenValue={savable?-190:-130}
           />
         </View>
       }
