@@ -18,5 +18,8 @@ export default function convertAbsoluteUrl(fullUrl: string, relativeUrl: string)
   } else {
     urlConverted = `${url?.origin}${pathname}/${relativeUrl}`
   }
-  return new URL(urlConverted).toString().replace(/\/\/\//g, '/').replace(/\/\//g, '/')
+  urlConverted = new URL(urlConverted).toString() // filter ../../../
+  const protocol = (new Url(urlConverted)).protocol
+  urlConverted = `${protocol}//` + urlConverted.replace(`${protocol}//`, '').replace(/\/{2,}/g, '/') // filter //////
+  return urlConverted
 }
