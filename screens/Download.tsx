@@ -89,10 +89,10 @@ const Download = observer(() =>{
   }, [downloadedClicked])
 
   let downloadings = downloadingStore.downloadings
-  downloadings = mockDownloadings
+  // downloadings = mockDownloadings
 
   let rowDownloaded = downloadedStore.downloadeds
-  rowDownloaded = mockDownloaded
+  // rowDownloaded = mockDownloaded
   let downloadeds = []
   for (const key in rowDownloaded || []) {
     downloadeds.push({...rowDownloaded[key],
