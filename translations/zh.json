@@ -1,7 +1,7 @@
 {
   "HOME": "主页",
   "WEB_PAGE": "网页",
-  "DOWNLOAD": "下载",
+  "DOWNLOADS": "下载",
   "SETTINGS": "设置",
   "SEARCH": "搜 索",
   "URL_OR_KEYWORDS": "网址 或 关键词",
@@ -50,6 +50,7 @@
   "DOWNLOAD_FAILED": "一个视频下载失败",
   "DOWNLOAD_START": "开始下载",
   "DOWNLOAD_IT": "是否下载？",
-  "GO_TO_SETTINGS": "跳转设置"
+  "GO_TO_SETTINGS": "跳转设置",
+  "DOWNLOAD": "下载"
 
 }

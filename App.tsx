@@ -106,7 +106,7 @@ function HomePaper() {
   const [index, setIndex] = useState(0);
   const [routes] =  useState([
     { key: 'webpage', title: t('WEB_PAGE'), focusedIcon: 'web' },
-    { key: 'download', title: t('DOWNLOAD'), focusedIcon: 'download-circle' },
+    { key: 'download', title: t('DOWNLOADS'), focusedIcon: 'download-circle' },
     { key: 'setting', title: t('SETTINGS'), focusedIcon: 'cog' },
     // { key: 'dev', title: 'Dev', focusedIcon: 'hammer-wrench' },
   ]);

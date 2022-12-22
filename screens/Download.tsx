@@ -104,7 +104,7 @@ const Download = observer(() =>{
   return (
     <View style={{flex: 1}}>
       <Appbar.Header>
-        <Appbar.Content title={t('DOWNLOAD')!} />
+        <Appbar.Content title={t('DOWNLOADS')!} />
         {selected==='downloaded'&&downloadeds.length>0&&<Appbar.Action icon='delete'
           onPress={()=>{
             Alert.alert(t('DELETE'), `${t('DELETE_ALL_DOWNLOADED_VIDEO')!}?`, [

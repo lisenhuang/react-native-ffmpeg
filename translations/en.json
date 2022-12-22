@@ -1,7 +1,7 @@
 {
   "HOME": "Home",
   "WEB_PAGE": "Webpage",
-  "DOWNLOAD": "Downloads",
+  "DOWNLOADS": "Downloads",
   "SETTINGS": "Settings",
   "SEARCH": "Search",
   "URL_OR_KEYWORDS": "URL or Keywords",
@@ -21,7 +21,7 @@
   "REDOWNLOAD": "Redownload",
   "STOP_THIS_DOWNLOADING": "Stop this downloading",
   "START_OVER": "Start Over",
-  "START_OVER_EXPLAIN": "Sometimes, network error might course downloadig stopped, you can try to download again.",
+  "START_OVER_EXPLAIN": "Sometimes, network error might cause downloadig stopped, you can try to download again.",
   "DELETE": "Delete",
   "FAVORITE": "Favorite",
   "SAVE": "Save",
@@ -50,6 +50,7 @@
   "DOWNLOAD_FAILED": "A download failed",
   "DOWNLOAD_START": "Download start",
   "DOWNLOAD_IT": "Download it?",
-  "GO_TO_SETTINGS": "Go to Settings"
+  "GO_TO_SETTINGS": "Go to Settings",
+  "DOWNLOAD": "Download"
 
 }
