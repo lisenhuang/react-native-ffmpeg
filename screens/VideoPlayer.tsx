@@ -2,18 +2,38 @@ import { Video, ResizeMode } from 'expo-av'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { Dimensions, View } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
-import { Appbar } from 'react-native-paper'
+import { Appbar, Text } from 'react-native-paper'
 import { useStore } from '../stores/hooks'
 import { observer } from "mobx-react-lite"
+import WebView from 'react-native-webview'
+import { useEffect, useRef, useState } from 'react'
+import { orientation } from "react-native-sensors"
+import { DeviceMotion } from 'expo-sensors'
 
 const VideoPlayer = observer(() => {
   const navigation = useNavigation()
   const route = useRoute()
   const params = JSON.parse( JSON.stringify(route.params) )
   const settingStore = useStore('settingStore')
-  // navigation.setOptions({headerTitle: params.title})
+  const videoRef = useRef(null)
 
-  function setOrientation() {
+  useEffect(()=>{
+    // const subscription = orientation.subscribe(({ qx, qy, qz, qw, pitch, roll, yaw, timestamp }) =>
+    //   console.log({ qx, qy, qz, qw, pitch, roll, yaw, timestamp })
+    // )
+    // DeviceMotion.addListener((devicemotionData) => {
+    //   console.log(devicemotionData.rotation)
+    // })
+    // return () => {
+    //   DeviceMotion.removeAllListeners()
+    // }
+  }, [])
+
+  function fullScreen() {
+    (videoRef.current as any)?.presentFullscreenPlayer()
+  }
+
+  function setOrientation2() {
     if (Dimensions.get('window').height > Dimensions.get('window').width) {
       ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
     }
@@ -35,16 +55,34 @@ const VideoPlayer = observer(() => {
         }} />}
       </Appbar.Header>
       <Video
-        style={{flex: 1}}
+        ref={videoRef}
+        style={{width: '100%', flex: 1}}
         source={{
           uri: params.videoLocalUrl,
         }}
         useNativeControls
         resizeMode={ResizeMode.CONTAIN}
-        onFullscreenUpdate={setOrientation}
+        onFullscreenUpdate={setOrientation2}
         posterSource={ {uri: params.poster} }
         isMuted={settingStore.mute}
+        onLoad={fullScreen}
       />
+
+      
+      {/* <View>
+        <Text>Cached video</Text>
+      </View> */}
+      {/* <WebView
+        style={{flex: 1}}
+        source={{uri: params.dled.webUrl}}
+        useWebKit={true}
+        allowsInlineMediaPlayback={true}
+        injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
+        injectedJavaScriptBeforeContentLoaded = {`
+          // mute and stop all video and prevent play
+          // prevent all clicks on webpage
+        `}
+      /> */}
     </View>
   )
 })

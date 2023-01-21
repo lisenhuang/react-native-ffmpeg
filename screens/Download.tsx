@@ -362,6 +362,7 @@ const DownloadedItem = observer((props: {
   const settingStore = useStore('settingStore')
   const themeStore = useStore('themeStore')
   const navigation = useNavigation()
+  const {dled} = props
   return (
 <Pressable 
   style={{backgroundColor: themeStore.theme.colors.surfaceVariant, display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: 10, padding: 10}}
@@ -371,7 +372,8 @@ const DownloadedItem = observer((props: {
       videoLocalUrl: props.dled.videoLocalUrl,
       title: props.dled.title,
       poster: props.dled.coverImg,
-      muted: settingStore.mute
+      muted: settingStore.mute,
+      dled
     } as never)
   }}
 >
