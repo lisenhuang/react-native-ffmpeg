@@ -23,11 +23,10 @@
     ],
     "name": "Video Cacher",
     "slug": "video-cacher",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    
     "updates": {
       "fallbackToCacheTimeout": 0
     },
@@ -36,7 +35,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "10",
+      "buildNumber": "11",
       "bundleIdentifier": "com.monikaceng.reactnativeffmpeg",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",
@@ -60,6 +59,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
+      }
     }
   }
 }
