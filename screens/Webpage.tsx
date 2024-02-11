@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
 import axios from 'axios';
@@ -242,6 +243,7 @@ const Webpage = observer(() =>{
   }
 
   return (
+    <GestureHandlerRootView style={{flex: 1}}>
     <GestureDetector gesture={flingGestureLeft}>
       <View style={{flex: 1}}>
         <Appbar.Header>
@@ -377,6 +379,7 @@ const Webpage = observer(() =>{
         </SafeAreaView>
       </View>
     </GestureDetector>
+    </GestureHandlerRootView>
   )
 })
 export default Webpage
