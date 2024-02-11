@@ -136,7 +136,7 @@ const Webpage = observer(() =>{
       json = JSON.parse(message)
     } catch(e){}
     if (!json?.img) return
-    console.log('img', json.img)
+    // console.log('img', json.img)
   }
 
   function postMessageHandler(message: string) {
@@ -176,7 +176,10 @@ const Webpage = observer(() =>{
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
       let duration = 0
       // console.log('contentType', contentType, 'contentLength', sizeBytes)
-      if (0===contentType?.trim()?.indexOf('video/')) { // is video file
+      if (
+        0===contentType?.trim()?.indexOf('video/')
+        || (contentType==='application/octet-stream' && videoUrl.includes('.mp4') )
+      ) { // is video file
         // console.log('title', webTitle, 'sizeBytes', sizeBytes, 'duration', duration, '', 'videoUrl', videoUrl)
         if (sniffList?.[webUrl]?.find(item=>{return item.videoUrl===videoUrl})) return
         if (!initWebUrl) return
