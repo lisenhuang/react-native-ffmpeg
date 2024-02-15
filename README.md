@@ -1,3 +1,8 @@
+# Change log
+* 1.1.2(12)
+  * remove webview background transparent
+  * use contentMode property of webview to decide pc mode
+
 # content-type
 * video/mp4
 * application/x-mpegURL -> m3u8

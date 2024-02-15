@@ -167,7 +167,7 @@ const Webpage = observer(() =>{
       navigation.setOptions({headerTitle: title})
     }
     const videoUrl = msgJson?.video?.trim()
-    // console.log('videoUrl', videoUrl)
+    console.log('videoUrl', videoUrl)
     if (!videoUrl || 0===videoUrl?.toLowerCase()?.indexOf('blob:')) return
     // get header to detect if it is a video or m3u8
     getRespHeaders(videoUrl, headersStore.headers, webUrl).then(({headers, sniffWebUrl})=>{
@@ -175,7 +175,7 @@ const Webpage = observer(() =>{
       const contentType = headers?.['content-type'] || headers?.['Content-Type'] || ''
       let sizeBytes = Number( headers?.['content-length'] || headers?.['Content-Length'] || 0 )
       let duration = 0
-      // console.log('contentType', contentType, 'contentLength', sizeBytes)
+      console.log('contentType', contentType, 'contentLength', sizeBytes)
       if (
         0===contentType?.trim()?.indexOf('video/')
         || (contentType==='application/octet-stream' && videoUrl.includes('.mp4') )
@@ -319,13 +319,18 @@ const Webpage = observer(() =>{
           {initWebUrl&&<WebView
             ref={webviewRef}
             allowsLinkPreview
-            userAgent={settingStore.pcMode?
-              'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
-              :''}
+            contentMode={settingStore.pcMode?'desktop':'recommended'}
+            // userAgent={settingStore.pcMode?
+            //   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36'
+            //   :''}
             onLoadStart={()=>{setWebviewLoading(true)}}
             onLoadEnd={()=>{setWebviewLoading(false)}}
             source={{ uri: initWebUrl??'' }}
-            style={{flex:1, backgroundColor: 'transparent', display: initWebUrl?'flex':'none'}}
+            style={{
+              flex:1, 
+              // backgroundColor: 'transparent',
+              display: initWebUrl?'flex':'none'
+            }}
             useWebKit={true}
             allowsBackForwardNavigationGestures
             allowsInlineMediaPlayback={true}
@@ -340,7 +345,10 @@ const Webpage = observer(() =>{
               setWebTitle(navState.title||t('WEB_PAGE')!)
               setWebViewCanGoBack(navState.canGoBack)
             }}
-            onMessage = {msg=>{postMessageHandler(msg.nativeEvent?.data?.trim())}}
+            onMessage = {(msg)=>{
+              // console.log('onMessage', msg)
+              postMessageHandler(msg.nativeEvent?.data?.trim())
+            }}
             injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
             injectedJavaScriptBeforeContentLoaded = {`${jsInsert(settingStore.mute, settingStore.removeOnClick)} 
               ${settingStore.ifInject?settingStore.injectScriptText:''}`}
