@@ -7,6 +7,8 @@
     "ios": "npx expo run:ios",
     "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios' --assets-dest='ios'",
     "run:ios": "npx react-native run-ios",
+    "eas:ios:preview": "npx eas build --platform ios --profile preview",
+    "eas:ios:preview:local": "npx eas build --platform ios --profile preview --local",
     "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js"
   },
   "dependencies": {
