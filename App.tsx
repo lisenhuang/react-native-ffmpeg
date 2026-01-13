@@ -16,10 +16,31 @@ import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
 import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
+import { ensureDownloadsFolder } from './utils/downloadsFolder'
 import "./i18n.config"
 import { useTranslation } from "react-i18next"
 
-LogBox.ignoreAllLogs()
+// Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
+LogBox.ignoreLogs([
+  // Add targeted patterns here when needed (avoid ignoreAllLogs).
+])
+
+// Minimal global error hook to surface device-only blank screens.
+;(function installGlobalErrorHandlerOnce() {
+  const g = globalThis as any
+  if (g.__globalErrorHandlerInstalled) return
+  g.__globalErrorHandlerInstalled = true
+
+  const ErrorUtils = g.ErrorUtils
+  const defaultHandler = ErrorUtils?.getGlobalHandler?.()
+  if (ErrorUtils?.setGlobalHandler && typeof defaultHandler === 'function') {
+    ErrorUtils.setGlobalHandler((error: unknown, isFatal?: boolean) => {
+      // eslint-disable-next-line no-console
+      console.error('GlobalError', { isFatal, error })
+      defaultHandler(error as any, isFatal)
+    })
+  }
+})()
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -27,6 +48,10 @@ const App = observer(() => {
   const sqliteStore = useStore('sqliteStore')
   const downloadedStore = useStore('downloadedStore')
   const themeStore = useStore('themeStore')
+
+  useEffect(() => {
+    ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))
+  }, [])
 
   useEffect(()=>{
     if (!sqliteStore.db) {
@@ -39,41 +64,51 @@ const App = observer(() => {
         })
       return
     }
-    sqliteStore.exec(`PRAGMA table_info(videos)`, (results)=>{
-      if (0===results.rows.length) {
-        sqliteStore.exec(`CREATE TABLE IF NOT EXISTS videos (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          title TEXT,
-          videoLocalUrl TEXT,
-          coverImg TEXT,
-          dlDate INTEGER,
-          sizeBytes INTEGER,
-          duration INTEGER,
-          webUrl TEXT,
-          videoRemoteUrl TEXT,
-          favorite INTEGER
-        )`, (results)=>{
-          console.log('init create table', results)
-        })
+    const db = sqliteStore.db
+    ;(async () => {
+      // Ensure table exists (new installs) with expected columns.
+      await db.runAsync(`CREATE TABLE IF NOT EXISTS videos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT,
+        videoLocalUrl TEXT,
+        coverImg TEXT,
+        dlDate INTEGER,
+        sizeBytes INTEGER,
+        duration INTEGER,
+        webUrl TEXT,
+        videoRemoteUrl TEXT,
+        favorite INTEGER DEFAULT 0
+      )`)
+
+      // Lightweight schema migration for older DBs (add missing columns).
+      const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(videos)')
+      const colSet = new Set((cols || []).map((c) => c.name))
+
+      if (!colSet.has('webUrl')) {
+        await db.runAsync('ALTER TABLE videos ADD COLUMN webUrl TEXT')
       }
-    })
-    sqliteStore.exec('SELECT * FROM videos ORDER BY id DESC', results=>{
-      const _array = JSON.parse(JSON.stringify(results.rows._array))
-      let _downloadeds:Downloaded[] = []
-      for (const item of _array || []) {
-        _downloadeds.push({
-          title: item.title, 
-          dlDate: item.dlDate, 
-          sizeBytes: item.sizeBytes, 
-          duration: item.duration, 
-          coverImg: item.coverImg, 
-          videoLocalUrl: item.videoLocalUrl,
-          webUrl: item.webUrl,
-          videoRemoteUrl: item.videoRemoteUrl,
-          favorite: item.favorite
-        })
+      if (!colSet.has('videoRemoteUrl')) {
+        await db.runAsync('ALTER TABLE videos ADD COLUMN videoRemoteUrl TEXT')
       }
+      if (!colSet.has('favorite')) {
+        await db.runAsync('ALTER TABLE videos ADD COLUMN favorite INTEGER DEFAULT 0')
+      }
+
+      const rows = await db.getAllAsync<any>('SELECT * FROM videos ORDER BY id DESC')
+      const _downloadeds: Downloaded[] = (rows || []).map((item: any) => ({
+        title: item.title,
+        dlDate: item.dlDate,
+        sizeBytes: item.sizeBytes,
+        duration: item.duration,
+        coverImg: item.coverImg,
+        videoLocalUrl: item.videoLocalUrl,
+        webUrl: item.webUrl,
+        videoRemoteUrl: item.videoRemoteUrl,
+        favorite: item.favorite ?? 0,
+      }))
       downloadedStore.setDownloadeds(_downloadeds)
+    })().catch((e) => {
+      console.error('sqlite init error', e)
     })
   }, [Boolean(sqliteStore.db)])
 

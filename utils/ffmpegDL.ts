@@ -24,6 +24,19 @@ function parseClockToMs(value: string): number | null {
   return ((hours * 60 + minutes) * 60 + seconds) * 1000
 }
 
+function toLocalPath(pathOrUri: string): string {
+  if (!pathOrUri) return pathOrUri
+  return pathOrUri.startsWith('file://') ? pathOrUri.replace('file://', '') : pathOrUri
+}
+
+function escapeForDoubleQuotes(value: string): string {
+  return (value ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ')
+}
+
+function q(value: string): string {
+  return `"${escapeForDoubleQuotes(value)}"`
+}
+
 export default function ffmpegDL(
   urlInfo: ListData, 
   videoTitle: string, 
@@ -51,9 +64,11 @@ export default function ffmpegDL(
     return
   }
   const videoLocalUrl = `${folder}/${Math.random()}.mp4`
+  const videoLocalPath = toLocalPath(videoLocalUrl)
   let noticeDownloadStart = false
   const userAgent = headersStore.headers['user-agent'] || ''
-  const cli = `-user_agent "${userAgent}" -headers "referer: ${urlInfo.webUrl}" -i "${url}" -c copy ${videoLocalUrl}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
+  const headersValue = `referer: ${urlInfo.webUrl}\r\n`
+  const cli = `-user_agent ${q(userAgent)} -headers ${q(headersValue)} -i ${q(url)} -c copy ${q(videoLocalPath)}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
   // const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
   console.log('ffmpeg cli', cli)
   FFmpegKit.executeAsync(cli,
@@ -62,24 +77,34 @@ export default function ffmpegDL(
       if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
         FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
+          const sizeBytes = (res as any)?.size ?? 0
           const coverImg = `${folder}/${Math.random()}.jpg`
-          FFmpegKit.execute(`-i ${videoLocalUrl} -vframes 1 ${coverImg}`).finally(()=>{ // generate first frame as cover image of video
-            sqliteStore.exec(`INSERT INTO videos (title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl)
-            VALUES (
-              '${videoTitle?.replace(/\'/g, `"`)}', 
-              ${new Date().getTime()}, 
-              ${res.size||0},
-              ${duration||0},
-              '${coverImg?.replace(/\'/g, `"`)}', 
-              '${videoLocalUrl?.replace(/\'/g, `"`)}',
-              '${urlInfo.webUrl?.replace(/\'/g, `"`)}'
-            )`, (result)=>{
+          const coverImgPath = toLocalPath(coverImg)
+          // Generate first frame as cover image of video.
+          // `-update 1` prevents image2 "sequence pattern" warnings for single-file output.
+          FFmpegKit.execute(`-y -i ${q(videoLocalPath)} -frames:v 1 -update 1 ${q(coverImgPath)}`).finally(()=>{ 
+            sqliteStore.exec(
+              `INSERT INTO videos (
+                title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl, videoRemoteUrl, favorite
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [
+                videoTitle,
+                new Date().getTime(),
+                sizeBytes,
+                duration || 0,
+                coverImg,
+                videoLocalUrl,
+                urlInfo.webUrl,
+                urlInfo.videoUrl,
+                0,
+              ],
+              (result)=>{
               console.log('sqliteStore.exec', result)
               downloadedStore.setDownloadeds([
                 {
                   title: videoTitle, 
                   dlDate: new Date().getTime(), 
-                  sizeBytes: res.size||0, 
+                  sizeBytes, 
                   duration, 
                   coverImg, 
                   videoLocalUrl,

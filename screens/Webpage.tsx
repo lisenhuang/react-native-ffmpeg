@@ -21,6 +21,7 @@ import NetInfo from "@react-native-community/netinfo"
 import ffmpegDL from '../utils/ffmpegDL'
 import { primaryColor } from '../stores/ThemeStore'
 import durationFormat from '../utils/durationFormat'
+import { downloadsFolder } from '../utils/downloadsFolder'
 import "../i18n.config"
 import { useTranslation } from "react-i18next"
 
@@ -44,13 +45,6 @@ for (let i=0; i<8; i++) {
     webUrl: 'webUrl'
   })
 }
-
-export const folder = FileSystem.documentDirectory + 'downloads' // https://docs.expo.dev/versions/latest/sdk/filesystem/#filesystemdocumentdirectory
-FileSystem.getInfoAsync(folder).then(res=>{
-  if (!res.exists) {
-    FileSystem.makeDirectoryAsync(folder)
-  }
-})
 
 type SniffList = Record<string, ListData[]> | undefined // first string is webpage url, if url
 
@@ -387,7 +381,7 @@ const Webpage = observer(() =>{
                 [
                   {text: t('CANCEL')!},
                   {text: t('YES')!, onPress: () => {
-                    ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, folder, headersStore, sqliteStore)
+                    ffmpegDL((sniffList?.[webUrl]||[])[index], webTitle, downloadingStore, downloadedStore, downloadsFolder, headersStore, sqliteStore)
                   }}
                 ], {userInterfaceStyle: themeStore.dark?'dark':'light'}
               )

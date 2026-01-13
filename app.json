@@ -10,7 +10,9 @@
       [
         "react-native-permissions",
         {
-          "iosPermissions": ["PhotoLibraryAddOnly"]
+          "iosPermissions": [
+            "PhotoLibraryAddOnly"
+          ]
         }
       ],
       [
@@ -20,7 +22,8 @@
             "deploymentTarget": "15.1"
           }
         }
-      ]
+      ],
+      "expo-video"
     ],
     "name": "Video Cacher",
     "slug": "video-cacher",
@@ -32,7 +35,9 @@
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "buildNumber": "12",

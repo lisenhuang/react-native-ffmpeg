@@ -1,5 +1,5 @@
 import { action, makeObservable, observable } from "mobx"
-import type { SQLiteDatabase } from "expo-sqlite"
+import type { SQLiteBindParams, SQLiteDatabase } from "expo-sqlite"
 
 type RowsLike<T = any> = {
   length: number
@@ -27,9 +27,28 @@ export default class SqliteStore {
   }
 
   @action
-  exec(sql: string, callback: CallbackFunction, errorCallback?: ErrorCallbackFunction) {
+  exec(sql: string, callback: CallbackFunction, errorCallback?: ErrorCallbackFunction): void
+  exec(
+    sql: string,
+    params: SQLiteBindParams,
+    callback: CallbackFunction,
+    errorCallback?: ErrorCallbackFunction
+  ): void
+  exec(
+    sql: string,
+    paramsOrCallback: SQLiteBindParams | CallbackFunction,
+    callbackOrErrorCallback?: CallbackFunction | ErrorCallbackFunction,
+    maybeErrorCallback?: ErrorCallbackFunction
+  ) {
     const db = this.db
     if (!db) return
+
+    const hasParams = typeof paramsOrCallback !== "function"
+    const params = hasParams ? (paramsOrCallback as SQLiteBindParams) : undefined
+    const callback = (hasParams ? callbackOrErrorCallback : paramsOrCallback) as CallbackFunction
+    const errorCallback = (hasParams ? maybeErrorCallback : callbackOrErrorCallback) as
+      | ErrorCallbackFunction
+      | undefined
 
     ;(async () => {
       try {
@@ -39,10 +58,10 @@ export default class SqliteStore {
           normalized.startsWith("PRAGMA") ||
           normalized.startsWith("WITH")
         ) {
-          const rows = await db.getAllAsync<any>(sql)
+          const rows = params != null ? await db.getAllAsync<any>(sql, params as any) : await db.getAllAsync<any>(sql)
           callback({ rows: { length: rows.length, _array: rows } })
         } else {
-          const runResult = await db.runAsync(sql)
+          const runResult = params != null ? await db.runAsync(sql, params as any) : await db.runAsync(sql)
           callback({ rows: { length: 0, _array: [] }, ...runResult } as any)
         }
       } catch (error) {

@@ -1,7 +1,7 @@
 import { View, StyleSheet, Alert } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
 import { Appbar, Switch, Dialog, Button, Text, TextInput } from 'react-native-paper'
 import { useState } from 'react'
@@ -18,7 +18,7 @@ const Setting = observer(() => {
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
     if (ifAwake) {
-      activateKeepAwake().then(() => {
+      activateKeepAwakeAsync().then(() => {
         Toast.show(t('KEEP_AWAKE_ON'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER

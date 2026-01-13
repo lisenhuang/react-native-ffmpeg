@@ -13,7 +13,7 @@ import { FFmpegKit } from 'ffmpeg-kit-react-native'
 import { Downloaded } from '../stores/DownloadedStore'
 import { useNavigation } from '@react-navigation/native'
 import * as FileSystem from 'expo-file-system'
-import { folder } from './Webpage'
+import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
@@ -22,6 +22,7 @@ import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import Clipboard from '@react-native-clipboard/clipboard'
 import "../i18n.config"
 import { t } from 'i18next'
 
@@ -93,12 +94,11 @@ const Download = observer(() =>{
 
   let rowDownloaded = downloadedStore.downloadeds
   // rowDownloaded = mockDownloaded
-  let downloadeds = []
-  for (const key in rowDownloaded || []) {
-    downloadeds.push({...rowDownloaded[key],
-      key
-    })
-  }
+  const downloadeds = (rowDownloaded || []).map((item) => ({
+    ...item,
+    // Use a stable key for SwipeListView rows (avoid index-based keys + sorting issues).
+    key: item.videoLocalUrl,
+  }))
   downloadeds.sort((a,b)=> b.favorite - a.favorite)
 
   return (
@@ -110,9 +110,11 @@ const Download = observer(() =>{
             Alert.alert(t('DELETE'), `${t('DELETE_ALL_DOWNLOADED_VIDEO')!}?`, [
               {text: t('CANCEL')!, style: "cancel"},
               {text: t('YES')!, onPress: () => {
-                FileSystem.deleteAsync(folder).then(()=>{
-                  FileSystem.makeDirectoryAsync(folder)
-                })
+                FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
+                  .catch(() => {})
+                  .finally(() => {
+                    ensureDownloadsFolder().catch(() => {})
+                  })
                 sqliteStore.exec('DELETE FROM videos', results=>{
                   console.log('delete all', results)
                   downloadedStore.setDownloadeds([])
@@ -180,7 +182,7 @@ const Download = observer(() =>{
                       {text: t('YES')!, onPress: () => {
                           const videoLocalUrl = data.item.videoLocalUrl
                           // NOTE: SQLite in Expo doesn't support DELETE ... LIMIT by default.
-                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = '${videoLocalUrl}'`, results=>{
+                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = ?`, [videoLocalUrl], results=>{
                             FileSystem.deleteAsync(videoLocalUrl)
                             FileSystem.deleteAsync(data.item.coverImg)
                             const downloadeds = downloadedStore.downloadeds?.filter(item=>{return item.videoLocalUrl!==videoLocalUrl})
@@ -199,9 +201,7 @@ const Download = observer(() =>{
                     const videoLocalUrl = data.item.videoLocalUrl
                     const _favorite = data.item.favorite?0:1
                     // NOTE: SQLite in Expo doesn't support UPDATE ... LIMIT by default.
-                    const sql = `UPDATE videos SET favorite=${_favorite} WHERE videoLocalUrl = '${videoLocalUrl}'`
-                    console.log('sql', sql)
-                    sqliteStore.exec(sql, results=>{
+                    sqliteStore.exec(`UPDATE videos SET favorite=? WHERE videoLocalUrl = ?`, [_favorite, videoLocalUrl], results=>{
                       let downloadeds:Downloaded[] = []
                       for (const downloaded of downloadedStore.downloadeds || []) {
                         let favorite = downloaded.favorite
@@ -216,6 +216,19 @@ const Download = observer(() =>{
                 >
                   {1===data.item.favorite&&<Text>{t('CANCEL')}</Text>}
                   <Text>{t('FAVORITE')}</Text>
+                </Pressable>
+                <Pressable style={{backgroundColor: '#6c5ce7', width: 80, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
+                  onPress={()=>{
+                    rowMap[data.item.key]?.closeRow()
+                    const url = data.item.webUrl || ''
+                    Clipboard.setString(url)
+                    Toast.show(t('URL_COPIED')!, {
+                      duration: Toast.durations.SHORT,
+                      position: Toast.positions.CENTER
+                    })
+                  }}
+                >
+                  <Text>{t('COPY_URL')}</Text>
                 </Pressable>
                 {savable&&<Pressable style={{backgroundColor: '#3a88e9', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
@@ -251,7 +264,7 @@ const Download = observer(() =>{
               </View>
             )}
             leftOpenValue={0}
-            rightOpenValue={savable?-190:-130}
+            rightOpenValue={savable?-270:-210}
           />
         </View>
       }
@@ -345,7 +358,7 @@ const DownloadingItem = observer((props: {
               props.dling.title, 
               downloadingStore, 
               downloadedStore,
-              folder,
+              downloadsFolder,
               headersStore,
               sqliteStore
             )
@@ -363,7 +376,7 @@ const DownloadedItem = observer((props: {
 }) => {
   const settingStore = useStore('settingStore')
   const themeStore = useStore('themeStore')
-  const navigation = useNavigation()
+  const navigation = useNavigation<any>()
   const {dled} = props
   return (
 <Pressable 

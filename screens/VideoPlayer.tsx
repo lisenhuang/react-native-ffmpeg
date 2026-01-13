@@ -1,4 +1,3 @@
-import { Video, ResizeMode, VideoFullscreenUpdate, type VideoFullscreenUpdateEvent } from 'expo-av'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { View } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
@@ -6,17 +5,25 @@ import { Appbar } from 'react-native-paper'
 import { useStore } from '../stores/hooks'
 import { observer } from "mobx-react-lite"
 import { useEffect, useRef } from 'react'
+import { VideoView, useVideoPlayer } from 'expo-video'
 
 const VideoPlayer = observer(() => {
   const navigation = useNavigation()
   const route = useRoute()
   const params = JSON.parse( JSON.stringify(route.params) )
   const settingStore = useStore('settingStore')
-  const videoRef = useRef(null)
+  const videoViewRef = useRef<VideoView>(null)
   const isFullscreenRef = useRef(false)
+  const didAutoFullscreenRef = useRef(false)
+
+  const sourceUri: string = params.videoLocalUrl
+  const player = useVideoPlayer(sourceUri, (p) => {
+    p.muted = Boolean(settingStore.mute)
+    p.play()
+  })
 
   useEffect(()=>{
-    // Force portrait while this screen is active (matches app.json intent).
+    // Ensure we never leave the app stuck in landscape after exiting fullscreen.
     ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
 
     // If iOS leaves us in landscape after dismissing fullscreen, snap back to portrait.
@@ -36,37 +43,17 @@ const VideoPlayer = observer(() => {
     }
   }, [])
 
-  function fullScreen() {
-    // Ensure we are locked to portrait before presenting fullscreen.
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
-      .catch(() => {})
-      .finally(() => {
-        ;(videoRef.current as any)?.presentFullscreenPlayer()
-      })
-  }
+  useEffect(() => {
+    player.muted = Boolean(settingStore.mute)
+  }, [player, settingStore.mute])
 
-  function handleFullscreenUpdate(event: VideoFullscreenUpdateEvent) {
-    const update = event.fullscreenUpdate
-
-    // Keep the app portrait even during fullscreen playback.
-    if (
-      update === VideoFullscreenUpdate.PLAYER_WILL_PRESENT ||
-      update === VideoFullscreenUpdate.PLAYER_DID_PRESENT
-    ) {
-      isFullscreenRef.current = true
-      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
-      return
-    }
-
-    if (
-      update === VideoFullscreenUpdate.PLAYER_WILL_DISMISS ||
-      update === VideoFullscreenUpdate.PLAYER_DID_DISMISS
-    ) {
-      isFullscreenRef.current = false
-      // Delay slightly so the dismissal finishes before we re-lock.
-      setTimeout(() => {
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
-      }, 50)
+  async function enterFullscreenOnce() {
+    if (didAutoFullscreenRef.current) return
+    didAutoFullscreenRef.current = true
+    try {
+      await videoViewRef.current?.enterFullscreen()
+    } catch (e) {
+      console.warn('enterFullscreen failed', e)
     }
   }
   
@@ -76,6 +63,7 @@ const VideoPlayer = observer(() => {
         <Appbar.BackAction onPress={() => {
           // Defensive: if user exits while still in fullscreen, restore portrait.
           ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
+          player.pause()
           navigation.goBack()
         }} />
         <Appbar.Content title={params.title} />
@@ -86,18 +74,24 @@ const VideoPlayer = observer(() => {
           settingStore.setMute(true)
         }} />}
       </Appbar.Header>
-      <Video
-        ref={videoRef}
+      <VideoView
+        ref={videoViewRef}
+        player={player}
         style={{width: '100%', flex: 1}}
-        source={{
-          uri: params.videoLocalUrl,
+        nativeControls
+        contentFit="contain"
+        allowsFullscreen
+        onFirstFrameRender={enterFullscreenOnce}
+        onFullscreenEnter={() => {
+          isFullscreenRef.current = true
+          ScreenOrientation.unlockAsync().catch(() => {})
         }}
-        useNativeControls
-        resizeMode={ResizeMode.CONTAIN}
-        onFullscreenUpdate={handleFullscreenUpdate}
-        posterSource={ {uri: params.poster} }
-        isMuted={settingStore.mute}
-        onLoad={fullScreen}
+        onFullscreenExit={() => {
+          isFullscreenRef.current = false
+          setTimeout(() => {
+            ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
+          }, 50)
+        }}
       />
 
       
