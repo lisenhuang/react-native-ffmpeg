@@ -108,9 +108,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
-    padding: 10,
-    margin: 10,
-    borderRadius: 5
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 10
   }
 })
 
@@ -123,7 +125,7 @@ const ItemSwitch = observer((props: {
   const themeStore = useStore('themeStore')
   return (
     <View style={{...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant}}>
-      <View>
+      <View style={{flex: 1, paddingRight: 12}}>
         <Text style={{fontSize: 17, fontWeight: 'bold'}}>{props.title}</Text>
         <Text style={{color: themeStore.theme.colors.onSurfaceVariant}}>{props.describe}</Text>
       </View>
