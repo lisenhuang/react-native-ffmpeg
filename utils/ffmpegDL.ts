@@ -9,6 +9,21 @@ import SqliteStore from "../stores/SqliteStore"
 import "../i18n.config"
 import { t } from 'i18next'
 
+function parseClockToMs(value: string): number | null {
+  const v = value?.trim()
+  if (!v) return null
+
+  // ffmpeg uses HH:MM:SS.microseconds (e.g. 00:01:23.45)
+  const m = v.match(/^(\d+):([0-5]\d):([0-5]\d(?:\.\d+)?)$/)
+  if (!m) return null
+
+  const hours = Number(m[1])
+  const minutes = Number(m[2])
+  const seconds = Number(m[3])
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || !Number.isFinite(seconds)) return null
+  return ((hours * 60 + minutes) * 60 + seconds) * 1000
+}
+
 export default function ffmpegDL(
   urlInfo: ListData, 
   videoTitle: string, 
@@ -35,7 +50,6 @@ export default function ffmpegDL(
     })
     return
   }
-  let msg = ''
   const videoLocalUrl = `${folder}/${Math.random()}.mp4`
   let noticeDownloadStart = false
   const userAgent = headersStore.headers['user-agent'] || ''
@@ -125,33 +139,40 @@ export default function ffmpegDL(
           }
         ])
       }
-      msg += log.getMessage()
-      const msgLines = msg.split('\n')
-      let durationString = ''
-      let time = ''
-      for (const key in msgLines||[]) {
-        const line = msgLines[key]
+      const message = log.getMessage() || ''
+
+      // Keep using the sniffed duration (urlInfo.duration) unless ffmpeg reports a valid one.
+      let durationString: string | undefined
+      let timeString: string | undefined
+      for (const line of message.split('\n')) {
         if (line.includes('Duration:')) {
-          // console.log('Duration:', line)
           durationString = line.split('Duration:')?.[1]?.split(',')[0]?.trim()
         } else if (line.includes('time=')) {
-          // console.log('time=', line)
-          time = line.split('time=')?.[1]?.split(' ')[0]?.trim()
+          timeString = line.split('time=')?.[1]?.split(' ')[0]?.trim()
         }
       }
-      duration = new Date(`1970-01-01T${durationString}Z`).getTime()/1000
-      if (isNaN(duration)) duration = 0
-      if (duration>0 && time && urlInfo.isM3u8) {
-        const progress = new Date(`1970-01-01T${time}Z`).getTime()/(duration*1000)
-        // console.log(sessionId, (progress*100).toFixed(2)+'%' )
-        let _downloadings: Downloading[] = []
-        for (let downloading of downloadingStore.downloadings || []) {
-          if (downloading.videoUrl===url) {
-            downloading = {...downloading, progress, duration}
-          }
-          _downloadings.push(downloading)
+
+      if (durationString) {
+        const durationMs = parseClockToMs(durationString)
+        if (durationMs != null && durationMs > 0) {
+          duration = durationMs / 1000
         }
-        downloadingStore.setDownloadings(_downloadings)
+      }
+
+      if (urlInfo.isM3u8 && timeString) {
+        const totalDuration = duration || urlInfo.duration || 0
+        const timeMs = parseClockToMs(timeString)
+        if (totalDuration > 0 && timeMs != null) {
+          const progress = Math.max(0, Math.min(1, timeMs / (totalDuration * 1000)))
+          let _downloadings: Downloading[] = []
+          for (let downloading of downloadingStore.downloadings || []) {
+            if (downloading.videoUrl===url) {
+              downloading = {...downloading, progress, duration: totalDuration}
+            }
+            _downloadings.push(downloading)
+          }
+          downloadingStore.setDownloadings(_downloadings)
+        }
       }
     }, statistics => {
       // console.log(new Date(), 'getBitrate', statistics.getBitrate(), 'getSize', statistics.getSize(), 'getTime', statistics.getTime(), 'getVideoFrameNumber', statistics.getVideoFrameNumber(), 'getVideoQuality', statistics.getVideoQuality())
