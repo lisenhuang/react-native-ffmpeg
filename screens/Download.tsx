@@ -179,7 +179,8 @@ const Download = observer(() =>{
                       {text: t('CANCEL')!, style: "cancel"},
                       {text: t('YES')!, onPress: () => {
                           const videoLocalUrl = data.item.videoLocalUrl
-                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = '${videoLocalUrl}' LIMIT 1`, results=>{
+                          // NOTE: SQLite in Expo doesn't support DELETE ... LIMIT by default.
+                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = '${videoLocalUrl}'`, results=>{
                             FileSystem.deleteAsync(videoLocalUrl)
                             FileSystem.deleteAsync(data.item.coverImg)
                             const downloadeds = downloadedStore.downloadeds?.filter(item=>{return item.videoLocalUrl!==videoLocalUrl})
@@ -197,7 +198,8 @@ const Download = observer(() =>{
                     rowMap[data.item.key]?.closeRow()
                     const videoLocalUrl = data.item.videoLocalUrl
                     const _favorite = data.item.favorite?0:1
-                    const sql = `UPDATE videos SET favorite=${_favorite} WHERE videoLocalUrl = '${videoLocalUrl}' LIMIT 1`
+                    // NOTE: SQLite in Expo doesn't support UPDATE ... LIMIT by default.
+                    const sql = `UPDATE videos SET favorite=${_favorite} WHERE videoLocalUrl = '${videoLocalUrl}'`
                     console.log('sql', sql)
                     sqliteStore.exec(sql, results=>{
                       let downloadeds:Downloaded[] = []
