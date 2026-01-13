@@ -1,14 +1,13 @@
 import { View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator, 
   Dimensions, InputAccessoryView, Linking, SafeAreaView
 } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
-import axios from 'axios';
 import Sniffs, { ListData } from '../components/Sniffs'
 import { useNavigation } from '@react-navigation/native'
 import Toast from 'react-native-root-toast'
@@ -84,24 +83,35 @@ const Webpage = observer(() =>{
 
   const webviewRef = useRef(null)
 
-  if (!initWebUrl) {
-    navigation.setOptions({headerTitle: t('HOME'), headerLeft: null, headerRight: null})
-  }
+  useLayoutEffect(() => {
+    if (!initWebUrl) {
+      navigation.setOptions({headerTitle: t('HOME'), headerLeft: null, headerRight: null})
+    }
+  }, [initWebUrl, navigation, t])
 
   useEffect(()=>{
     refresh()
   }, [settingStore.pcMode])
 
   useEffect(()=>{
-    axios('https://www.google.com/', {method: 'head', timeout: 5000}).then(({status})=>{
-      if (200===status) {
-        setSearchEngine(SEARCH_ENGINE.GOOGLE)
-        return
-      }
-      setSearchEngine(SEARCH_ENGINE.TOUTIAO)
-    }).catch(()=>{
-      setSearchEngine(SEARCH_ENGINE.TOUTIAO)
-    })
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 5000)
+
+    fetch('https://www.google.com/', { method: 'HEAD', signal: controller.signal })
+      .then((res) => {
+        setSearchEngine(res.status === 200 ? SEARCH_ENGINE.GOOGLE : SEARCH_ENGINE.TOUTIAO)
+      })
+      .catch(() => {
+        setSearchEngine(SEARCH_ENGINE.TOUTIAO)
+      })
+      .finally(() => {
+        clearTimeout(timeoutId)
+      })
+
+    return () => {
+      clearTimeout(timeoutId)
+      controller.abort()
+    }
   }, [])
 
   const btnSearchPress = () =>{

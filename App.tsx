@@ -30,8 +30,13 @@ const App = observer(() => {
 
   useEffect(()=>{
     if (!sqliteStore.db) {
-      const db = SQLite.openDatabase('db4.db')
-      sqliteStore.setDb(db)
+      SQLite.openDatabaseAsync('db4.db')
+        .then((db) => {
+          sqliteStore.setDb(db)
+        })
+        .catch((error) => {
+          console.error('openDatabaseAsync error', error)
+        })
       return
     }
     sqliteStore.exec(`PRAGMA table_info(videos)`, (results)=>{

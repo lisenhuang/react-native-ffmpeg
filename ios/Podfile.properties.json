@@ -1,6 +1,9 @@
 {
-  "expo.jsEngine": "jsc",
-  "ios.deploymentTarget": "13.0",
+  "expo.jsEngine": "hermes",
+  "EX_DEV_CLIENT_NETWORK_INSPECTOR": "true",
+  "newArchEnabled": "false",
+  "ios.deploymentTarget": "15.1",
+  "apple.privacyManifestAggregationEnabled": "true",
   "ffmpeg-kit-react-native.subspecs": [
     "https"
   ]

@@ -3,15 +3,17 @@ import * as SQLite from 'expo-sqlite'
 import { useEffect, useState } from "react"
 import { observer } from "mobx-react-lite"
 import { useStore } from "../stores/hooks"
-import { SQLiteCallback, WebSQLDatabase } from "expo-sqlite"
 
 const SqliteTest = observer(() => {
   const sqliteStore = useStore('sqliteStore')
 
   useEffect(()=>{
     if (!sqliteStore.db) {
-      const db = SQLite.openDatabase('a.db')
-      sqliteStore.setDb(db)
+      SQLite.openDatabaseAsync('a.db').then((db) => {
+        sqliteStore.setDb(db)
+      }).catch((error) => {
+        console.error('openDatabaseAsync error', error)
+      })
       return
     }
   }, [Boolean(sqliteStore.db)])

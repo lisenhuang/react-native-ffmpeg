@@ -1,8 +1,17 @@
 import { action, makeObservable, observable } from "mobx"
-import { SQLError, SQLiteCallback, SQLResultSet, WebSQLDatabase } from "expo-sqlite"
+import type { SQLiteDatabase } from "expo-sqlite"
 
-type CallbackFunction = (results: SQLResultSet) => void
-type ErrorCallbackFunction = (error: SQLError) => void
+type RowsLike<T = any> = {
+  length: number
+  _array: T[]
+}
+
+type ResultSetLike<T = any> = {
+  rows: RowsLike<T>
+} & Record<string, any>
+
+type CallbackFunction<T = any> = (results: ResultSetLike<T>) => void
+type ErrorCallbackFunction = (error: unknown) => void
 
 export default class SqliteStore {
   constructor() {
@@ -10,22 +19,35 @@ export default class SqliteStore {
   }
 
   @observable
-  db:WebSQLDatabase|undefined
+  db:SQLiteDatabase|undefined
 
   @action
-  setDb(db: WebSQLDatabase) {
+  setDb(db: SQLiteDatabase) {
     this.db = db
   }
 
   @action
   exec(sql: string, callback: CallbackFunction, errorCallback?: ErrorCallbackFunction) {
-    this.db?.transaction((tx) => {
-      tx.executeSql(sql, [], (_, results) => {
-        callback(results)
-      }, (_, error)=>{
+    const db = this.db
+    if (!db) return
+
+    ;(async () => {
+      try {
+        const normalized = sql.trim().toUpperCase()
+        if (
+          normalized.startsWith("SELECT") ||
+          normalized.startsWith("PRAGMA") ||
+          normalized.startsWith("WITH")
+        ) {
+          const rows = await db.getAllAsync<any>(sql)
+          callback({ rows: { length: rows.length, _array: rows } })
+        } else {
+          const runResult = await db.runAsync(sql)
+          callback({ rows: { length: 0, _array: [] }, ...runResult } as any)
+        }
+      } catch (error) {
         errorCallback?.(error)
-        return true
-      })
-    })
+      }
+    })()
   }
 }

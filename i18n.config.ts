@@ -1,3 +1,7 @@
+import '@formatjs/intl-pluralrules/polyfill-force.js'
+import '@formatjs/intl-pluralrules/locale-data/en.js'
+import '@formatjs/intl-pluralrules/locale-data/zh.js'
+
 import i18n from "i18next"
 import { initReactI18next } from "react-i18next"
 import { en, zh } from "./translations"
@@ -30,6 +34,11 @@ i18n.use(initReactI18next).init({
   resources,
   //language to use if translations in user language are not available
   fallbackLng: "en",
+  // Avoid async init side-effects during initial render
+  initImmediate: false,
+  react: {
+    useSuspense: false,
+  },
   interpolation: {
     escapeValue: false, // not needed for react
   },
