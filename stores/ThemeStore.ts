@@ -17,6 +17,11 @@ export default class ThemeStore {
     this.dark = dark
   }
 
+  @action
+  reset() {
+    this.dark = Appearance.getColorScheme() === 'dark'
+  }
+
   get theme() {
     if (this.dark) {
       return {...DarkTheme,

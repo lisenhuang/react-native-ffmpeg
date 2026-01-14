@@ -6,12 +6,12 @@ import Webpage from './screens/Webpage'
 import Download from './screens/Download'
 import VideoPlayer from './screens/VideoPlayer'
 import SqliteTest from './screens/SQLiteTest'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
 import { RootSiblingParent } from 'react-native-root-siblings'
-import { StatusBar } from 'react-native'
+import { AppState, StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
@@ -19,6 +19,7 @@ import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 import { ensureDownloadsFolder } from './utils/downloadsFolder'
 import "./i18n.config"
 import { useTranslation } from "react-i18next"
+import UpgradeWebView from './screens/UpgradeWebView'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -48,10 +49,49 @@ const App = observer(() => {
   const sqliteStore = useStore('sqliteStore')
   const downloadedStore = useStore('downloadedStore')
   const themeStore = useStore('themeStore')
+  const configStore = useStore('configStore')
+  const authStore = useStore('authStore')
+  const refreshInFlight = useRef(false)
+
+  const refreshBackend = useCallback(async () => {
+    if (refreshInFlight.current) return
+    refreshInFlight.current = true
+    try {
+      await configStore.bootstrap()
+      if (authStore.token) {
+        await authStore.refreshMe()
+      }
+    } catch (error) {
+      console.warn('refreshBackend error', error)
+    } finally {
+      refreshInFlight.current = false
+    }
+  }, [authStore, configStore])
 
   useEffect(() => {
     ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))
   }, [])
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      await Promise.all([configStore.hydrate(), authStore.hydrate()])
+      if (mounted) {
+        await refreshBackend()
+      }
+    })()
+
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        refreshBackend()
+      }
+    })
+
+    return () => {
+      mounted = false
+      subscription.remove()
+    }
+  }, [authStore, configStore, refreshBackend])
 
   useEffect(()=>{
     if (!sqliteStore.db) {
@@ -123,6 +163,7 @@ const App = observer(() => {
             {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
             <Stack.Screen name="TabsView" component={HomePaper} options={{headerShown: false}} />
             <Stack.Screen name="video-player" component={VideoPlayer} options={{headerShown: false}} />
+            <Stack.Screen name="upgrade-webview" component={UpgradeWebView} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>
       </RootSiblingParent>

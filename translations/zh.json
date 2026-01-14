@@ -51,6 +51,23 @@
   "DOWNLOAD_START": "开始缓存",
   "DOWNLOAD_IT": "是否缓存？",
   "GO_TO_SETTINGS": "跳转设置",
-  "DOWNLOAD": "缓存"
+  "DOWNLOAD": "缓存",
+  "ACCOUNT": "账号",
+  "EMAIL": "邮箱",
+  "MEMBERSHIP_STATUS": "会员状态",
+  "MEMBERSHIP_ACTIVE": "已开通",
+  "MEMBERSHIP_FREE": "未开通",
+  "LOGIN": "登录",
+  "LOGOUT": "退出登录",
+  "REGISTER": "注册",
+  "UPGRADE": "升级",
+  "CLEAR_ALL_DATA": "清除所有数据",
+  "CLEAR_ALL_CONFIRM": "将删除所有缓存视频、设置和本地数据，是否继续？",
+  "LOGIN_FAILED": "登录失败",
+  "GUEST_ACCESS_ENABLED": "访客模式已开启，登录可选",
+  "PLAYBACK_LIMIT_TITLE": "播放已达到上限",
+  "PLAYBACK_LIMIT_BODY": "免费播放时长已用完，升级后继续观看。",
+  "UPGRADE_REQUIRED_TITLE": "需要升级",
+  "UPGRADE_REQUIRED_BODY": "升级会员后才能使用此功能。"
 
 }

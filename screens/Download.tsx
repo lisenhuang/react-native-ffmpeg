@@ -21,7 +21,6 @@ import { Appbar, Button, IconButton, Menu, Text, SegmentedButtons } from 'react-
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import Clipboard from '@react-native-clipboard/clipboard'
 import "../i18n.config"
 import { t } from 'i18next'
@@ -63,18 +62,14 @@ const Download = observer(() =>{
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const themeStore = useStore('themeStore')
+  const configStore = useStore('configStore')
+  const authStore = useStore('authStore')
+  const navigation = useNavigation<any>()
 
   // const {t} = useTranslation()
 
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
-  const [savable, setSavable] = useState(false)
   const [downloadedClicked, setDownloadedClicked] = useState(false)
-
-  useEffect(()=>{
-    AsyncStorage.getItem('savable').then(res=>{
-      setSavable(!!res)
-    })
-  }, [])
 
   useEffect(()=>{
     clickCount ++
@@ -82,7 +77,7 @@ const Download = observer(() =>{
       clickCount = 0
     }, 1000)
     if (32===clickCount) {
-      AsyncStorage.setItem('savable', 'true')
+      configStore.persistLocalSaveButtonFlag(true)
     }
     return () =>{
       clearTimeout(timeout)
@@ -100,6 +95,22 @@ const Download = observer(() =>{
     key: item.videoLocalUrl,
   }))
   downloadeds.sort((a,b)=> b.favorite - a.favorite)
+
+  const savable = configStore.effectiveShowSaveButton
+
+  function promptUpgrade() {
+    Alert.alert(t('UPGRADE_REQUIRED_TITLE')!, t('UPGRADE_REQUIRED_BODY')!, [
+      { text: t('CANCEL')!, style: 'cancel' },
+      {
+        text: t('UPGRADE')!,
+        onPress: () => {
+          navigation.navigate('upgrade-webview' as never, {
+            email: authStore.user?.email || '',
+          } as never)
+        },
+      },
+    ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
+  }
 
   return (
     <View style={{flex: 1}}>
@@ -233,6 +244,10 @@ const Download = observer(() =>{
                 {savable&&<Pressable style={{backgroundColor: '#3a88e9', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5}}
                   onPress={()=>{
                     rowMap[data.item.key]?.closeRow()
+                    if (!configStore.allowGuestAccess && !authStore.isMember) {
+                      promptUpgrade()
+                      return
+                    }
                     const videoLocalUrl = data.item.videoLocalUrl
                     check(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY).then(res=>{
                       if (res===RESULTS.BLOCKED) {

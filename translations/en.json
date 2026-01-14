@@ -51,6 +51,23 @@
   "DOWNLOAD_START": "Caching start",
   "DOWNLOAD_IT": "Cache it?",
   "GO_TO_SETTINGS": "Go to Settings",
-  "DOWNLOAD": "Cache"
+  "DOWNLOAD": "Cache",
+  "ACCOUNT": "Account",
+  "EMAIL": "Email",
+  "MEMBERSHIP_STATUS": "Membership",
+  "MEMBERSHIP_ACTIVE": "Active",
+  "MEMBERSHIP_FREE": "Free",
+  "LOGIN": "Login",
+  "LOGOUT": "Logout",
+  "REGISTER": "Register",
+  "UPGRADE": "Upgrade",
+  "CLEAR_ALL_DATA": "Clear All Data",
+  "CLEAR_ALL_CONFIRM": "This will delete all cached videos, settings, and local data. Continue?",
+  "LOGIN_FAILED": "Login failed",
+  "GUEST_ACCESS_ENABLED": "Guest access enabled. Login is optional.",
+  "PLAYBACK_LIMIT_TITLE": "Playback limit reached",
+  "PLAYBACK_LIMIT_BODY": "Free playback time has ended. Upgrade to continue watching.",
+  "UPGRADE_REQUIRED_TITLE": "Upgrade required",
+  "UPGRADE_REQUIRED_BODY": "Upgrade your membership to use this feature."
 
 }

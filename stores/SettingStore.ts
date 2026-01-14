@@ -52,4 +52,14 @@ export default class SettingStore {
   setKeepAwake(keepAwake: boolean) {
     this.keepAwake = keepAwake
   }
+
+  @action
+  reset() {
+    this.mute = false
+    this.pcMode = false
+    this.removeOnClick = true
+    this.keepAwake = false
+    this.ifInject = false
+    this.injectScriptText = ''
+  }
 }
