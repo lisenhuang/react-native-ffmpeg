@@ -68,6 +68,8 @@
   "PLAYBACK_LIMIT_TITLE": "播放已达到上限",
   "PLAYBACK_LIMIT_BODY": "免费播放时长已用完，升级后继续观看。",
   "UPGRADE_REQUIRED_TITLE": "需要升级",
-  "UPGRADE_REQUIRED_BODY": "升级会员后才能使用此功能。"
+  "UPGRADE_REQUIRED_BODY": "升级会员后才能使用此功能。",
+  "NO_ACCOUNT_REGISTER": "没有账号？注册",
+  "HAVE_ACCOUNT_LOGIN": "已有账号？登录"
 
 }

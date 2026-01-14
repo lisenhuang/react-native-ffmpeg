@@ -25,10 +25,6 @@ const Setting = observer(() => {
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
-  const [showAuthDialog, setShowAuthDialog] = useState(false)
-  const [authEmail, setAuthEmail] = useState('')
-  const [authPassword, setAuthPassword] = useState('')
-  const [authError, setAuthError] = useState<string | null>(null)
 
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
@@ -47,39 +43,6 @@ const Setting = observer(() => {
         position: Toast.positions.CENTER
       })
     })
-  }
-
-  function formatAuthError(error: any) {
-    const data = error?.data
-    if (data?.fieldErrors) {
-      const messages = Object.values<string[]>(data.fieldErrors)
-        .flat()
-        .filter(Boolean)
-      if (messages.length) return messages.join('\n')
-    }
-    return data?.error || error?.message || t('LOGIN_FAILED')
-  }
-
-  async function handleLogin() {
-    setAuthError(null)
-    try {
-      await authStore.login(authEmail.trim(), authPassword)
-      setShowAuthDialog(false)
-      setAuthPassword('')
-    } catch (error) {
-      setAuthError(formatAuthError(error))
-    }
-  }
-
-  async function handleRegister() {
-    setAuthError(null)
-    try {
-      await authStore.register(authEmail.trim(), authPassword)
-      setShowAuthDialog(false)
-      setAuthPassword('')
-    } catch (error) {
-      setAuthError(formatAuthError(error))
-    }
   }
 
   function openUpgrade() {
@@ -135,7 +98,7 @@ const Setting = observer(() => {
             </>
           )}
           {!authStore.isLoggedIn && (
-            <Button mode="contained" onPress={() => setShowAuthDialog(true)}>
+            <Button mode="contained" onPress={() => navigation.navigate('login')}>
               {t('LOGIN')!}
             </Button>
           )}
@@ -187,43 +150,6 @@ const Setting = observer(() => {
       </View>
 
       <Portal>
-        <Dialog visible={showAuthDialog} onDismiss={() => setShowAuthDialog(false)}>
-          <Dialog.Title>{t('LOGIN')!}</Dialog.Title>
-          <Dialog.Content>
-            <TextInput
-              value={authEmail}
-              onChangeText={text => setAuthEmail(text)}
-              mode='outlined'
-              placeholder="you@example.com"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              style={{ marginBottom: 12 }}
-            />
-            <TextInput
-              value={authPassword}
-              onChangeText={text => setAuthPassword(text)}
-              mode='outlined'
-              placeholder="password"
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {authError && (
-              <Text style={{ marginTop: 10, color: themeStore.theme.colors.error }}>
-                {authError}
-              </Text>
-            )}
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowAuthDialog(false)}>{t('CANCEL')!}</Button>
-            <Button onPress={handleRegister}>{t('REGISTER')!}</Button>
-            <Button loading={authStore.loading} onPress={handleLogin}>
-              {t('LOGIN')!}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-
         <Dialog visible={showDialog} onDismiss={() => setShowDialog(false)}>
           <Dialog.Title>JavaScript Code</Dialog.Title>
           <Dialog.Content>

@@ -68,6 +68,8 @@
   "PLAYBACK_LIMIT_TITLE": "Playback limit reached",
   "PLAYBACK_LIMIT_BODY": "Free playback time has ended. Upgrade to continue watching.",
   "UPGRADE_REQUIRED_TITLE": "Upgrade required",
-  "UPGRADE_REQUIRED_BODY": "Upgrade your membership to use this feature."
+  "UPGRADE_REQUIRED_BODY": "Upgrade your membership to use this feature.",
+  "NO_ACCOUNT_REGISTER": "No account? Register",
+  "HAVE_ACCOUNT_LOGIN": "Already have an account? Login"
 
 }

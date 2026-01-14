@@ -20,6 +20,7 @@ import { ensureDownloadsFolder } from './utils/downloadsFolder'
 import "./i18n.config"
 import { useTranslation } from "react-i18next"
 import UpgradeWebView from './screens/UpgradeWebView'
+import AuthScreen from './screens/Auth'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -163,6 +164,8 @@ const App = observer(() => {
             {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
             <Stack.Screen name="TabsView" component={HomePaper} options={{headerShown: false}} />
             <Stack.Screen name="video-player" component={VideoPlayer} options={{headerShown: false}} />
+            <Stack.Screen name="login" component={AuthScreen} options={{headerShown: false}} />
+            <Stack.Screen name="register" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="upgrade-webview" component={UpgradeWebView} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>
