@@ -166,6 +166,7 @@ const App = observer(() => {
             <Stack.Screen name="video-player" component={VideoPlayer} options={{headerShown: false}} />
             <Stack.Screen name="login" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="register" component={AuthScreen} options={{headerShown: false}} />
+            <Stack.Screen name="reset-password" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="upgrade-webview" component={UpgradeWebView} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>

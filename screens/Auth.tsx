@@ -6,18 +6,23 @@ import { useStore } from '../stores/hooks'
 import { useState } from 'react'
 import "../i18n.config"
 import { t } from 'i18next'
+import { fetchJson } from '../utils/api'
 
 const AuthScreen = observer(() => {
   const authStore = useStore('authStore')
   const navigation = useNavigation<any>()
   const route = useRoute()
-  const mode = route.name === 'register' ? 'register' : 'login'
+  const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
 
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authError, setAuthError] = useState<string | null>(null)
+  const [authInfo, setAuthInfo] = useState<string | null>(null)
+  const [otp, setOtp] = useState('')
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [resetting, setResetting] = useState(false)
 
-  function formatAuthError(error: any) {
+  function formatAuthError(error: any, fallback: string) {
     const data = error?.data
     if (data?.fieldErrors) {
       const messages = Object.values<string[]>(data.fieldErrors)
@@ -25,11 +30,12 @@ const AuthScreen = observer(() => {
         .filter(Boolean)
       if (messages.length) return messages.join('\n')
     }
-    return data?.error || error?.message || t('LOGIN_FAILED')
+    return data?.error || error?.message || fallback
   }
 
   async function handleSubmit() {
     setAuthError(null)
+    setAuthInfo(null)
     try {
       if (mode === 'register') {
         await authStore.register(authEmail.trim(), authPassword)
@@ -38,13 +44,56 @@ const AuthScreen = observer(() => {
       }
       navigation.goBack()
     } catch (error) {
-      setAuthError(formatAuthError(error))
+      setAuthError(formatAuthError(error, t('LOGIN_FAILED')!))
     }
   }
 
-  const title = mode === 'register' ? t('REGISTER')! : t('LOGIN')!
-  const linkText = mode === 'register' ? t('HAVE_ACCOUNT_LOGIN')! : t('NO_ACCOUNT_REGISTER')!
-  const linkTarget = mode === 'register' ? 'login' : 'register'
+  async function handleSendOtp() {
+    setAuthError(null)
+    setAuthInfo(null)
+    setSendingOtp(true)
+    try {
+      await fetchJson('/api/auth/send-otp', {
+        method: 'POST',
+        body: { email: authEmail.trim() },
+      })
+      setAuthInfo(t('OTP_SENT')!)
+    } catch (error) {
+      setAuthError(formatAuthError(error, t('SEND_OTP_FAILED')!))
+    } finally {
+      setSendingOtp(false)
+    }
+  }
+
+  async function handleResetPassword() {
+    setAuthError(null)
+    setAuthInfo(null)
+    setResetting(true)
+    try {
+      await fetchJson('/api/auth/reset-password', {
+        method: 'POST',
+        body: { email: authEmail.trim(), password: authPassword, otp },
+      })
+      setAuthInfo(t('RESET_PASSWORD_SUCCESS')!)
+      setOtp('')
+      setAuthPassword('')
+      navigation.replace('login')
+    } catch (error) {
+      setAuthError(formatAuthError(error, t('RESET_PASSWORD_FAILED')!))
+    } finally {
+      setResetting(false)
+    }
+  }
+
+  const title =
+    mode === 'register' ? t('REGISTER')! : mode === 'reset' ? t('RESET_PASSWORD')! : t('LOGIN')!
+  const linkText =
+    mode === 'register'
+      ? t('HAVE_ACCOUNT_LOGIN')!
+      : mode === 'reset'
+        ? t('BACK_TO_LOGIN')!
+        : t('NO_ACCOUNT_REGISTER')!
+  const linkTarget = mode === 'register' ? 'login' : mode === 'reset' ? 'login' : 'register'
 
   return (
     <View style={styles.container}>
@@ -64,24 +113,74 @@ const AuthScreen = observer(() => {
           keyboardType="email-address"
           style={{ marginBottom: 12 }}
         />
-        <TextInput
-          value={authPassword}
-          onChangeText={text => setAuthPassword(text)}
-          mode='outlined'
-          placeholder="password"
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={{ marginBottom: 16 }}
-        />
+        {mode === 'reset' ? (
+          <>
+            <View style={styles.otpRow}>
+              <TextInput
+                value={otp}
+                onChangeText={text => setOtp(text)}
+                mode='outlined'
+                placeholder={t('OTP')!}
+                keyboardType="number-pad"
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={styles.otpInput}
+              />
+              <Button mode="outlined" loading={sendingOtp} onPress={handleSendOtp}>
+                {t('SEND_OTP')!}
+              </Button>
+            </View>
+            <TextInput
+              value={authPassword}
+              onChangeText={text => setAuthPassword(text)}
+              mode='outlined'
+              placeholder="new password"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={{ marginBottom: 16 }}
+            />
+          </>
+        ) : (
+          <TextInput
+            value={authPassword}
+            onChangeText={text => setAuthPassword(text)}
+            mode='outlined'
+            placeholder="password"
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={{ marginBottom: 16 }}
+          />
+        )}
         {authError && (
           <Text style={{ marginBottom: 12, color: '#b00020' }}>
             {authError}
           </Text>
         )}
-        <Button mode="contained" loading={authStore.loading} onPress={handleSubmit}>
-          {title}
-        </Button>
+        {authInfo && (
+          <Text style={{ marginBottom: 12 }}>
+            {authInfo}
+          </Text>
+        )}
+        {mode === 'reset' ? (
+          <>
+            <Button mode="contained" loading={resetting} onPress={handleResetPassword}>
+              {t('RESET_PASSWORD')!}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button mode="contained" loading={authStore.loading} onPress={handleSubmit}>
+              {title}
+            </Button>
+            {mode === 'login' && (
+              <Button mode="text" onPress={() => navigation.navigate('reset-password')}>
+                {t('FORGOT_PASSWORD')!}
+              </Button>
+            )}
+          </>
+        )}
         <Button mode="text" onPress={() => navigation.replace(linkTarget)}>
           {linkText}
         </Button>
@@ -101,5 +200,14 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 4,
     justifyContent: 'center',
+  },
+  otpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  otpInput: {
+    flex: 1,
   },
 })

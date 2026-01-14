@@ -71,6 +71,15 @@
   "UPGRADE_REQUIRED_BODY": "升级会员后才能使用此功能。",
   "NO_ACCOUNT_REGISTER": "没有账号？注册",
   "HAVE_ACCOUNT_LOGIN": "已有账号？登录",
-  "CONFIRM_LOGOUT": "确定要退出登录吗？"
+  "CONFIRM_LOGOUT": "确定要退出登录吗？",
+  "FORGOT_PASSWORD": "忘记密码？",
+  "RESET_PASSWORD": "重置密码",
+  "RESET_PASSWORD_SUCCESS": "密码已重置，请重新登录。",
+  "RESET_PASSWORD_FAILED": "重置密码失败",
+  "SEND_OTP": "发送验证码",
+  "SEND_OTP_FAILED": "发送验证码失败",
+  "OTP": "验证码",
+  "OTP_SENT": "验证码已发送，请查收邮箱。",
+  "BACK_TO_LOGIN": "返回登录"
 
 }

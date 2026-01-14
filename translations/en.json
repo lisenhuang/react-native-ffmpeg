@@ -71,6 +71,15 @@
   "UPGRADE_REQUIRED_BODY": "Upgrade your membership to use this feature.",
   "NO_ACCOUNT_REGISTER": "No account? Register",
   "HAVE_ACCOUNT_LOGIN": "Already have an account? Login",
-  "CONFIRM_LOGOUT": "Are you sure you want to log out?"
+  "CONFIRM_LOGOUT": "Are you sure you want to log out?",
+  "FORGOT_PASSWORD": "Forgot password?",
+  "RESET_PASSWORD": "Reset password",
+  "RESET_PASSWORD_SUCCESS": "Password reset successfully. Please log in.",
+  "RESET_PASSWORD_FAILED": "Reset password failed",
+  "SEND_OTP": "Send OTP",
+  "SEND_OTP_FAILED": "Send OTP failed",
+  "OTP": "OTP code",
+  "OTP_SENT": "OTP sent. Check your email.",
+  "BACK_TO_LOGIN": "Back to login"
 
 }
