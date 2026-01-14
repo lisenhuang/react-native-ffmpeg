@@ -70,6 +70,7 @@
   "UPGRADE_REQUIRED_TITLE": "需要升级",
   "UPGRADE_REQUIRED_BODY": "升级会员后才能使用此功能。",
   "NO_ACCOUNT_REGISTER": "没有账号？注册",
-  "HAVE_ACCOUNT_LOGIN": "已有账号？登录"
+  "HAVE_ACCOUNT_LOGIN": "已有账号？登录",
+  "CONFIRM_LOGOUT": "确定要退出登录吗？"
 
 }

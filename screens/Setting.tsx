@@ -49,6 +49,17 @@ const Setting = observer(() => {
     navigation.navigate('upgrade-webview', { email: authStore.user?.email || '' })
   }
 
+  function confirmLogout() {
+    Alert.alert(t('LOGOUT')!, t('CONFIRM_LOGOUT')!, [
+      { text: t('CANCEL')!, style: 'cancel' },
+      {
+        text: t('YES')!,
+        style: 'destructive',
+        onPress: () => authStore.logout(),
+      },
+    ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
+  }
+
   function handleClearAllData() {
     Alert.alert(t('CLEAR_ALL_DATA')!, t('CLEAR_ALL_CONFIRM')!, [
       { text: t('CANCEL')!, style: 'cancel' },
@@ -102,10 +113,19 @@ const Setting = observer(() => {
               {t('LOGIN')!}
             </Button>
           )}
-          {authStore.isLoggedIn && !authStore.isMember && (
-            <Button mode="contained" onPress={openUpgrade}>
-              {t('UPGRADE')!}
-            </Button>
+          {authStore.isLoggedIn && (
+            <View style={styles.accountActions}>
+              <View>
+                {!authStore.isMember && (
+                  <Button mode="contained" onPress={openUpgrade}>
+                    {t('UPGRADE')!}
+                  </Button>
+                )}
+              </View>
+              <Button mode="outlined" onPress={confirmLogout}>
+                {t('LOGOUT')!}
+              </Button>
+            </View>
           )}
         </View>
       )}
@@ -139,11 +159,6 @@ const Setting = observer(() => {
       />
 
       <View style={styles.actions}>
-        {authStore.isLoggedIn && (
-          <Button mode="outlined" onPress={() => authStore.logout()}>
-            {t('LOGOUT')!}
-          </Button>
-        )}
         <Button mode="outlined" onPress={handleClearAllData}>
           {t('CLEAR_ALL_DATA')!}
         </Button>
@@ -201,6 +216,13 @@ const styles = StyleSheet.create({
     marginTop: 16,
     gap: 12,
     marginHorizontal: 16,
+  },
+  accountActions: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
   },
 })
 
