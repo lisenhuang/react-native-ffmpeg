@@ -21,6 +21,7 @@ import "./i18n.config"
 import { useTranslation } from "react-i18next"
 import UpgradeWebView from './screens/UpgradeWebView'
 import AuthScreen from './screens/Auth'
+import KeyboardAccessory from './components/KeyboardAccessory'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -170,6 +171,7 @@ const App = observer(() => {
             <Stack.Screen name="upgrade-webview" component={UpgradeWebView} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>
+        <KeyboardAccessory />
       </RootSiblingParent>
     </PaperProvider>
   );

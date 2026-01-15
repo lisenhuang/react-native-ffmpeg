@@ -7,6 +7,7 @@ import { useState } from 'react'
 import "../i18n.config"
 import { t } from 'i18next'
 import { fetchJson } from '../utils/api'
+import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 
 const AuthScreen = observer(() => {
   const authStore = useStore('authStore')
@@ -14,6 +15,7 @@ const AuthScreen = observer(() => {
   const navigation = useNavigation<any>()
   const route = useRoute()
   const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
+  const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
@@ -120,6 +122,8 @@ const AuthScreen = observer(() => {
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
+            keyboardAppearance={keyboardAppearance}
+            inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
             style={{ marginBottom: 12 }}
           />
           {mode === 'reset' ? (
@@ -133,6 +137,8 @@ const AuthScreen = observer(() => {
                   keyboardType="number-pad"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  keyboardAppearance={keyboardAppearance}
+                  inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
                   style={styles.otpInput}
                 />
                 <Button mode="outlined" loading={sendingOtp} onPress={handleSendOtp}>
@@ -147,6 +153,8 @@ const AuthScreen = observer(() => {
                 secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
+                keyboardAppearance={keyboardAppearance}
+                inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
                 style={{ marginBottom: 16 }}
               />
             </>
@@ -159,6 +167,8 @@ const AuthScreen = observer(() => {
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
+              keyboardAppearance={keyboardAppearance}
+              inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
               style={{ marginBottom: 16 }}
             />
           )}

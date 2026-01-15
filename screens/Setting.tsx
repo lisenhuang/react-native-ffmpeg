@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as FileSystem from 'expo-file-system'
 import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { STORAGE_KEYS } from '../utils/storage'
+import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -25,6 +26,7 @@ const Setting = observer(() => {
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
+  const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
@@ -178,6 +180,8 @@ const Setting = observer(() => {
               scrollEnabled
               autoCapitalize="none"
               autoCorrect={false}
+              keyboardAppearance={keyboardAppearance}
+              inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
               clearButtonMode="while-editing"
               style={{ maxHeight: 512, minHeight: 128 }}
             />
@@ -241,6 +245,13 @@ const ItemSwitch = observer((props: {
       </View>
       <Switch
         style={{ marginRight: 6 }}
+        theme={themeStore.theme}
+        color={themeStore.theme.colors.primary}
+        trackColor={{
+          false: themeStore.theme.colors.surfaceVariant,
+          true: themeStore.theme.colors.primary,
+        }}
+        ios_backgroundColor={themeStore.theme.colors.surfaceVariant}
         onValueChange={(e) => props.setValue(e)}
         value={props.value}
       />

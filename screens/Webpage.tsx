@@ -1,6 +1,6 @@
 import {
   View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator,
-  Dimensions, InputAccessoryView, Linking, SafeAreaView
+  Dimensions, Linking, SafeAreaView
 } from 'react-native'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
@@ -25,6 +25,7 @@ import durationFormat from '../utils/durationFormat'
 import { downloadsFolder } from '../utils/downloadsFolder'
 import "../i18n.config"
 import { useTranslation } from "react-i18next"
+import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 
 const windowWidth = Dimensions.get('window').width
 
@@ -301,7 +302,7 @@ const Webpage = observer(() => {
                 clearButtonMode="while-editing"
                 onSubmitEditing={btnSearchPress}
                 enablesReturnKeyAutomatically
-                inputAccessoryViewID='inputAccessoryViewID'
+                inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
                 mode='outlined'
                 style={{ marginHorizontal: 10, paddingRight: 20, paddingLeft: 10, marginBottom: 10 }}
                 outlineStyle={{ borderRadius: 999 }}
@@ -312,15 +313,6 @@ const Webpage = observer(() => {
                   onPress={btnSearchPress}
                 >{t('SEARCH')}</Button>
               </View>
-              <InputAccessoryView nativeID='inputAccessoryViewID'>
-                <View style={{ backgroundColor: themeStore.theme.colors.keyboardToobarBg }}>
-                  <Button
-                    onPress={() => Keyboard.dismiss()}
-                    uppercase={false}
-                    style={{ alignSelf: 'flex-end' }}
-                  >Done</Button>
-                </View>
-              </InputAccessoryView>
             </>}
 
             {initWebUrl && <WebView
