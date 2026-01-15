@@ -76,7 +76,7 @@ const Setting = observer(() => {
           themeStore.reset()
           downloadedStore.setDownloadeds([])
           downloadingStore.setDownloadings([])
-          sqliteStore.exec('DELETE FROM videos', () => {})
+          sqliteStore.exec('DELETE FROM videos', () => { })
           await FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
           await ensureDownloadsFolder()
         },
@@ -244,14 +244,7 @@ const ItemSwitch = observer((props: {
         <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{props.describe}</Text>
       </View>
       <Switch
-        style={{ marginRight: 6 }}
-        theme={themeStore.theme}
-        color={themeStore.theme.colors.primary}
-        trackColor={{
-          false: themeStore.theme.colors.surfaceVariant,
-          true: themeStore.theme.colors.primary,
-        }}
-        ios_backgroundColor={themeStore.theme.colors.surfaceVariant}
+        style={{ marginRight: 12 }}
         onValueChange={(e) => props.setValue(e)}
         value={props.value}
       />
