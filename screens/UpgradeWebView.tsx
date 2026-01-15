@@ -4,6 +4,7 @@ import { Appbar, Text } from 'react-native-paper'
 import { WebView } from 'react-native-webview'
 import { API_BASE_URL } from '../utils/constants'
 import { useStore } from '../stores/hooks'
+import { useEffect } from 'react'
 
 type RouteParams = {
   email?: string
@@ -19,6 +20,12 @@ const UpgradeWebView = () => {
   const targetUrl = API_BASE_URL
     ? `${API_BASE_URL}/buy?email=${encodeURIComponent(email)}`
     : ''
+
+  useEffect(() => {
+    return () => {
+      authStore.refreshMe().catch(() => {})
+    }
+  }, [authStore])
 
   return (
     <View style={{ flex: 1 }}>
