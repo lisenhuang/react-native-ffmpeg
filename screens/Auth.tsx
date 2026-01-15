@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { Appbar, Button, Text, TextInput } from 'react-native-paper'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { observer } from 'mobx-react-lite'
@@ -10,6 +10,7 @@ import { fetchJson } from '../utils/api'
 
 const AuthScreen = observer(() => {
   const authStore = useStore('authStore')
+  const themeStore = useStore('themeStore')
   const navigation = useNavigation<any>()
   const route = useRoute()
   const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
@@ -96,95 +97,104 @@ const AuthScreen = observer(() => {
   const linkTarget = mode === 'register' ? 'login' : mode === 'reset' ? 'login' : 'register'
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: themeStore.theme.colors.background }]}>
       <Appbar.Header>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={title} />
       </Appbar.Header>
 
-      <View style={styles.content}>
-        <TextInput
-          value={authEmail}
-          onChangeText={text => setAuthEmail(text)}
-          mode='outlined'
-          placeholder="you@example.com"
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          style={{ marginBottom: 12 }}
-        />
-        {mode === 'reset' ? (
-          <>
-            <View style={styles.otpRow}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <TextInput
+            value={authEmail}
+            onChangeText={text => setAuthEmail(text)}
+            mode='outlined'
+            placeholder="you@example.com"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            style={{ marginBottom: 12 }}
+          />
+          {mode === 'reset' ? (
+            <>
+              <View style={styles.otpRow}>
+                <TextInput
+                  value={otp}
+                  onChangeText={text => setOtp(text)}
+                  mode='outlined'
+                  placeholder={t('OTP')!}
+                  keyboardType="number-pad"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  style={styles.otpInput}
+                />
+                <Button mode="outlined" loading={sendingOtp} onPress={handleSendOtp}>
+                  {t('SEND_OTP')!}
+                </Button>
+              </View>
               <TextInput
-                value={otp}
-                onChangeText={text => setOtp(text)}
+                value={authPassword}
+                onChangeText={text => setAuthPassword(text)}
                 mode='outlined'
-                placeholder={t('OTP')!}
-                keyboardType="number-pad"
+                placeholder="new password"
+                secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={styles.otpInput}
+                style={{ marginBottom: 16 }}
               />
-              <Button mode="outlined" loading={sendingOtp} onPress={handleSendOtp}>
-                {t('SEND_OTP')!}
-              </Button>
-            </View>
+            </>
+          ) : (
             <TextInput
               value={authPassword}
               onChangeText={text => setAuthPassword(text)}
               mode='outlined'
-              placeholder="new password"
+              placeholder="password"
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
               style={{ marginBottom: 16 }}
             />
-          </>
-        ) : (
-          <TextInput
-            value={authPassword}
-            onChangeText={text => setAuthPassword(text)}
-            mode='outlined'
-            placeholder="password"
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={{ marginBottom: 16 }}
-          />
-        )}
-        {authError && (
-          <Text style={{ marginBottom: 12, color: '#b00020' }}>
-            {authError}
-          </Text>
-        )}
-        {authInfo && (
-          <Text style={{ marginBottom: 12 }}>
-            {authInfo}
-          </Text>
-        )}
-        {mode === 'reset' ? (
-          <>
-            <Button mode="contained" loading={resetting} onPress={handleResetPassword}>
-              {t('RESET_PASSWORD')!}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button mode="contained" loading={authStore.loading} onPress={handleSubmit}>
-              {title}
-            </Button>
-            {mode === 'login' && (
-              <Button mode="text" onPress={() => navigation.navigate('reset-password')}>
-                {t('FORGOT_PASSWORD')!}
+          )}
+          {authError && (
+            <Text style={{ marginBottom: 12, color: themeStore.theme.colors.error }}>
+              {authError}
+            </Text>
+          )}
+          {authInfo && (
+            <Text style={{ marginBottom: 12 }}>
+              {authInfo}
+            </Text>
+          )}
+          {mode === 'reset' ? (
+            <>
+              <Button mode="contained" loading={resetting} onPress={handleResetPassword}>
+                {t('RESET_PASSWORD')!}
               </Button>
-            )}
-          </>
-        )}
-        <Button mode="text" onPress={() => navigation.replace(linkTarget)}>
-          {linkText}
-        </Button>
-      </View>
+            </>
+          ) : (
+            <>
+              <Button mode="contained" loading={authStore.loading} onPress={handleSubmit}>
+                {title}
+              </Button>
+              {mode === 'login' && (
+                <Button mode="text" onPress={() => navigation.navigate('reset-password')}>
+                  {t('FORGOT_PASSWORD')!}
+                </Button>
+              )}
+            </>
+          )}
+          <Button mode="text" onPress={() => navigation.replace(linkTarget)}>
+            {linkText}
+          </Button>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   )
 })
@@ -195,8 +205,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  flex: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     padding: 16,
     gap: 4,
     justifyContent: 'center',
