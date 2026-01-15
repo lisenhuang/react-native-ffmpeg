@@ -57,6 +57,7 @@
   "MEMBERSHIP_STATUS": "Membership",
   "MEMBERSHIP_ACTIVE": "Active",
   "MEMBERSHIP_FREE": "Free",
+  "MEMBERSHIP_NO_EXPIRY": "No expiry",
   "LOGIN": "Login",
   "LOGOUT": "Logout",
   "REGISTER": "Register",

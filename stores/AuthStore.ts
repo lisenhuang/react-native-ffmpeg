@@ -155,6 +155,7 @@ export default class AuthStore {
         this.membership = data.membership
       })
       await this.persistUserState()
+      return data
     } catch (error: any) {
       if (error?.status === 401) {
         runInAction(() => {

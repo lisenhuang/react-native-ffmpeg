@@ -23,7 +23,14 @@ const UpgradeWebView = () => {
 
   useEffect(() => {
     return () => {
-      authStore.refreshMe().catch(() => {})
+      authStore
+        .refreshMe()
+        .then((data) => {
+          if (data) {
+            console.log('refreshMe after upgrade', data)
+          }
+        })
+        .catch(() => {})
     }
   }, [authStore])
 

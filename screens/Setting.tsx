@@ -84,6 +84,13 @@ const Setting = observer(() => {
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
   }
 
+  function formatMembershipExpiry(value?: string | null) {
+    if (!value) return t('MEMBERSHIP_NO_EXPIRY')!
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return t('MEMBERSHIP_NO_EXPIRY')!
+    return date.toLocaleDateString()
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header>
@@ -106,7 +113,9 @@ const Setting = observer(() => {
               <Text>{`${t('EMAIL')!}: ${authStore.user.email}`}</Text>
               <Text>
                 {t('MEMBERSHIP_STATUS')!}:{' '}
-                {authStore.isMember ? t('MEMBERSHIP_ACTIVE')! : t('MEMBERSHIP_FREE')!}
+                {authStore.isMember
+                  ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
+                  : t('MEMBERSHIP_FREE')!}
               </Text>
             </>
           )}

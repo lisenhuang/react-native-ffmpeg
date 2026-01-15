@@ -57,6 +57,7 @@
   "MEMBERSHIP_STATUS": "会员状态",
   "MEMBERSHIP_ACTIVE": "已开通",
   "MEMBERSHIP_FREE": "未开通",
+  "MEMBERSHIP_NO_EXPIRY": "无到期时间",
   "LOGIN": "登录",
   "LOGOUT": "退出登录",
   "REGISTER": "注册",
