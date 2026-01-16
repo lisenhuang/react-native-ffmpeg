@@ -156,7 +156,12 @@ const AuthScreen = observer(() => {
                   inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
                   style={styles.otpInput}
                 />
-                <Button mode="outlined" loading={sendingOtp} onPress={handleSendOtp}>
+                <Button
+                  mode="outlined"
+                  loading={sendingOtp}
+                  disabled={sendingOtp}
+                  onPress={handleSendOtp}
+                >
                   {t('SEND_OTP')!}
                 </Button>
               </View>
@@ -199,23 +204,33 @@ const AuthScreen = observer(() => {
           )}
           {mode === 'reset' ? (
             <>
-              <Button mode="contained" loading={resetting} onPress={handleResetPassword}>
+              <Button
+                mode="contained"
+                loading={resetting}
+                disabled={resetting}
+                onPress={handleResetPassword}
+              >
                 {t('RESET_PASSWORD')!}
               </Button>
             </>
           ) : (
             <>
-              <Button mode="contained" loading={authStore.loading} onPress={handleSubmit}>
+              <Button
+                mode="contained"
+                loading={authStore.loading}
+                disabled={authStore.loading}
+                onPress={handleSubmit}
+              >
                 {title}
               </Button>
               {mode === 'login' && (
-                <Button mode="text" onPress={() => navigation.navigate('reset-password')}>
+                <Button mode="text" disabled={authStore.loading} onPress={() => navigation.navigate('reset-password')}>
                   {t('FORGOT_PASSWORD')!}
                 </Button>
               )}
             </>
           )}
-          <Button mode="text" onPress={() => navigation.replace(linkTarget, linkParams)}>
+          <Button mode="text" disabled={authStore.loading} onPress={() => navigation.replace(linkTarget, linkParams)}>
             {linkText}
           </Button>
         </ScrollView>
