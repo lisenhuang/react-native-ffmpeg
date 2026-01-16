@@ -19,6 +19,7 @@ const VideoPlayer = observer(() => {
   const isFullscreenRef = useRef(false)
   const didAutoFullscreenRef = useRef(false)
   const limitReachedRef = useRef(false)
+  const pendingLimitDialogRef = useRef(false)
   const [limitDialogVisible, setLimitDialogVisible] = useState(false)
 
   const sourceUri: string = params.videoLocalUrl
@@ -55,6 +56,7 @@ const VideoPlayer = observer(() => {
 
   useEffect(() => {
     limitReachedRef.current = false
+    pendingLimitDialogRef.current = false
     setLimitDialogVisible(false)
   }, [sourceUri])
 
@@ -68,6 +70,16 @@ const VideoPlayer = observer(() => {
 
     const limitSeconds = Math.max(0, Number(configStore.freePlaybackSeconds) || 0)
 
+    const showLimitDialog = () => {
+      if (pendingLimitDialogRef.current) return
+      if (isFullscreenRef.current) {
+        pendingLimitDialogRef.current = true
+        videoViewRef.current?.exitFullscreen().catch(() => {})
+        return
+      }
+      setLimitDialogVisible(true)
+    }
+
     const pauseAndPrompt = () => {
       if (!limitReachedRef.current) {
         limitReachedRef.current = true
@@ -75,7 +87,7 @@ const VideoPlayer = observer(() => {
       if (player.playing) {
         player.pause()
       }
-      setLimitDialogVisible(true)
+      showLimitDialog()
     }
 
     const timeSub = player.addListener('timeUpdate', ({ currentTime }) => {
@@ -140,6 +152,10 @@ const VideoPlayer = observer(() => {
         }}
         onFullscreenExit={() => {
           isFullscreenRef.current = false
+          if (pendingLimitDialogRef.current) {
+            pendingLimitDialogRef.current = false
+            setLimitDialogVisible(true)
+          }
           setTimeout(() => {
             ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
           }, 50)
