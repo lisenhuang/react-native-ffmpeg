@@ -19,6 +19,7 @@ type MeResponse = {
     tier: string
     status: string
     currentPeriodEnd: string | null
+    provider?: string | null
   } | null
 }
 

@@ -62,6 +62,7 @@
   "LOGOUT": "Logout",
   "REGISTER": "Register",
   "UPGRADE": "Upgrade",
+  "MANAGE_SUBSCRIPTION": "Manage subscription",
   "CLEAR_ALL_DATA": "Clear All Data",
   "CLEAR_ALL_CONFIRM": "This will delete all cached videos, settings, and local data. Continue?",
   "LOGIN_FAILED": "Login failed",
@@ -79,6 +80,7 @@
   "RESET_PASSWORD_FAILED": "Reset password failed",
   "SEND_OTP": "Send OTP",
   "SEND_OTP_FAILED": "Send OTP failed",
+  "MANAGE_SUBSCRIPTION_FAILED": "Unable to open subscription manager",
   "OTP": "Verification code",
   "OTP_SENT": "OTP sent. Check your email.",
   "BACK_TO_LOGIN": "Back to login"

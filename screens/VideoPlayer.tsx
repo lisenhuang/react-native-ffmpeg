@@ -157,6 +157,10 @@ const VideoPlayer = observer(() => {
             <Button
               onPress={() => {
                 setLimitDialogVisible(false)
+                if (!authStore.isLoggedIn) {
+                  navigation.navigate('login' as never, { upgradeAfterAuth: true } as never)
+                  return
+                }
                 navigation.navigate('upgrade-webview' as never, {
                   email: authStore.user?.email || '',
                 } as never)

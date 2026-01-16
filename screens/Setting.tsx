@@ -13,6 +13,8 @@ import * as FileSystem from 'expo-file-system'
 import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
+import { fetchJson } from '../utils/api'
+import { openInAppBrowser } from '../utils/inAppBrowser'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -49,6 +51,26 @@ const Setting = observer(() => {
 
   function openUpgrade() {
     navigation.navigate('upgrade-webview', { email: authStore.user?.email || '' })
+  }
+
+  async function openManageSubscription() {
+    if (!authStore.token) return
+    try {
+      const data = await fetchJson<{ url: string }>('/api/billing/portal', {
+        method: 'POST',
+        token: authStore.token,
+      })
+      await openInAppBrowser(data.url, {
+        onClose: () => authStore.refreshMe().catch(() => {}),
+      })
+    } catch (error: any) {
+      Alert.alert(
+        t('MANAGE_SUBSCRIPTION_FAILED')!,
+        error?.message || t('MANAGE_SUBSCRIPTION_FAILED')!,
+        [{ text: t('CLOSE')!, style: 'cancel' }],
+        { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
+      )
+    }
   }
 
   function confirmLogout() {
@@ -130,6 +152,11 @@ const Setting = observer(() => {
                 {!authStore.isMember && (
                   <Button mode="contained" onPress={openUpgrade}>
                     {t('UPGRADE')!}
+                  </Button>
+                )}
+                {authStore.isMember && authStore.membership?.provider === 'stripe' && (
+                  <Button mode="contained" onPress={openManageSubscription}>
+                    {t('MANAGE_SUBSCRIPTION')!}
                   </Button>
                 )}
               </View>

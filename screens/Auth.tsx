@@ -15,6 +15,8 @@ const AuthScreen = observer(() => {
   const navigation = useNavigation<any>()
   const route = useRoute()
   const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
+  const routeParams = route.params as { upgradeAfterAuth?: boolean } | undefined
+  const upgradeAfterAuth = Boolean(routeParams?.upgradeAfterAuth)
   const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   const [authEmail, setAuthEmail] = useState('')
@@ -44,6 +46,14 @@ const AuthScreen = observer(() => {
         await authStore.register(authEmail.trim(), authPassword)
       } else {
         await authStore.login(authEmail.trim(), authPassword)
+      }
+      if (upgradeAfterAuth) {
+        const email = authEmail.trim()
+        navigation.goBack()
+        setTimeout(() => {
+          navigation.navigate('upgrade-webview', { email })
+        }, 250)
+        return
       }
       navigation.goBack()
     } catch (error) {
@@ -97,6 +107,7 @@ const AuthScreen = observer(() => {
         ? t('BACK_TO_LOGIN')!
         : t('NO_ACCOUNT_REGISTER')!
   const linkTarget = mode === 'register' ? 'login' : mode === 'reset' ? 'login' : 'register'
+  const linkParams = upgradeAfterAuth ? { upgradeAfterAuth: true } : undefined
 
   return (
     <View style={[styles.container, { backgroundColor: themeStore.theme.colors.background }]}>
@@ -200,7 +211,7 @@ const AuthScreen = observer(() => {
               )}
             </>
           )}
-          <Button mode="text" onPress={() => navigation.replace(linkTarget)}>
+          <Button mode="text" onPress={() => navigation.replace(linkTarget, linkParams)}>
             {linkText}
           </Button>
         </ScrollView>

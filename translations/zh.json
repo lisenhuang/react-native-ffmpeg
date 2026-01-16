@@ -62,6 +62,7 @@
   "LOGOUT": "退出登录",
   "REGISTER": "注册",
   "UPGRADE": "升级",
+  "MANAGE_SUBSCRIPTION": "管理订阅",
   "CLEAR_ALL_DATA": "清除所有数据",
   "CLEAR_ALL_CONFIRM": "将删除所有缓存视频、设置和本地数据，是否继续？",
   "LOGIN_FAILED": "登录失败",
@@ -79,6 +80,7 @@
   "RESET_PASSWORD_FAILED": "重置密码失败",
   "SEND_OTP": "发送验证码",
   "SEND_OTP_FAILED": "发送验证码失败",
+  "MANAGE_SUBSCRIPTION_FAILED": "打开订阅管理失败",
   "OTP": "验证码",
   "OTP_SENT": "验证码已发送，请查收邮箱。",
   "BACK_TO_LOGIN": "返回登录"
