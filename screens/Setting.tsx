@@ -15,6 +15,7 @@ import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 import { fetchJson } from '../utils/api'
 import { openInAppBrowser } from '../utils/inAppBrowser'
+import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -50,7 +51,17 @@ const Setting = observer(() => {
   }
 
   function openUpgrade() {
-    navigation.navigate('upgrade-webview', { email: authStore.user?.email || '' })
+    const email = authStore.user?.email || ''
+    openUpgradeCheckout(email, {
+      onClose: () => authStore.refreshMe().catch(() => {}),
+    }).catch((error: any) => {
+      Alert.alert(
+        t('UPGRADE_REQUIRED_TITLE')!,
+        error?.message || t('UPGRADE_REQUIRED_BODY')!,
+        [{ text: t('CLOSE')!, style: 'cancel' }],
+        { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
+      )
+    })
   }
 
   async function openManageSubscription() {

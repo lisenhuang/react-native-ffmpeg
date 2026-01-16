@@ -24,6 +24,7 @@ import { ListData } from '../components/Sniffs'
 import Clipboard from '@react-native-clipboard/clipboard'
 import "../i18n.config"
 import { t } from 'i18next'
+import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
@@ -108,9 +109,10 @@ const Download = observer(() =>{
             navigation.navigate('login' as never, { upgradeAfterAuth: true } as never)
             return
           }
-          navigation.navigate('upgrade-webview' as never, {
-            email: authStore.user?.email || '',
-          } as never)
+          const email = authStore.user?.email || ''
+          openUpgradeCheckout(email, {
+            onClose: () => authStore.refreshMe().catch(() => {}),
+          }).catch(() => {})
         },
       },
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })

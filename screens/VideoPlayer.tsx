@@ -7,6 +7,7 @@ import { observer } from "mobx-react-lite"
 import { useEffect, useRef, useState } from 'react'
 import { VideoView, useVideoPlayer } from 'expo-video'
 import { t } from 'i18next'
+import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const VideoPlayer = observer(() => {
   const navigation = useNavigation()
@@ -177,9 +178,10 @@ const VideoPlayer = observer(() => {
                   navigation.navigate('login' as never, { upgradeAfterAuth: true } as never)
                   return
                 }
-                navigation.navigate('upgrade-webview' as never, {
-                  email: authStore.user?.email || '',
-                } as never)
+                const email = authStore.user?.email || ''
+                openUpgradeCheckout(email, {
+                  onClose: () => authStore.refreshMe().catch(() => {}),
+                }).catch(() => {})
               }}
             >
               {t('UPGRADE')!}

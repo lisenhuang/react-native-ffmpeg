@@ -19,7 +19,6 @@ import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 import { ensureDownloadsFolder } from './utils/downloadsFolder'
 import "./i18n.config"
 import { useTranslation } from "react-i18next"
-import UpgradeWebView from './screens/UpgradeWebView'
 import AuthScreen from './screens/Auth'
 import KeyboardAccessory from './components/KeyboardAccessory'
 
@@ -168,7 +167,6 @@ const App = observer(() => {
             <Stack.Screen name="login" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="register" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="reset-password" component={AuthScreen} options={{headerShown: false}} />
-            <Stack.Screen name="upgrade-webview" component={UpgradeWebView} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>
         <KeyboardAccessory />

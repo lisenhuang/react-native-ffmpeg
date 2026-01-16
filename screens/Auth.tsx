@@ -8,6 +8,7 @@ import "../i18n.config"
 import { t } from 'i18next'
 import { fetchJson } from '../utils/api'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
+import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const AuthScreen = observer(() => {
   const authStore = useStore('authStore')
@@ -51,7 +52,9 @@ const AuthScreen = observer(() => {
         const email = authEmail.trim()
         navigation.goBack()
         setTimeout(() => {
-          navigation.navigate('upgrade-webview', { email })
+          openUpgradeCheckout(email, {
+            onClose: () => authStore.refreshMe().catch(() => {}),
+          }).catch(() => {})
         }, 250)
         return
       }
