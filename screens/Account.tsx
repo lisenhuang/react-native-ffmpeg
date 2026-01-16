@@ -8,7 +8,7 @@ import { t } from 'i18next'
 import { fetchJson } from '../utils/api'
 import { openInAppBrowser } from '../utils/inAppBrowser'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { openUpgradeCheckout } from '../utils/upgradeFlow'
+import { openRedeemPage, openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const AccountScreen = observer(() => {
   const authStore = useStore('authStore')
@@ -86,6 +86,7 @@ const AccountScreen = observer(() => {
     ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
     : t('MEMBERSHIP_FREE')!
   const canManageSubscription = authStore.isMember && authStore.membership?.provider === 'stripe'
+  const userEmail = authStore.user?.email || ''
 
   const membershipAction = () => {
     if (authStore.isMember) {
@@ -151,7 +152,23 @@ const AccountScreen = observer(() => {
             description={membershipLabel}
             right={membershipAction}
           />
-          {/* <Divider />
+          {!authStore.isMember && (
+            <>
+              <Divider />
+              <List.Item
+                title={t('REDEEM_PROMO')!}
+                onPress={() => {
+                  if (!userEmail) return
+                  openRedeemPage(userEmail, {
+                    onClose: () => authStore.refreshMe().catch(() => { }),
+                  }).catch(() => { })
+                }}
+                right={() => <List.Icon icon="chevron-right" />}
+              />
+            </>
+          )}
+          {/* hide these functionalities
+          <Divider />
           <List.Item
             title={t('PLAN_NAME')!}
             description={authStore.membership?.planName || '-'}
@@ -170,7 +187,8 @@ const AccountScreen = observer(() => {
           <List.Item
             title={t('LAST_REFRESH_TIME')!}
             description={formatTimestamp(authStore.membership?.lastRefreshedAt)}
-          /> */}
+          />
+          */}
         </Surface>
 
         <View style={styles.actions}>

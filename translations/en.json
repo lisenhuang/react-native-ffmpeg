@@ -66,6 +66,8 @@
   "LOGOUT": "Logout",
   "REGISTER": "Register",
   "UPGRADE": "Upgrade",
+  "REDEEM_PROMO": "Redeem code",
+  "SUPPORT_EMAIL": "Support email",
   "MANAGE_SUBSCRIPTION": "Manage",
   "CLEAR_ALL_DATA": "Clear All Data",
   "CLEAR_ALL_CONFIRM": "This will delete all cached videos, settings, and local data. Continue?",

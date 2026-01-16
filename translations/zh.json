@@ -66,6 +66,8 @@
   "LOGOUT": "退出登录",
   "REGISTER": "注册",
   "UPGRADE": "升级",
+  "REDEEM_PROMO": "兑换码",
+  "SUPPORT_EMAIL": "支持邮箱",
   "MANAGE_SUBSCRIPTION": "管理",
   "CLEAR_ALL_DATA": "清除所有数据",
   "CLEAR_ALL_CONFIRM": "将删除所有缓存视频、设置和本地数据，是否继续？",

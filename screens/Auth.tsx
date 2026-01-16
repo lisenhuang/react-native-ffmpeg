@@ -12,6 +12,7 @@ import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const AuthScreen = observer(() => {
   const authStore = useStore('authStore')
+  const configStore = useStore('configStore')
   const themeStore = useStore('themeStore')
   const navigation = useNavigation<any>()
   const route = useRoute()
@@ -212,6 +213,11 @@ const AuthScreen = observer(() => {
               >
                 {t('RESET_PASSWORD')!}
               </Button>
+              {configStore.contactEmail && (
+                <Text style={{ marginTop: 12, color: themeStore.theme.colors.onSurfaceVariant }}>
+                  {t('SUPPORT_EMAIL')!}: {configStore.contactEmail}
+                </Text>
+              )}
             </>
           ) : (
             <>
