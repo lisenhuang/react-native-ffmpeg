@@ -1,10 +1,38 @@
 import '@formatjs/intl-pluralrules/polyfill-force.js'
 import '@formatjs/intl-pluralrules/locale-data/en.js'
+import '@formatjs/intl-pluralrules/locale-data/ar.js'
+import '@formatjs/intl-pluralrules/locale-data/de.js'
+import '@formatjs/intl-pluralrules/locale-data/es.js'
+import '@formatjs/intl-pluralrules/locale-data/hi.js'
+import '@formatjs/intl-pluralrules/locale-data/id.js'
+import '@formatjs/intl-pluralrules/locale-data/it.js'
+import '@formatjs/intl-pluralrules/locale-data/ja.js'
+import '@formatjs/intl-pluralrules/locale-data/ko.js'
+import '@formatjs/intl-pluralrules/locale-data/pt.js'
+import '@formatjs/intl-pluralrules/locale-data/ru.js'
+import '@formatjs/intl-pluralrules/locale-data/th.js'
+import '@formatjs/intl-pluralrules/locale-data/vi.js'
 import '@formatjs/intl-pluralrules/locale-data/zh.js'
 
 import i18n from "i18next"
 import { initReactI18next } from "react-i18next"
-import { en, zh } from "./translations"
+import {
+  ar,
+  de,
+  en,
+  es,
+  hi,
+  id,
+  it,
+  ja,
+  ko,
+  pt,
+  ru,
+  th,
+  vi,
+  zh,
+  zhHant,
+} from "./translations"
 import { NativeModules, Platform } from 'react-native'
 
 /**
@@ -18,6 +46,42 @@ const appLanguage =
       NativeModules.SettingsManager.settings.AppleLanguages[0]
     : NativeModules.I18nManager.localeIdentifier
 
+const resolveLanguage = (raw?: string) => {
+  if (!raw) return 'en'
+  const normalized = raw.replace('_', '-').toLowerCase()
+  if (normalized.startsWith('zh')) {
+    if (
+      normalized.includes('hant') ||
+      normalized.includes('tw') ||
+      normalized.includes('hk') ||
+      normalized.includes('mo')
+    ) {
+      return 'zh-Hant'
+    }
+    return 'zh'
+  }
+
+  const base = normalized.split('-')[0]
+  const map: Record<string, string> = {
+    ar: 'ar',
+    de: 'de',
+    en: 'en',
+    es: 'es',
+    hi: 'hi',
+    id: 'id',
+    it: 'it',
+    ja: 'ja',
+    ko: 'ko',
+    pt: 'pt',
+    ru: 'ru',
+    th: 'th',
+    vi: 'vi',
+  }
+  return map[base] || 'en'
+}
+
+const appLanguageResolved = resolveLanguage(appLanguage)
+
 
 const resources = {
   en: {
@@ -26,11 +90,25 @@ const resources = {
   zh: {
     translation: zh,
   },
-
+  'zh-Hant': {
+    translation: zhHant,
+  },
+  ar: { translation: ar },
+  de: { translation: de },
+  es: { translation: es },
+  hi: { translation: hi },
+  id: { translation: id },
+  it: { translation: it },
+  ja: { translation: ja },
+  ko: { translation: ko },
+  pt: { translation: pt },
+  ru: { translation: ru },
+  th: { translation: th },
+  vi: { translation: vi },
 };
 
 i18n.use(initReactI18next).init({
-  lng: 0===appLanguage?.toLowerCase()?.indexOf('zh')?'zh':'en',
+  lng: appLanguageResolved,
   resources,
   //language to use if translations in user language are not available
   fallbackLng: "en",
