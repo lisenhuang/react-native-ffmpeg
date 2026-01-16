@@ -48,7 +48,10 @@ const AccountScreen = observer(() => {
         {
           text: t('YES')!,
           style: 'destructive',
-          onPress: () => authStore.logout(),
+          onPress: async () => {
+            await authStore.logout()
+            navigation.goBack()
+          },
         },
       ],
       { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }

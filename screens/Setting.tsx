@@ -79,6 +79,7 @@ const Setting = observer(() => {
           sqliteStore.exec('DELETE FROM videos', () => { })
           await FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
           await ensureDownloadsFolder()
+          await configStore.bootstrap().catch(() => {})
         },
       },
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
