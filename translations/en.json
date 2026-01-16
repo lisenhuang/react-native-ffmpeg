@@ -62,7 +62,7 @@
   "LOGOUT": "Logout",
   "REGISTER": "Register",
   "UPGRADE": "Upgrade",
-  "MANAGE_SUBSCRIPTION": "Manage subscription",
+  "MANAGE_SUBSCRIPTION": "Manage",
   "CLEAR_ALL_DATA": "Clear All Data",
   "CLEAR_ALL_CONFIRM": "This will delete all cached videos, settings, and local data. Continue?",
   "LOGIN_FAILED": "Login failed",

@@ -1,4 +1,4 @@
-import { View, StyleSheet, Alert } from 'react-native'
+import { View, StyleSheet, Alert, Pressable } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
@@ -13,8 +13,6 @@ import * as FileSystem from 'expo-file-system'
 import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
-import { fetchJson } from '../utils/api'
-import { openInAppBrowser } from '../utils/inAppBrowser'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const Setting = observer(() => {
@@ -29,7 +27,6 @@ const Setting = observer(() => {
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
-  const [managingSubscription, setManagingSubscription] = useState(false)
   const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   function handleKeepAwake(ifAwake: boolean) {
@@ -63,41 +60,6 @@ const Setting = observer(() => {
         { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
       )
     })
-  }
-
-  async function openManageSubscription() {
-    if (!authStore.token) return
-    if (managingSubscription) return
-    setManagingSubscription(true)
-    try {
-      const data = await fetchJson<{ url: string }>('/api/billing/portal', {
-        method: 'POST',
-        token: authStore.token,
-      })
-      await openInAppBrowser(data.url, {
-        onClose: () => authStore.refreshMe().catch(() => {}),
-      })
-    } catch (error: any) {
-      Alert.alert(
-        t('MANAGE_SUBSCRIPTION_FAILED')!,
-        error?.message || t('MANAGE_SUBSCRIPTION_FAILED')!,
-        [{ text: t('CLOSE')!, style: 'cancel' }],
-        { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
-      )
-    } finally {
-      setManagingSubscription(false)
-    }
-  }
-
-  function confirmLogout() {
-    Alert.alert(t('LOGOUT')!, t('CONFIRM_LOGOUT')!, [
-      { text: t('CANCEL')!, style: 'cancel' },
-      {
-        text: t('YES')!,
-        style: 'destructive',
-        onPress: () => authStore.logout(),
-      },
-    ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
   }
 
   function handleClearAllData() {
@@ -136,7 +98,13 @@ const Setting = observer(() => {
       </Appbar.Header>
 
       {!configStore.allowGuestAccess && (
-        <View
+        <Pressable
+          onPress={() => {
+            if (authStore.isLoggedIn) {
+              navigation.navigate('account')
+            }
+          }}
+          disabled={!authStore.isLoggedIn}
           style={{
             ...styles.listItem,
             borderColor: themeStore.theme.colors.onSurfaceVariant,
@@ -162,31 +130,21 @@ const Setting = observer(() => {
               {t('LOGIN')!}
             </Button>
           )}
-          {authStore.isLoggedIn && (
-            <View style={styles.accountActions}>
-              <View>
-                {!authStore.isMember && (
-                  <Button mode="contained" onPress={openUpgrade}>
-                    {t('UPGRADE')!}
-                  </Button>
-                )}
-                {authStore.isMember && authStore.membership?.provider === 'stripe' && (
-                  <Button
-                    mode="contained"
-                    onPress={openManageSubscription}
-                    loading={managingSubscription}
-                    disabled={managingSubscription}
-                  >
-                    {t('MANAGE_SUBSCRIPTION')!}
-                  </Button>
-                )}
-              </View>
-              <Button mode="outlined" onPress={confirmLogout}>
-                {t('LOGOUT')!}
-              </Button>
-            </View>
+          {!authStore.isMember && (
+            <Button
+              mode="contained"
+              onPress={() => {
+                if (!authStore.isLoggedIn) {
+                  navigation.navigate('login', { upgradeAfterAuth: true })
+                  return
+                }
+                openUpgrade()
+              }}
+            >
+              {t('UPGRADE')!}
+            </Button>
           )}
-        </View>
+        </Pressable>
       )}
 
       <ItemSwitch title={t('DESKTOP_MODE')} value={settingStore.pcMode} setValue={(e) => {
@@ -277,13 +235,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     gap: 12,
     marginHorizontal: 16,
-  },
-  accountActions: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
   },
 })
 

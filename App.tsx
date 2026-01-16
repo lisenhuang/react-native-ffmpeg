@@ -21,6 +21,7 @@ import "./i18n.config"
 import { useTranslation } from "react-i18next"
 import AuthScreen from './screens/Auth'
 import KeyboardAccessory from './components/KeyboardAccessory'
+import AccountScreen from './screens/Account'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -167,6 +168,7 @@ const App = observer(() => {
             <Stack.Screen name="login" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="register" component={AuthScreen} options={{headerShown: false}} />
             <Stack.Screen name="reset-password" component={AuthScreen} options={{headerShown: false}} />
+            <Stack.Screen name="account" component={AccountScreen} options={{headerShown: false}} />
           </Stack.Navigator>
         </NavigationContainer>
         <KeyboardAccessory />
