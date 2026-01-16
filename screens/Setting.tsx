@@ -29,6 +29,7 @@ const Setting = observer(() => {
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
+  const [managingSubscription, setManagingSubscription] = useState(false)
   const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   function handleKeepAwake(ifAwake: boolean) {
@@ -66,6 +67,8 @@ const Setting = observer(() => {
 
   async function openManageSubscription() {
     if (!authStore.token) return
+    if (managingSubscription) return
+    setManagingSubscription(true)
     try {
       const data = await fetchJson<{ url: string }>('/api/billing/portal', {
         method: 'POST',
@@ -81,6 +84,8 @@ const Setting = observer(() => {
         [{ text: t('CLOSE')!, style: 'cancel' }],
         { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
       )
+    } finally {
+      setManagingSubscription(false)
     }
   }
 
@@ -166,7 +171,12 @@ const Setting = observer(() => {
                   </Button>
                 )}
                 {authStore.isMember && authStore.membership?.provider === 'stripe' && (
-                  <Button mode="contained" onPress={openManageSubscription}>
+                  <Button
+                    mode="contained"
+                    onPress={openManageSubscription}
+                    loading={managingSubscription}
+                    disabled={managingSubscription}
+                  >
                     {t('MANAGE_SUBSCRIPTION')!}
                   </Button>
                 )}

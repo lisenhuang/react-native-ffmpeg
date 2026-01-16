@@ -48,7 +48,8 @@ const AuthScreen = observer(() => {
       } else {
         await authStore.login(authEmail.trim(), authPassword)
       }
-      if (upgradeAfterAuth) {
+      const shouldAutoUpgrade = mode === 'register' || upgradeAfterAuth
+      if (shouldAutoUpgrade) {
         const email = authEmail.trim()
         navigation.goBack()
         setTimeout(() => {
