@@ -24,6 +24,21 @@ const AccountScreen = observer(() => {
     return date.toLocaleDateString()
   }
 
+  function formatTimestamp(value?: string | null) {
+    if (!value) return '-'
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return '-'
+    return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`
+  }
+
+  function formatProvider(value?: string | null) {
+    if (!value) return '-'
+    if (value === 'stripe') return 'Stripe'
+    if (value === 'promo') return 'Promo'
+    if (value === 'system') return 'System'
+    return value
+  }
+
   function confirmLogout() {
     Alert.alert(
       t('LOGOUT')!,
@@ -50,7 +65,7 @@ const AccountScreen = observer(() => {
         token: authStore.token,
       })
       await openInAppBrowser(data.url, {
-        onClose: () => authStore.refreshMe().catch(() => {}),
+        onClose: () => authStore.refreshMe().catch(() => { }),
       })
     } catch (error: any) {
       Alert.alert(
@@ -94,8 +109,8 @@ const AccountScreen = observer(() => {
           onPress={() => {
             const email = authStore.user?.email || ''
             openUpgradeCheckout(email, {
-              onClose: () => authStore.refreshMe().catch(() => {}),
-            }).catch(() => {})
+              onClose: () => authStore.refreshMe().catch(() => { }),
+            }).catch(() => { })
           }}
           compact
         >
@@ -133,6 +148,26 @@ const AccountScreen = observer(() => {
             description={membershipLabel}
             right={membershipAction}
           />
+          {/* <Divider />
+          <List.Item
+            title={t('PLAN_NAME')!}
+            description={authStore.membership?.planName || '-'}
+          />
+          <Divider />
+          <List.Item
+            title={t('PROVIDER_SOURCE')!}
+            description={formatProvider(authStore.membership?.provider)}
+          />
+          <Divider />
+          <List.Item
+            title={t('SUBSCRIPTION_STATUS_REASON')!}
+            description={authStore.membership?.statusReason || authStore.membership?.status || '-'}
+          />
+          <Divider />
+          <List.Item
+            title={t('LAST_REFRESH_TIME')!}
+            description={formatTimestamp(authStore.membership?.lastRefreshedAt)}
+          /> */}
         </Surface>
 
         <View style={styles.actions}>

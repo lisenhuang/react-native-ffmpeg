@@ -130,7 +130,7 @@ const Setting = observer(() => {
               {t('LOGIN')!}
             </Button>
           )}
-          {!authStore.isMember && (
+          {authStore.isLoggedIn && !authStore.isMember && (
             <Button
               mode="contained"
               onPress={() => {

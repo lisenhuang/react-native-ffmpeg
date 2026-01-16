@@ -20,6 +20,9 @@ type MeResponse = {
     status: string
     currentPeriodEnd: string | null
     provider?: string | null
+    planName?: string | null
+    statusReason?: string | null
+    lastRefreshedAt?: string | null
   } | null
 }
 
