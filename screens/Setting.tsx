@@ -89,9 +89,15 @@ const Setting = observer(() => {
         text: t('YES')!,
         style: 'destructive',
         onPress: async () => {
+          const preservedAllowGuestAccess = configStore.allowGuestAccess
           await AsyncStorage.multiRemove(Object.values(STORAGE_KEYS))
           await authStore.logout()
           configStore.setDefaults()
+          configStore.setAllowGuestAccess(preservedAllowGuestAccess)
+          await AsyncStorage.setItem(
+            STORAGE_KEYS.bootstrapConfig,
+            JSON.stringify({ allowGuestAccess: preservedAllowGuestAccess })
+          )
           settingStore.reset()
           themeStore.reset()
           downloadedStore.setDownloadeds([])
@@ -114,6 +120,7 @@ const Setting = observer(() => {
     }
     const nextLanguage = value === 'system' ? getResolvedSystemLanguage() : value
     await i18n.changeLanguage(nextLanguage)
+    setLanguageDialogVisible(false)
   }
 
   function formatMembershipExpiry(value?: string | null) {
@@ -129,105 +136,103 @@ const Setting = observer(() => {
         <Appbar.Content title={t('SETTINGS')!} />
       </Appbar.Header>
 
-      {!configStore.allowGuestAccess && (
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {!configStore.allowGuestAccess && (
+          <Pressable
+            onPress={() => {
+              if (authStore.isLoggedIn) {
+                navigation.navigate('account')
+              }
+            }}
+            disabled={!authStore.isLoggedIn}
+            style={{
+              ...styles.listItem,
+              borderColor: themeStore.theme.colors.onSurfaceVariant,
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: 8,
+            }}
+          >
+            <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('ACCOUNT')!}</Text>
+            {authStore.isLoggedIn && authStore.user && (
+              <>
+                <Text>{`${t('EMAIL')!}: ${authStore.user.email}`}</Text>
+                <Text>
+                  {t('MEMBERSHIP_STATUS')!}:{' '}
+                  {authStore.isMember
+                    ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
+                    : t('MEMBERSHIP_FREE')!}
+                </Text>
+              </>
+            )}
+            {!authStore.isLoggedIn && (
+              <Button mode="contained" onPress={() => navigation.navigate('login')}>
+                {t('LOGIN')!}
+              </Button>
+            )}
+            {authStore.isLoggedIn && !authStore.isMember && (
+              <Button
+                mode="contained"
+                onPress={() => {
+                  if (!authStore.isLoggedIn) {
+                    navigation.navigate('login', { upgradeAfterAuth: true })
+                    return
+                  }
+                  openUpgrade()
+                }}
+              >
+                {t('UPGRADE')!}
+              </Button>
+            )}
+          </Pressable>
+        )}
+
+        <ItemSwitch title={t('DESKTOP_MODE')} value={settingStore.pcMode} setValue={(e) => {
+          settingStore.setPcMode(e)
+        }}
+          describe={t('DESKTOP_MODE_DESCRIPTION')}
+        />
+
+        <ItemSwitch title={t('AWAKE_TITLE')} value={settingStore.keepAwake} setValue={(e) => handleKeepAwake(e)}
+          describe={t('AWAKE_DESCRIPTION')}
+        />
+
+        {/* <ItemSwitch title='Inject JavaScript' value={settingStore.ifInject} setValue={(e)=>{
+          if (settingStore.ifInject) {
+            settingStore.setIfInject(false)
+            return
+          }
+          setShowDialog(true)
+        }}
+          describe='Inject JavaScript to webpage'
+        /> */}
+
+        <ItemSwitch title={t('DARK_TITLE')} value={themeStore.dark} setValue={(e) => { themeStore.setDark(e) }}
+          describe={t('DARK_DESCRIPTION')}
+        />
+
         <Pressable
-          onPress={() => {
-            if (authStore.isLoggedIn) {
-              navigation.navigate('account')
-            }
-          }}
-          disabled={!authStore.isLoggedIn}
-          style={{
-            ...styles.listItem,
-            borderColor: themeStore.theme.colors.onSurfaceVariant,
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: 8,
-          }}
+          onPress={() => setLanguageDialogVisible(true)}
+          style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}
         >
-          <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('ACCOUNT')!}</Text>
-          {authStore.isLoggedIn && authStore.user && (
-            <>
-              <Text>{`${t('EMAIL')!}: ${authStore.user.email}`}</Text>
-              <Text>
-                {t('MEMBERSHIP_STATUS')!}:{' '}
-                {authStore.isMember
-                  ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
-                  : t('MEMBERSHIP_FREE')!}
-              </Text>
-            </>
-          )}
-          {!authStore.isLoggedIn && (
-            <Button mode="contained" onPress={() => navigation.navigate('login')}>
-              {t('LOGIN')!}
-            </Button>
-          )}
-          {authStore.isLoggedIn && !authStore.isMember && (
-            <Button
-              mode="contained"
-              onPress={() => {
-                if (!authStore.isLoggedIn) {
-                  navigation.navigate('login', { upgradeAfterAuth: true })
-                  return
-                }
-                openUpgrade()
-              }}
-            >
-              {t('UPGRADE')!}
-            </Button>
-          )}
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('LANGUAGE')!}</Text>
+            <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>
+              {languagePreference === 'system'
+                ? t('LANGUAGE_SYSTEM')!
+                : languageOptions.find((option) => option.value === languagePreference)?.label ||
+                  'English'}
+            </Text>
+          </View>
+          <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
         </Pressable>
-      )}
 
-      <ItemSwitch title={t('DESKTOP_MODE')} value={settingStore.pcMode} setValue={(e) => {
-        settingStore.setPcMode(e)
-      }}
-        describe={t('DESKTOP_MODE_DESCRIPTION')}
-      />
-
-      <ItemSwitch title={t('PREVENT_AD_TITLE')} value={settingStore.removeOnClick} setValue={(e) => settingStore.setRemoveOnClick(e)}
-        describe={t('PREVENT_AD_DESCRIPTION')}
-      />
-
-      <ItemSwitch title={t('AWAKE_TITLE')} value={settingStore.keepAwake} setValue={(e) => handleKeepAwake(e)}
-        describe={t('AWAKE_DESCRIPTION')}
-      />
-
-      {/* <ItemSwitch title='Inject JavaScript' value={settingStore.ifInject} setValue={(e)=>{
-        if (settingStore.ifInject) {
-          settingStore.setIfInject(false)
-          return
-        }
-        setShowDialog(true)
-      }}
-        describe='Inject JavaScript to webpage'
-      /> */}
-
-      <ItemSwitch title={t('DARK_TITLE')} value={themeStore.dark} setValue={(e) => { themeStore.setDark(e) }}
-        describe={t('DARK_DESCRIPTION')}
-      />
-
-      <Pressable
-        onPress={() => setLanguageDialogVisible(true)}
-        style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}
-      >
-        <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('LANGUAGE')!}</Text>
-          <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>
-            {languagePreference === 'system'
-              ? t('LANGUAGE_SYSTEM')!
-              : languageOptions.find((option) => option.value === languagePreference)?.label ||
-                'English'}
-          </Text>
+        <View style={styles.actions}>
+          <Button mode="outlined" onPress={handleClearAllData}>
+            {t('CLEAR_ALL_DATA')!}
+          </Button>
         </View>
-        <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
-      </Pressable>
-
-      <View style={styles.actions}>
-        <Button mode="outlined" onPress={handleClearAllData}>
-          {t('CLEAR_ALL_DATA')!}
-        </Button>
-      </View>
+      </ScrollView>
 
       <Portal>
         <Dialog visible={languageDialogVisible} onDismiss={() => setLanguageDialogVisible(false)}>
@@ -320,6 +325,9 @@ const styles = StyleSheet.create({
     marginTop: 16,
     gap: 12,
     marginHorizontal: 16,
+  },
+  scrollContent: {
+    paddingBottom: 24,
   },
 })
 

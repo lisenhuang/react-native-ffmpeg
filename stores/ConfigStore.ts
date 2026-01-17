@@ -51,6 +51,11 @@ export default class ConfigStore {
     this.localSaveButtonFlag = false
   }
 
+  @action
+  setAllowGuestAccess(value: boolean) {
+    this.allowGuestAccess = value
+  }
+
   async hydrate() {
     try {
       const [configRaw, saveFlagRaw] = await Promise.all([
