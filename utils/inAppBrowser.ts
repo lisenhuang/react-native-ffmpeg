@@ -6,12 +6,9 @@ type BrowserOptions = {
 }
 
 export async function openInAppBrowser(url: string, options: BrowserOptions = {}) {
-  const openBrowserAsync =
-    (WebBrowser as any).openBrowserAsync ||
-    (WebBrowser as any).openInAppBrowser
   try {
-    if (typeof openBrowserAsync === 'function') {
-      await openBrowserAsync(url, {
+    if (typeof WebBrowser.openBrowserAsync === 'function') {
+      await WebBrowser.openBrowserAsync(url, {
         enableBarCollapsing: true,
         showTitle: true,
         presentationStyle: 'pageSheet',

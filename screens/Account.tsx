@@ -1,4 +1,4 @@
-import { View, StyleSheet, Alert } from 'react-native'
+import { View, StyleSheet, Alert, Linking } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { Appbar, Button, Divider, List, Surface, useTheme } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native'
@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useStore } from '../stores/hooks'
 import { useTranslation } from 'react-i18next'
 import { fetchJson } from '../utils/api'
+import * as WebBrowser from 'expo-web-browser'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { openRedeemPage, openUpgradeCheckout } from '../utils/upgradeFlow'
 
@@ -67,10 +68,26 @@ const AccountScreen = observer(() => {
         method: 'POST',
         token: authStore.token,
       })
-      await openInAppBrowser(data.url, {
-        onClose: () => authStore.refreshMe().catch(() => { }),
-      })
+      console.log('manageSubscription url', data?.url)
+      const canOpenInApp = typeof WebBrowser.openBrowserAsync === 'function'
+      console.log('manageSubscription openBrowserAsync', canOpenInApp)
+      if (canOpenInApp) {
+        try {
+          await WebBrowser.openBrowserAsync(data.url, {
+            enableBarCollapsing: true,
+            showTitle: true,
+            presentationStyle: 'pageSheet',
+          })
+        } catch (browserError) {
+          console.log('manageSubscription browser error', browserError)
+          await Linking.openURL(data.url)
+        }
+      } else {
+        await Linking.openURL(data.url)
+      }
+      await authStore.refreshMe().catch(() => { })
     } catch (error: any) {
+      console.log('manageSubscription error', error)
       Alert.alert(
         t('MANAGE_SUBSCRIPTION_FAILED')!,
         error?.message || t('MANAGE_SUBSCRIPTION_FAILED')!,
