@@ -3,7 +3,7 @@ import { Appbar, Button, Text, TextInput } from 'react-native-paper'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import "../i18n.config"
 import { useTranslation } from 'react-i18next'
 import { fetchJson } from '../utils/api'
@@ -18,8 +18,12 @@ const AuthScreen = observer(() => {
   const { t } = useTranslation()
   const route = useRoute()
   const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
-  const routeParams = route.params as { upgradeAfterAuth?: boolean } | undefined
+  const routeParams = route.params as
+    | { upgradeAfterAuth?: boolean; prefillEmail?: string; prefillPassword?: string }
+    | undefined
   const upgradeAfterAuth = Boolean(routeParams?.upgradeAfterAuth)
+  const prefillEmail = routeParams?.prefillEmail
+  const prefillPassword = routeParams?.prefillPassword
   const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
 
   const [authEmail, setAuthEmail] = useState('')
@@ -29,6 +33,16 @@ const AuthScreen = observer(() => {
   const [otp, setOtp] = useState('')
   const [sendingOtp, setSendingOtp] = useState(false)
   const [resetting, setResetting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+
+  useEffect(() => {
+    if (prefillEmail !== undefined) {
+      setAuthEmail(prefillEmail)
+    }
+    if (prefillPassword !== undefined) {
+      setAuthPassword(prefillPassword)
+    }
+  }, [mode, prefillEmail, prefillPassword])
 
   function formatAuthError(error: any, fallback: string) {
     const data = error?.data
@@ -113,7 +127,11 @@ const AuthScreen = observer(() => {
         ? t('BACK_TO_LOGIN')!
         : t('NO_ACCOUNT_REGISTER')!
   const linkTarget = mode === 'register' ? 'login' : mode === 'reset' ? 'login' : 'register'
-  const linkParams = upgradeAfterAuth ? { upgradeAfterAuth: true } : undefined
+  const linkParams = {
+    ...(upgradeAfterAuth ? { upgradeAfterAuth: true } : {}),
+    ...(authEmail.trim() ? { prefillEmail: authEmail.trim() } : {}),
+    ...(authPassword ? { prefillPassword: authPassword } : {}),
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: themeStore.theme.colors.background }]}>
@@ -172,11 +190,17 @@ const AuthScreen = observer(() => {
                 onChangeText={text => setAuthPassword(text)}
                 mode='outlined'
                 placeholder="new password"
-                secureTextEntry
+                secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardAppearance={keyboardAppearance}
                 inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
+                right={
+                  <TextInput.Icon
+                    icon={showPassword ? 'eye-off' : 'eye'}
+                    onPress={() => setShowPassword((value) => !value)}
+                  />
+                }
                 style={{ marginBottom: 16 }}
               />
             </>
@@ -186,11 +210,17 @@ const AuthScreen = observer(() => {
               onChangeText={text => setAuthPassword(text)}
               mode='outlined'
               placeholder="password"
-              secureTextEntry
+              secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardAppearance={keyboardAppearance}
               inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
+              right={
+                <TextInput.Icon
+                  icon={showPassword ? 'eye-off' : 'eye'}
+                  onPress={() => setShowPassword((value) => !value)}
+                />
+              }
               style={{ marginBottom: 16 }}
             />
           )}
@@ -231,9 +261,17 @@ const AuthScreen = observer(() => {
                 {title}
               </Button>
               {mode === 'login' && (
-                <Button mode="text" disabled={authStore.loading} onPress={() => navigation.navigate('reset-password')}>
-                  {t('FORGOT_PASSWORD')!}
-                </Button>
+              <Button
+                mode="text"
+                disabled={authStore.loading}
+                onPress={() =>
+                  navigation.navigate('reset-password', {
+                    ...(authEmail.trim() ? { prefillEmail: authEmail.trim() } : {}),
+                  })
+                }
+              >
+                {t('FORGOT_PASSWORD')!}
+              </Button>
               )}
             </>
           )}
