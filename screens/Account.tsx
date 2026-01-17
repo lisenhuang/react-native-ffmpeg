@@ -4,9 +4,8 @@ import { Appbar, Button, Divider, List, Surface, useTheme } from 'react-native-p
 import { useNavigation } from '@react-navigation/native'
 import { useState } from 'react'
 import { useStore } from '../stores/hooks'
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { fetchJson } from '../utils/api'
-import { openInAppBrowser } from '../utils/inAppBrowser'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { openRedeemPage, openUpgradeCheckout } from '../utils/upgradeFlow'
 
@@ -15,6 +14,7 @@ const AccountScreen = observer(() => {
   const themeStore = useStore('themeStore')
   const theme = useTheme()
   const navigation = useNavigation<any>()
+  const { t } = useTranslation()
   const [managingSubscription, setManagingSubscription] = useState(false)
 
   function formatMembershipExpiry(value?: string | null) {

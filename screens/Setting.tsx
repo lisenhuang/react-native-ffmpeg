@@ -1,12 +1,11 @@
-import { View, StyleSheet, Alert, Pressable } from 'react-native'
+import { View, StyleSheet, Alert, Pressable, ScrollView } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
-import { Appbar, Switch, Dialog, Button, Text, TextInput, Portal } from 'react-native-paper'
-import { useState } from 'react'
-import "../i18n.config"
-import { t } from 'i18next'
+import { Appbar, Switch, Dialog, Button, Text, TextInput, Portal, RadioButton } from 'react-native-paper'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as FileSystem from 'expo-file-system'
@@ -14,6 +13,7 @@ import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder
 import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
+import { getResolvedSystemLanguage } from '../i18n.config'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -24,10 +24,30 @@ const Setting = observer(() => {
   const downloadingStore = useStore('downloadingStore')
   const sqliteStore = useStore('sqliteStore')
   const navigation = useNavigation<any>()
+  const { t, i18n } = useTranslation()
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)
+  const [languageDialogVisible, setLanguageDialogVisible] = useState(false)
+  const [languagePreference, setLanguagePreference] = useState('system')
   const keyboardAppearance = themeStore.dark ? 'dark' : 'light'
+  const languageOptions = [
+    { value: 'system', label: t('LANGUAGE_SYSTEM')! },
+    ...LANGUAGE_OPTIONS,
+  ]
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
+      if (mounted) {
+        setLanguagePreference(stored || 'system')
+      }
+    })().catch(() => {})
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   function handleKeepAwake(ifAwake: boolean) {
     settingStore.setKeepAwake(ifAwake)
@@ -83,6 +103,17 @@ const Setting = observer(() => {
         },
       },
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
+  }
+
+  async function applyLanguagePreference(value: string) {
+    setLanguagePreference(value)
+    if (value === 'system') {
+      await AsyncStorage.removeItem(STORAGE_KEYS.languagePreference)
+    } else {
+      await AsyncStorage.setItem(STORAGE_KEYS.languagePreference, value)
+    }
+    const nextLanguage = value === 'system' ? getResolvedSystemLanguage() : value
+    await i18n.changeLanguage(nextLanguage)
   }
 
   function formatMembershipExpiry(value?: string | null) {
@@ -176,6 +207,22 @@ const Setting = observer(() => {
         describe={t('DARK_DESCRIPTION')}
       />
 
+      <Pressable
+        onPress={() => setLanguageDialogVisible(true)}
+        style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}
+      >
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('LANGUAGE')!}</Text>
+          <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>
+            {languagePreference === 'system'
+              ? t('LANGUAGE_SYSTEM')!
+              : languageOptions.find((option) => option.value === languagePreference)?.label ||
+                'English'}
+          </Text>
+        </View>
+        <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
+      </Pressable>
+
       <View style={styles.actions}>
         <Button mode="outlined" onPress={handleClearAllData}>
           {t('CLEAR_ALL_DATA')!}
@@ -183,6 +230,25 @@ const Setting = observer(() => {
       </View>
 
       <Portal>
+        <Dialog visible={languageDialogVisible} onDismiss={() => setLanguageDialogVisible(false)}>
+          <Dialog.Title>{t('LANGUAGE')!}</Dialog.Title>
+          <Dialog.Content>
+            <ScrollView style={{ maxHeight: 360 }}>
+              <RadioButton.Group
+                onValueChange={(value) => applyLanguagePreference(value)}
+                value={languagePreference}
+              >
+                {languageOptions.map((option) => (
+                  <RadioButton.Item key={option.value} label={option.label} value={option.value} />
+                ))}
+              </RadioButton.Group>
+            </ScrollView>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setLanguageDialogVisible(false)}>{t('CLOSE')!}</Button>
+          </Dialog.Actions>
+        </Dialog>
+
         <Dialog visible={showDialog} onDismiss={() => setShowDialog(false)}>
           <Dialog.Title>JavaScript Code</Dialog.Title>
           <Dialog.Content>
@@ -219,6 +285,24 @@ const Setting = observer(() => {
   )
 })
 export default Setting
+
+const LANGUAGE_OPTIONS = [
+  { value: 'en', label: 'English' },
+  { value: 'zh', label: 'Chinese (Simplified)' },
+  { value: 'zh-Hant', label: 'Chinese (Traditional)' },
+  { value: 'ar', label: 'Arabic' },
+  { value: 'es', label: 'Spanish' },
+  { value: 'hi', label: 'Hindi' },
+  { value: 'pt', label: 'Portuguese' },
+  { value: 'id', label: 'Indonesian' },
+  { value: 'de', label: 'German' },
+  { value: 'ja', label: 'Japanese' },
+  { value: 'ru', label: 'Russian' },
+  { value: 'it', label: 'Italian' },
+  { value: 'vi', label: 'Vietnamese' },
+  { value: 'ko', label: 'Korean' },
+  { value: 'th', label: 'Thai' },
+]
 
 const styles = StyleSheet.create({
   listItem: {

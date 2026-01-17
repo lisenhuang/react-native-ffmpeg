@@ -23,7 +23,7 @@ import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 import Clipboard from '@react-native-clipboard/clipboard'
 import "../i18n.config"
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 let mockDownloadings: Downloading[] = []
@@ -67,7 +67,7 @@ const Download = observer(() =>{
   const authStore = useStore('authStore')
   const navigation = useNavigation<any>()
 
-  // const {t} = useTranslation()
+  const { t } = useTranslation()
 
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
   const [downloadedClicked, setDownloadedClicked] = useState(false)

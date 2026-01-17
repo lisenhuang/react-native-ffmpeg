@@ -5,7 +5,7 @@ import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import { useState } from 'react'
 import "../i18n.config"
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { fetchJson } from '../utils/api'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
@@ -15,6 +15,7 @@ const AuthScreen = observer(() => {
   const configStore = useStore('configStore')
   const themeStore = useStore('themeStore')
   const navigation = useNavigation<any>()
+  const { t } = useTranslation()
   const route = useRoute()
   const mode = route.name === 'register' ? 'register' : route.name === 'reset-password' ? 'reset' : 'login'
   const routeParams = route.params as { upgradeAfterAuth?: boolean } | undefined

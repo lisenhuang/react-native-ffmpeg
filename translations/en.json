@@ -3,6 +3,8 @@
   "WEB_PAGE": "Web Page",
   "DOWNLOADS": "Cache",
   "SETTINGS": "Settings",
+  "LANGUAGE": "Language",
+  "LANGUAGE_SYSTEM": "Follow system",
   "SEARCH": "Search",
   "URL_OR_KEYWORDS": "URL or Keywords",
   "COPY_URL": "Copy URL",

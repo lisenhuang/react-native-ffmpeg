@@ -6,7 +6,7 @@ import Webpage from './screens/Webpage'
 import Download from './screens/Download'
 import VideoPlayer from './screens/VideoPlayer'
 import SqliteTest from './screens/SQLiteTest'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
@@ -17,11 +17,13 @@ import Setting from './screens/Setting'
 import Dev from './screens/Dev'
 import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 import { ensureDownloadsFolder } from './utils/downloadsFolder'
-import "./i18n.config"
+import i18n, { getResolvedSystemLanguage } from "./i18n.config"
 import { useTranslation } from "react-i18next"
 import AuthScreen from './screens/Auth'
 import KeyboardAccessory from './components/KeyboardAccessory'
 import AccountScreen from './screens/Account'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { STORAGE_KEYS } from './utils/storage'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -72,6 +74,25 @@ const App = observer(() => {
 
   useEffect(() => {
     ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
+      if (!mounted) return
+      const targetLanguage =
+        !stored || stored === 'system' ? getResolvedSystemLanguage() : stored
+      if (targetLanguage && i18n.language !== targetLanguage) {
+        await i18n.changeLanguage(targetLanguage)
+      }
+    })().catch((error) => {
+      console.warn('applyLanguagePreference error', error)
+    })
+
+    return () => {
+      mounted = false
+    }
   }, [])
 
   useEffect(() => {
@@ -189,14 +210,17 @@ function Home() {
 }
 
 function HomePaper() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [index, setIndex] = useState(0);
-  const [routes] =  useState([
-    { key: 'webpage', title: t('WEB_PAGE'), focusedIcon: 'web' },
-    { key: 'download', title: t('DOWNLOADS'), focusedIcon: 'download-circle' },
-    { key: 'setting', title: t('SETTINGS'), focusedIcon: 'cog' },
-    // { key: 'dev', title: 'Dev', focusedIcon: 'hammer-wrench' },
-  ]);
+  const routes = useMemo(
+    () => [
+      { key: 'webpage', title: t('WEB_PAGE'), focusedIcon: 'web' },
+      { key: 'download', title: t('DOWNLOADS'), focusedIcon: 'download-circle' },
+      { key: 'setting', title: t('SETTINGS'), focusedIcon: 'cog' },
+      // { key: 'dev', title: 'Dev', focusedIcon: 'hammer-wrench' },
+    ],
+    [i18n.language]
+  );
 
   const renderScene = BottomNavigation.SceneMap({
     webpage: Webpage,

@@ -3,6 +3,8 @@
   "WEB_PAGE": "网页",
   "DOWNLOADS": "缓存",
   "SETTINGS": "设置",
+  "LANGUAGE": "语言",
+  "LANGUAGE_SYSTEM": "跟随系统",
   "SEARCH": "搜 索",
   "URL_OR_KEYWORDS": "网址 或 关键词",
   "COPY_URL": "复制网址",

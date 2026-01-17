@@ -40,13 +40,15 @@ import { NativeModules, Platform } from 'react-native'
  * zh-Hans_US: 简体中文
  * zh_CN: 简体中文
  */
-const appLanguage =
-  Platform.OS === 'ios'
-    ? NativeModules.SettingsManager.settings.AppleLocale ||
-      NativeModules.SettingsManager.settings.AppleLanguages[0]
-    : NativeModules.I18nManager.localeIdentifier
+export const getSystemLanguage = () => {
+  if (Platform.OS === 'ios') {
+    const settings = NativeModules.SettingsManager?.settings ?? {}
+    return settings.AppleLocale || settings.AppleLanguages?.[0]
+  }
+  return NativeModules.I18nManager?.localeIdentifier
+}
 
-const resolveLanguage = (raw?: string) => {
+export const resolveLanguage = (raw?: string) => {
   if (!raw) return 'en'
   const normalized = raw.replace('_', '-').toLowerCase()
   if (normalized.startsWith('zh')) {
@@ -80,7 +82,9 @@ const resolveLanguage = (raw?: string) => {
   return map[base] || 'en'
 }
 
-const appLanguageResolved = resolveLanguage(appLanguage)
+export const getResolvedSystemLanguage = () => resolveLanguage(getSystemLanguage())
+
+const appLanguageResolved = getResolvedSystemLanguage()
 
 
 const resources = {

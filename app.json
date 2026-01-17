@@ -47,7 +47,24 @@
         "NSPhotoLibraryAddUsageDescription": "Save videos to album",
         "NSPhotoLibraryUsageDescription": "Save videos to album",
         "NSCameraUsageDescription": "Used to scan qrcode or take pictures",
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "en",
+          "zh-Hans",
+          "zh-Hant",
+          "ar",
+          "es",
+          "hi",
+          "pt",
+          "id",
+          "de",
+          "ja",
+          "ru",
+          "it",
+          "vi",
+          "ko",
+          "th"
+        ]
       }
     },
     "splash": {

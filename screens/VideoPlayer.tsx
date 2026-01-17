@@ -6,7 +6,7 @@ import { useStore } from '../stores/hooks'
 import { observer } from "mobx-react-lite"
 import { useEffect, useRef, useState } from 'react'
 import { VideoView, useVideoPlayer } from 'expo-video'
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 
 const VideoPlayer = observer(() => {
@@ -17,6 +17,7 @@ const VideoPlayer = observer(() => {
   const configStore = useStore('configStore')
   const authStore = useStore('authStore')
   const videoViewRef = useRef<VideoView>(null)
+  const { t } = useTranslation()
   const isFullscreenRef = useRef(false)
   const didAutoFullscreenRef = useRef(false)
   const limitReachedRef = useRef(false)

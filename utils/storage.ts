@@ -4,4 +4,5 @@ export const STORAGE_KEYS = {
   membershipInfo: 'membershipInfo',
   bootstrapConfig: 'bootstrapConfig',
   saveButtonFlag: 'savable',
+  languagePreference: 'languagePreference',
 } as const
