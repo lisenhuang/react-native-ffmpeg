@@ -137,7 +137,7 @@ const Setting = observer(() => {
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {!configStore.allowGuestAccess && (
+        {(!configStore.allowGuestAccess || authStore.isLoggedIn) && (
           <Pressable
             onPress={() => {
               if (authStore.isLoggedIn) {
