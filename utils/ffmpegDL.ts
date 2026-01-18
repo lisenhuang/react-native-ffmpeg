@@ -67,8 +67,11 @@ export default function ffmpegDL(
     })
     return
   }
-  const videoLocalUrl = `${folder}/${Math.random()}.mp4`
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  const videoLocalUrl = `${folder}/${id}.mp4`
   const videoLocalPath = toLocalPath(videoLocalUrl)
+  const videoTempUrl = `${videoLocalUrl}.tmp`
+  const videoTempPath = toLocalPath(videoTempUrl)
   let noticeDownloadStart = false
   const userAgent = headersStore.headers['user-agent'] || ''
   const referer = sanitizeHeaderValue(urlInfo.webUrl || headersStore.headers.referer || '')
@@ -90,7 +93,7 @@ export default function ffmpegDL(
     cookie ? `cookie: ${cookie}` : '',
   ].filter(Boolean)
   const headersValue = headerLines.length ? `${headerLines.join('\r\n')}\r\n` : ''
-  const cli = `-user_agent ${q(userAgent)} -headers ${q(headersValue)} -i ${q(url)} -c copy ${q(videoLocalPath)}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
+  const cli = `-user_agent ${q(userAgent)} -headers ${q(headersValue)} -i ${q(url)} -c copy -f mp4 ${q(videoTempPath)}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
   // const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
   console.log('ffmpeg cli', cli)
   FFmpegKit.executeAsync(cli,
@@ -98,6 +101,7 @@ export default function ffmpegDL(
       const returnCode = await session.getReturnCode()
       if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
+        await FileSystem.moveAsync({ from: videoTempUrl, to: videoLocalUrl }).catch(() => {})
         FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
           const sizeBytes = (res as any)?.size ?? 0
           const coverImg = `${folder}/${Math.random()}.jpg`
@@ -147,12 +151,14 @@ export default function ffmpegDL(
         })
       } else if (ReturnCode.isCancel(returnCode)) {
         console.log('CANCEL', url)
+        await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
         Toast.show(t('VIDEO_CANCELED'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
         })
       } else {
         console.log('ERROR', url)
+        await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
         Toast.show(t('DOWNLOAD_FAILED'), {
           duration: Toast.durations.SHORT,
           position: Toast.positions.CENTER
