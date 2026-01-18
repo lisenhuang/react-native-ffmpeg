@@ -76,10 +76,10 @@ const Download = observer(() => {
   const [downloadedClicked, setDownloadedClicked] = useState(false)
   const [versionDialogVisible, setVersionDialogVisible] = useState(false)
   const otaVersion =
-    (Updates.manifest as any)?.extra?.otaVersion ||
-    (Constants.manifest as any)?.extra?.otaVersion ||
-    (Constants.expoConfig?.extra as any)?.otaVersion ||
-    'unknown'
+    (UpdjsBundleVersionest as any)?.extra?.otaVersion ||
+    (Constants.manifest as any)?.extrajsBundleVersionon ||
+    (Constants.expoConfig?.extra as any)jsBundleVersionon ||
+      'unknown'jsBundleVersion
 
   useEffect(() => {
     clickCount++
@@ -336,7 +336,7 @@ const Download = observer(() => {
         </View>
       }
 
-      <Portal>
+      <Portal>jsBundleVersion
         <Dialog visible={versionDialogVisible} onDismiss={() => setVersionDialogVisible(false)}>
           <Dialog.Title>Version</Dialog.Title>
           <Dialog.Content>
