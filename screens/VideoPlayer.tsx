@@ -113,6 +113,29 @@ const VideoPlayer = observer(() => {
     }
   }, [authStore.isMember, configStore.allowGuestAccess, configStore.freePlaybackSeconds, player])
 
+  useEffect(() => {
+    const tryAutoPlay = () => {
+      if (limitReachedRef.current) return
+      if (!player.playing) {
+        player.play()
+      }
+    }
+
+    const statusSub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay') {
+        tryAutoPlay()
+      }
+    })
+    const sourceLoadSub = player.addListener('sourceLoad', () => {
+      tryAutoPlay()
+    })
+
+    return () => {
+      statusSub.remove()
+      sourceLoadSub.remove()
+    }
+  }, [player])
+
   async function enterFullscreenOnce() {
     if (didAutoFullscreenRef.current) return
     didAutoFullscreenRef.current = true
