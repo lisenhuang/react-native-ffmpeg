@@ -66,8 +66,6 @@
     </dict>
     <key>NSCameraUsageDescription</key>
     <string>Used to scan qrcode or take pictures</string>
-    <key>NSMotionUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your device motion</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>Save videos to album</string>
     <key>NSPhotoLibraryUsageDescription</key>
