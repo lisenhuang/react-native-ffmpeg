@@ -5,7 +5,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import Toast from 'react-native-root-toast'
 import { Appbar, Switch, Dialog, Button, Text, TextInput, Portal, RadioButton } from 'react-native-paper'
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { useNavigation } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as FileSystem from 'expo-file-system'
@@ -24,7 +24,7 @@ const Setting = observer(() => {
   const downloadingStore = useStore('downloadingStore')
   const sqliteStore = useStore('sqliteStore')
   const navigation = useNavigation<any>()
-  const { t, i18n } = useTranslation()
+  const { t, i18n } = useTranslationSafe()
 
   const [scriptText, setScriptText] = useState('')
   const [showDialog, setShowDialog] = useState(false)

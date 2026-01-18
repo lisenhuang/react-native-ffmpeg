@@ -23,8 +23,7 @@ import ffmpegDL from '../utils/ffmpegDL'
 import { primaryColor } from '../stores/ThemeStore'
 import durationFormat from '../utils/durationFormat'
 import { downloadsFolder } from '../utils/downloadsFolder'
-import "../i18n.config"
-import { useTranslation } from "react-i18next"
+import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 
 const windowWidth = Dimensions.get('window').width
@@ -59,7 +58,7 @@ const Webpage = observer(() => {
   const headersStore = useStore('headersStore')
   const themeStore = useStore('themeStore')
 
-  const { t } = useTranslation()
+  const { t } = useTranslationSafe()
 
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
   const [inputVal, setInputVal] = useState('')

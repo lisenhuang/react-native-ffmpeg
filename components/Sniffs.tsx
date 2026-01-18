@@ -4,8 +4,7 @@ import fileSizeFormat from '../utils/fileSizeFormat'
 import { Button, Text } from 'react-native-paper'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import "../i18n.config"
-import { useTranslation } from "react-i18next"
+import { useTranslationSafe } from '../hooks/useTranslationSafe'
 
 export type ListData = {
   size: number, 
@@ -21,7 +20,7 @@ const Sniffs = observer((props: {
   download: Function
 }) => {
   const themeStore = useStore('themeStore')
-  const {t} = useTranslation()
+  const {t} = useTranslationSafe()
   return (
     <View style={{backgroundColor: themeStore.theme.colors.background}}>
       {props.listData.length>0&&<FlatList

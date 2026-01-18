@@ -18,7 +18,8 @@ import Dev from './screens/Dev'
 import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 import { ensureDownloadsFolder } from './utils/downloadsFolder'
 import i18n, { getResolvedSystemLanguage } from "./i18n.config"
-import { useTranslation } from "react-i18next"
+import { I18nextProvider } from "react-i18next"
+import { useTranslationSafe } from './hooks/useTranslationSafe'
 import AuthScreen from './screens/Auth'
 import KeyboardAccessory from './components/KeyboardAccessory'
 import AccountScreen from './screens/Account'
@@ -31,22 +32,22 @@ LogBox.ignoreLogs([
   // Add targeted patterns here when needed (avoid ignoreAllLogs).
 ])
 
-// Minimal global error hook to surface device-only blank screens.
-;(function installGlobalErrorHandlerOnce() {
-  const g = globalThis as any
-  if (g.__globalErrorHandlerInstalled) return
-  g.__globalErrorHandlerInstalled = true
+  // Minimal global error hook to surface device-only blank screens.
+  ; (function installGlobalErrorHandlerOnce() {
+    const g = globalThis as any
+    if (g.__globalErrorHandlerInstalled) return
+    g.__globalErrorHandlerInstalled = true
 
-  const ErrorUtils = g.ErrorUtils
-  const defaultHandler = ErrorUtils?.getGlobalHandler?.()
-  if (ErrorUtils?.setGlobalHandler && typeof defaultHandler === 'function') {
-    ErrorUtils.setGlobalHandler((error: unknown, isFatal?: boolean) => {
-      // eslint-disable-next-line no-console
-      console.error('GlobalError', { isFatal, error })
-      defaultHandler(error as any, isFatal)
-    })
-  }
-})()
+    const ErrorUtils = g.ErrorUtils
+    const defaultHandler = ErrorUtils?.getGlobalHandler?.()
+    if (ErrorUtils?.setGlobalHandler && typeof defaultHandler === 'function') {
+      ErrorUtils.setGlobalHandler((error: unknown, isFatal?: boolean) => {
+        // eslint-disable-next-line no-console
+        console.error('GlobalError', { isFatal, error })
+        defaultHandler(error as any, isFatal)
+      })
+    }
+  })()
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -95,22 +96,22 @@ const App = observer(() => {
   }, [])
 
   useEffect(() => {
-    checkForOtaUpdates().catch(() => {})
+    checkForOtaUpdates().catch(() => { })
   }, [checkForOtaUpdates])
 
   useEffect(() => {
     let mounted = true
-    ;(async () => {
-      const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
-      if (!mounted) return
-      const targetLanguage =
-        !stored || stored === 'system' ? getResolvedSystemLanguage() : stored
-      if (targetLanguage && i18n.language !== targetLanguage) {
-        await i18n.changeLanguage(targetLanguage)
-      }
-    })().catch((error) => {
-      console.warn('applyLanguagePreference error', error)
-    })
+      ; (async () => {
+        const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
+        if (!mounted) return
+        const targetLanguage =
+          !stored || stored === 'system' ? getResolvedSystemLanguage() : stored
+        if (targetLanguage && i18n.language !== targetLanguage) {
+          await i18n.changeLanguage(targetLanguage)
+        }
+      })().catch((error) => {
+        console.warn('applyLanguagePreference error', error)
+      })
 
     return () => {
       mounted = false
@@ -119,17 +120,17 @@ const App = observer(() => {
 
   useEffect(() => {
     let mounted = true
-    ;(async () => {
-      await Promise.all([configStore.hydrate(), authStore.hydrate()])
-      if (mounted) {
-        await refreshBackend()
-      }
-    })()
+      ; (async () => {
+        await Promise.all([configStore.hydrate(), authStore.hydrate()])
+        if (mounted) {
+          await refreshBackend()
+        }
+      })()
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refreshBackend()
-        checkForOtaUpdates().catch(() => {})
+        checkForOtaUpdates().catch(() => { })
       }
     })
 
@@ -139,7 +140,7 @@ const App = observer(() => {
     }
   }, [authStore, configStore, refreshBackend, checkForOtaUpdates])
 
-  useEffect(()=>{
+  useEffect(() => {
     if (!sqliteStore.db) {
       SQLite.openDatabaseAsync('db4.db')
         .then((db) => {
@@ -151,9 +152,9 @@ const App = observer(() => {
       return
     }
     const db = sqliteStore.db
-    ;(async () => {
-      // Ensure table exists (new installs) with expected columns.
-      await db.runAsync(`CREATE TABLE IF NOT EXISTS videos (
+      ; (async () => {
+        // Ensure table exists (new installs) with expected columns.
+        await db.runAsync(`CREATE TABLE IF NOT EXISTS videos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT,
         videoLocalUrl TEXT,
@@ -166,58 +167,60 @@ const App = observer(() => {
         favorite INTEGER DEFAULT 0
       )`)
 
-      // Lightweight schema migration for older DBs (add missing columns).
-      const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(videos)')
-      const colSet = new Set((cols || []).map((c) => c.name))
+        // Lightweight schema migration for older DBs (add missing columns).
+        const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(videos)')
+        const colSet = new Set((cols || []).map((c) => c.name))
 
-      if (!colSet.has('webUrl')) {
-        await db.runAsync('ALTER TABLE videos ADD COLUMN webUrl TEXT')
-      }
-      if (!colSet.has('videoRemoteUrl')) {
-        await db.runAsync('ALTER TABLE videos ADD COLUMN videoRemoteUrl TEXT')
-      }
-      if (!colSet.has('favorite')) {
-        await db.runAsync('ALTER TABLE videos ADD COLUMN favorite INTEGER DEFAULT 0')
-      }
+        if (!colSet.has('webUrl')) {
+          await db.runAsync('ALTER TABLE videos ADD COLUMN webUrl TEXT')
+        }
+        if (!colSet.has('videoRemoteUrl')) {
+          await db.runAsync('ALTER TABLE videos ADD COLUMN videoRemoteUrl TEXT')
+        }
+        if (!colSet.has('favorite')) {
+          await db.runAsync('ALTER TABLE videos ADD COLUMN favorite INTEGER DEFAULT 0')
+        }
 
-      const rows = await db.getAllAsync<any>('SELECT * FROM videos ORDER BY id DESC')
-      const _downloadeds: Downloaded[] = (rows || []).map((item: any) => ({
-        title: item.title,
-        dlDate: item.dlDate,
-        sizeBytes: item.sizeBytes,
-        duration: item.duration,
-        coverImg: item.coverImg,
-        videoLocalUrl: item.videoLocalUrl,
-        webUrl: item.webUrl,
-        videoRemoteUrl: item.videoRemoteUrl,
-        favorite: item.favorite ?? 0,
-      }))
-      downloadedStore.setDownloadeds(_downloadeds)
-    })().catch((e) => {
-      console.error('sqlite init error', e)
-    })
+        const rows = await db.getAllAsync<any>('SELECT * FROM videos ORDER BY id DESC')
+        const _downloadeds: Downloaded[] = (rows || []).map((item: any) => ({
+          title: item.title,
+          dlDate: item.dlDate,
+          sizeBytes: item.sizeBytes,
+          duration: item.duration,
+          coverImg: item.coverImg,
+          videoLocalUrl: item.videoLocalUrl,
+          webUrl: item.webUrl,
+          videoRemoteUrl: item.videoRemoteUrl,
+          favorite: item.favorite ?? 0,
+        }))
+        downloadedStore.setDownloadeds(_downloadeds)
+      })().catch((e) => {
+        console.error('sqlite init error', e)
+      })
   }, [Boolean(sqliteStore.db)])
 
   return (
-    <PaperProvider theme={themeStore.theme}>
-      <RootSiblingParent>
-        <StatusBar barStyle={themeStore.dark?'light-content':'dark-content'} />
-        <NavigationContainer>
-          <Stack.Navigator>
-            {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
-            {/* <Stack.Screen name="dev" component={Dev} /> */}
-            {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
-            <Stack.Screen name="TabsView" component={HomePaper} options={{headerShown: false}} />
-            <Stack.Screen name="video-player" component={VideoPlayer} options={{headerShown: false}} />
-            <Stack.Screen name="login" component={AuthScreen} options={{headerShown: false}} />
-            <Stack.Screen name="register" component={AuthScreen} options={{headerShown: false}} />
-            <Stack.Screen name="reset-password" component={AuthScreen} options={{headerShown: false}} />
-            <Stack.Screen name="account" component={AccountScreen} options={{headerShown: false}} />
-          </Stack.Navigator>
-        </NavigationContainer>
-        <KeyboardAccessory />
-      </RootSiblingParent>
-    </PaperProvider>
+    <I18nextProvider i18n={i18n}>
+      <PaperProvider theme={themeStore.theme}>
+        <RootSiblingParent>
+          <StatusBar barStyle={themeStore.dark ? 'light-content' : 'dark-content'} />
+          <NavigationContainer>
+            <Stack.Navigator>
+              {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
+              {/* <Stack.Screen name="dev" component={Dev} /> */}
+              {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
+              <Stack.Screen name="TabsView" component={HomePaper} options={{ headerShown: false }} />
+              <Stack.Screen name="video-player" component={VideoPlayer} options={{ headerShown: false }} />
+              <Stack.Screen name="login" component={AuthScreen} options={{ headerShown: false }} />
+              <Stack.Screen name="register" component={AuthScreen} options={{ headerShown: false }} />
+              <Stack.Screen name="reset-password" component={AuthScreen} options={{ headerShown: false }} />
+              <Stack.Screen name="account" component={AccountScreen} options={{ headerShown: false }} />
+            </Stack.Navigator>
+          </NavigationContainer>
+          <KeyboardAccessory />
+        </RootSiblingParent>
+      </PaperProvider>
+    </I18nextProvider>
   );
 })
 export default App
@@ -233,7 +236,7 @@ function Home() {
 }
 
 function HomePaper() {
-  const { t, i18n } = useTranslation()
+  const { t, i18n: i18nInstance } = useTranslationSafe()
   const [index, setIndex] = useState(0);
   const routes = useMemo(
     () => [
@@ -242,7 +245,7 @@ function HomePaper() {
       { key: 'setting', title: t('SETTINGS'), focusedIcon: 'cog' },
       // { key: 'dev', title: 'Dev', focusedIcon: 'hammer-wrench' },
     ],
-    [i18n.language]
+    [i18nInstance.language]
   );
 
   const renderScene = BottomNavigation.SceneMap({
@@ -257,7 +260,7 @@ function HomePaper() {
       navigationState={{ index, routes }}
       onIndexChange={setIndex}
       renderScene={renderScene}
-      safeAreaInsets={{bottom: 16}}
+      safeAreaInsets={{ bottom: 16 }}
     />
   )
 }

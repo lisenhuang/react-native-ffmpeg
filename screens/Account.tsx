@@ -4,7 +4,7 @@ import { Appbar, Button, Divider, List, Surface, useTheme } from 'react-native-p
 import { useNavigation } from '@react-navigation/native'
 import { useState } from 'react'
 import { useStore } from '../stores/hooks'
-import { useTranslation } from 'react-i18next'
+import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { fetchJson } from '../utils/api'
 import * as WebBrowser from 'expo-web-browser'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -15,7 +15,7 @@ const AccountScreen = observer(() => {
   const themeStore = useStore('themeStore')
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  const { t } = useTranslation()
+  const { t } = useTranslationSafe()
   const [managingSubscription, setManagingSubscription] = useState(false)
 
   function formatMembershipExpiry(value?: string | null) {
