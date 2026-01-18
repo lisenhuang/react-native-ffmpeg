@@ -26,6 +26,7 @@ import "../i18n.config"
 import { useTranslation } from 'react-i18next'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 import Constants from 'expo-constants'
+import * as Updates from 'expo-updates'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
@@ -76,8 +77,9 @@ const Download = observer(() =>{
   const [downloadedClicked, setDownloadedClicked] = useState(false)
   const [versionDialogVisible, setVersionDialogVisible] = useState(false)
   const otaVersion =
-    (Constants.expoConfig?.extra as any)?.otaVersion ||
+    (Updates.manifest as any)?.extra?.otaVersion ||
     (Constants.manifest as any)?.extra?.otaVersion ||
+    (Constants.expoConfig?.extra as any)?.otaVersion ||
     'unknown'
 
   useEffect(()=>{

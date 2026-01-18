@@ -3,7 +3,7 @@
     "runtimeVersion": "1.0.0",
     "version": "2.0.0",
     "extra": {
-      "otaVersion": "2026.01.18.2011",
+      "otaVersion": "2026.01.18.2141",
       "eas": {
         "projectId": "2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
       }
@@ -42,7 +42,8 @@
     "newArchEnabled": false,
     "updates": {
       "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
+      "checkAutomatically": "ON_LOAD",
+      "url": "https://u.expo.dev/2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -57,6 +58,21 @@
         "NSCameraUsageDescription": "Used to scan qrcode or take pictures",
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleLocalizations": [
+          "en",
+          "zh-Hans",
+          "zh-Hant",
+          "ar",
+          "es",
+          "hi",
+          "pt",
+          "id",
+          "de",
+          "ja",
+          "ru",
+          "it",
+          "vi",
+          "ko",
+          "th",
           "en",
           "zh-Hans",
           "zh-Hant",
@@ -86,7 +102,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "package": "com.video-cache.app"
+      "package": "com.video.cache.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
