@@ -63,7 +63,21 @@
       "backgroundColor": "#000000"
     },
     "locales": {
-      "zh": "./languages/zh.json"
+      "en": "./languages/en.json",
+      "zh-Hans": "./languages/zh-Hans.json",
+      "zh-Hant": "./languages/zh-Hant.json",
+      "ar": "./languages/ar.json",
+      "es": "./languages/es.json",
+      "hi": "./languages/hi.json",
+      "pt": "./languages/pt.json",
+      "id": "./languages/id.json",
+      "de": "./languages/de.json",
+      "ja": "./languages/ja.json",
+      "ru": "./languages/ru.json",
+      "it": "./languages/it.json",
+      "vi": "./languages/vi.json",
+      "ko": "./languages/ko.json",
+      "th": "./languages/th.json"
     },
     "android": {
       "adaptiveIcon": {
