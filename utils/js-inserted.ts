@@ -4,7 +4,32 @@ window.addEventListener('message', (e)=>{
   window.ReactNativeWebView?.postMessage(e.data)
 }, false)
 
+const buildAcceptLanguage = () => {
+  const langs = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language].filter(Boolean)
+  return langs.filter(Boolean).join(', ')
+}
+
+const sendHeaderSnapshot = () => {
+  if (window !== window.parent) return
+  const payload = {
+    'user-agent': navigator.userAgent || '',
+    origin: location.origin || '',
+    'accept-language': buildAcceptLanguage(),
+    cookie: document.cookie || ''
+  }
+  if (payload.cookie && payload.cookie.length > 4096) {
+    payload.cookie = payload.cookie.slice(0, 4096)
+  }
+  const serialized = JSON.stringify(payload)
+  if (window.__VC_HEADERS__ === serialized) return
+  window.__VC_HEADERS__ = serialized
+  window.ReactNativeWebView?.postMessage(serialized)
+}
+
 setInterval(()=>{
+  sendHeaderSnapshot()
   const title = document.querySelector('title').innerText?.trim()
 
   const videoElems = document.getElementsByTagName('video')
@@ -94,8 +119,7 @@ window.fetch = async (...args) => {
   return response
 }
 
-const userAgentMsg = JSON.stringify({'user-agent': navigator.userAgent})
-window.ReactNativeWebView?.postMessage(userAgentMsg) // only send parents' ua
+sendHeaderSnapshot() // only send parent headers
 
 `
 }

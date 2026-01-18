@@ -37,6 +37,10 @@ function q(value: string): string {
   return `"${escapeForDoubleQuotes(value)}"`
 }
 
+function sanitizeHeaderValue(value?: string): string {
+  return (value ?? '').replace(/\r?\n/g, ' ').trim()
+}
+
 export default function ffmpegDL(
   urlInfo: ListData, 
   videoTitle: string, 
@@ -67,7 +71,25 @@ export default function ffmpegDL(
   const videoLocalPath = toLocalPath(videoLocalUrl)
   let noticeDownloadStart = false
   const userAgent = headersStore.headers['user-agent'] || ''
-  const headersValue = `referer: ${urlInfo.webUrl}\r\n`
+  const referer = sanitizeHeaderValue(urlInfo.webUrl || headersStore.headers.referer || '')
+  let origin = sanitizeHeaderValue(headersStore.headers.origin)
+  if (!origin && referer) {
+    try {
+      origin = sanitizeHeaderValue(new URL(referer).origin)
+    } catch {
+      origin = ''
+    }
+  }
+  const acceptLanguage = sanitizeHeaderValue(headersStore.headers['accept-language'])
+  const cookie = sanitizeHeaderValue(headersStore.headers.cookie)
+
+  const headerLines = [
+    referer ? `referer: ${referer}` : '',
+    origin ? `origin: ${origin}` : '',
+    acceptLanguage ? `accept-language: ${acceptLanguage}` : '',
+    cookie ? `cookie: ${cookie}` : '',
+  ].filter(Boolean)
+  const headersValue = headerLines.length ? `${headerLines.join('\r\n')}\r\n` : ''
   const cli = `-user_agent ${q(userAgent)} -headers ${q(headersValue)} -i ${q(url)} -c copy ${q(videoLocalPath)}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
   // const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
   console.log('ffmpeg cli', cli)

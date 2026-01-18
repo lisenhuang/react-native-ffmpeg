@@ -158,14 +158,28 @@ const Webpage = observer(() => {
       href?: string, // current webpage url
       from?: string, // 'src', 'fetch', 'xhr', undefined
       'user-agent'?: string
+      origin?: string
+      'accept-language'?: string
+      cookie?: string
     } = {} // title just used for test
     try {
       msgJson = JSON.parse(message)
     } catch (e) { }
+    const headerUpdates: Record<string, string> = {}
     if (msgJson['user-agent']) {
-      if (!headersStore.headers['user-agent']) {
-        headersStore.updateHeader({ 'user-agent': msgJson['user-agent'] })
-      }
+      headerUpdates['user-agent'] = msgJson['user-agent']
+    }
+    if (msgJson.origin) {
+      headerUpdates.origin = msgJson.origin
+    }
+    if (msgJson['accept-language']) {
+      headerUpdates['accept-language'] = msgJson['accept-language']
+    }
+    if (msgJson.cookie) {
+      headerUpdates.cookie = msgJson.cookie
+    }
+    if (Object.keys(headerUpdates).length) {
+      headersStore.updateHeader(headerUpdates)
     }
     const title = msgJson?.title?.trim()
     if (title) {
