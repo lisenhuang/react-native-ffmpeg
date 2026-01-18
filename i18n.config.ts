@@ -43,7 +43,7 @@ import { NativeModules, Platform } from 'react-native'
 export const getSystemLanguage = () => {
   if (Platform.OS === 'ios') {
     const settings = NativeModules.SettingsManager?.settings ?? {}
-    return settings.AppleLocale || settings.AppleLanguages?.[0]
+    return settings.AppleLanguages?.[0] || settings.AppleLocale
   }
   return NativeModules.I18nManager?.localeIdentifier
 }
@@ -51,19 +51,20 @@ export const getSystemLanguage = () => {
 export const resolveLanguage = (raw?: string) => {
   if (!raw) return 'en'
   const normalized = raw.replace('_', '-').toLowerCase()
-  if (normalized.startsWith('zh')) {
+  const cleaned = normalized.split('@')[0]
+  if (cleaned.startsWith('zh')) {
     if (
-      normalized.includes('hant') ||
-      normalized.includes('tw') ||
-      normalized.includes('hk') ||
-      normalized.includes('mo')
+      cleaned.includes('hant') ||
+      cleaned.includes('tw') ||
+      cleaned.includes('hk') ||
+      cleaned.includes('mo')
     ) {
       return 'zh-Hant'
     }
     return 'zh'
   }
 
-  const base = normalized.split('-')[0]
+  const base = cleaned.split('-')[0]
   const map: Record<string, string> = {
     ar: 'ar',
     de: 'de',
