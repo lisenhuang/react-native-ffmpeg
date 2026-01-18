@@ -24,6 +24,7 @@ import KeyboardAccessory from './components/KeyboardAccessory'
 import AccountScreen from './screens/Account'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { STORAGE_KEYS } from './utils/storage'
+import * as Updates from 'expo-updates'
 
 // Avoid hiding real crashes (blank screen). Only silence specific noisy warnings.
 LogBox.ignoreLogs([
@@ -56,6 +57,7 @@ const App = observer(() => {
   const configStore = useStore('configStore')
   const authStore = useStore('authStore')
   const refreshInFlight = useRef(false)
+  const otaInFlight = useRef(false)
 
   const refreshBackend = useCallback(async () => {
     if (refreshInFlight.current) return
@@ -72,9 +74,29 @@ const App = observer(() => {
     }
   }, [authStore, configStore])
 
+  const checkForOtaUpdates = useCallback(async () => {
+    if (otaInFlight.current) return
+    if (!Updates.isEnabled) return
+    otaInFlight.current = true
+    try {
+      const update = await Updates.checkForUpdateAsync()
+      if (update.isAvailable) {
+        await Updates.fetchUpdateAsync()
+      }
+    } catch (error) {
+      console.warn('ota update error', error)
+    } finally {
+      otaInFlight.current = false
+    }
+  }, [])
+
   useEffect(() => {
     ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))
   }, [])
+
+  useEffect(() => {
+    checkForOtaUpdates().catch(() => {})
+  }, [checkForOtaUpdates])
 
   useEffect(() => {
     let mounted = true
@@ -107,6 +129,7 @@ const App = observer(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refreshBackend()
+        checkForOtaUpdates().catch(() => {})
       }
     })
 
@@ -114,7 +137,7 @@ const App = observer(() => {
       mounted = false
       subscription.remove()
     }
-  }, [authStore, configStore, refreshBackend])
+  }, [authStore, configStore, refreshBackend, checkForOtaUpdates])
 
   useEffect(()=>{
     if (!sqliteStore.db) {

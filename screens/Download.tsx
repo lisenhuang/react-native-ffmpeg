@@ -5,7 +5,7 @@
 import { View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Downloading } from '../stores/DownloadingStore'
 import fileSizeFormat from '../utils/fileSizeFormat'
 import durationFormat from '../utils/durationFormat'
@@ -17,7 +17,7 @@ import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder
 import { SwipeListView } from 'react-native-swipe-list-view'
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
-import { Appbar, Button, IconButton, Menu, Text, SegmentedButtons } from 'react-native-paper'
+import { Appbar, Button, Dialog, IconButton, Menu, Portal, Text, SegmentedButtons } from 'react-native-paper'
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions'
 import ffmpegDL from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
@@ -25,6 +25,7 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import "../i18n.config"
 import { useTranslation } from 'react-i18next'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
+import Constants from 'expo-constants'
 
 let mockDownloadings: Downloading[] = []
 for (let i=1; i<5; i++) {
@@ -66,11 +67,18 @@ const Download = observer(() =>{
   const configStore = useStore('configStore')
   const authStore = useStore('authStore')
   const navigation = useNavigation<any>()
+  const otaTapCountRef = useRef(0)
+  const otaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { t } = useTranslation()
 
   const [selected, setSelected] = useState<'downloading'|'downloaded'>('downloaded')
   const [downloadedClicked, setDownloadedClicked] = useState(false)
+  const [versionDialogVisible, setVersionDialogVisible] = useState(false)
+  const otaVersion =
+    (Constants.expoConfig?.extra as any)?.otaVersion ||
+    (Constants.manifest as any)?.extra?.otaVersion ||
+    'unknown'
 
   useEffect(()=>{
     clickCount ++
@@ -84,6 +92,28 @@ const Download = observer(() =>{
       clearTimeout(timeout)
     }
   }, [downloadedClicked])
+
+  useEffect(() => {
+    return () => {
+      if (otaTapTimeoutRef.current) {
+        clearTimeout(otaTapTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const bumpOtaTap = () => {
+    otaTapCountRef.current += 1
+    if (otaTapTimeoutRef.current) {
+      clearTimeout(otaTapTimeoutRef.current)
+    }
+    otaTapTimeoutRef.current = setTimeout(() => {
+      otaTapCountRef.current = 0
+    }, 1000)
+    if (otaTapCountRef.current >= 8) {
+      otaTapCountRef.current = 0
+      setVersionDialogVisible(true)
+    }
+  }
 
   let downloadings = downloadingStore.downloadings
   // downloadings = mockDownloadings
@@ -149,13 +179,17 @@ const Download = observer(() =>{
           {
             value: 'downloading',
             label: `${t('DOWNLOADING')}(${downloadings?.length || 0})`,
-            onPress: () => setSelected('downloading'),
+            onPress: () => {
+              bumpOtaTap()
+              setSelected('downloading')
+            },
             icon: 'progress-download'
           },
           { 
             value: 'downloaded', 
             label: `${t('DOWNLOADED')}(${downloadeds?.length || 0})`,
             onPress: () => {
+              bumpOtaTap()
               setSelected('downloaded')
               if (!savable) setDownloadedClicked(prev=>!prev)
             },
@@ -295,6 +329,18 @@ const Download = observer(() =>{
           <Text>{t('NO_VIDEO_DOWNLOADED')}</Text>
         </View>
       }
+
+      <Portal>
+        <Dialog visible={versionDialogVisible} onDismiss={() => setVersionDialogVisible(false)}>
+          <Dialog.Title>Version</Dialog.Title>
+          <Dialog.Content>
+            <Text>{otaVersion}</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setVersionDialogVisible(false)}>{t('CLOSE')!}</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   )
 })

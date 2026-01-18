@@ -1,5 +1,13 @@
 {
   "expo": {
+    "runtimeVersion": "1.0.0",
+    "version": "2.0.0",
+    "extra": {
+      "otaVersion": "2026.01.18.2011",
+      "eas": {
+        "projectId": "2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
+      }
+    },
     "plugins": [
       [
         "@config-plugins/ffmpeg-kit-react-native",
@@ -28,13 +36,13 @@
     ],
     "name": "Video Cache",
     "slug": "video-cacher",
-    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": false,
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -78,15 +86,10 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "package": "com.monikaceng.reactnativeffmpeg"
+      "package": "com.video-cache.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
-      }
     }
   }
 }
