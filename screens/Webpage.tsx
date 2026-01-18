@@ -161,22 +161,33 @@ const Webpage = observer(() => {
       origin?: string
       'accept-language'?: string
       cookie?: string
+      headers?: Record<string, string>
     } = {} // title just used for test
     try {
       msgJson = JSON.parse(message)
     } catch (e) { }
     const headerUpdates: Record<string, string> = {}
+    const assignHeader = (key: string, value?: string) => {
+      if (!value) return
+      headerUpdates[key] = String(value)
+    }
     if (msgJson['user-agent']) {
-      headerUpdates['user-agent'] = msgJson['user-agent']
+      assignHeader('user-agent', msgJson['user-agent'])
     }
     if (msgJson.origin) {
-      headerUpdates.origin = msgJson.origin
+      assignHeader('origin', msgJson.origin)
     }
     if (msgJson['accept-language']) {
-      headerUpdates['accept-language'] = msgJson['accept-language']
+      assignHeader('accept-language', msgJson['accept-language'])
     }
     if (msgJson.cookie) {
-      headerUpdates.cookie = msgJson.cookie
+      assignHeader('cookie', msgJson.cookie)
+    }
+    if (msgJson.headers && typeof msgJson.headers === 'object') {
+      for (const [key, value] of Object.entries(msgJson.headers)) {
+        if (!value) continue
+        assignHeader(key.toLowerCase(), String(value))
+      }
     }
     if (Object.keys(headerUpdates).length) {
       headersStore.updateHeader(headerUpdates)

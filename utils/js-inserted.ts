@@ -4,6 +4,77 @@ window.addEventListener('message', (e)=>{
   window.ReactNativeWebView?.postMessage(e.data)
 }, false)
 
+const HEADER_ALLOWLIST = [
+  'authorization',
+  'cookie',
+  'accept',
+  'accept-language',
+  'content-type',
+  'origin',
+  'referer',
+  'range',
+  'user-agent',
+]
+
+const normalizeHeaderValue = (value) => {
+  if (value == null) return ''
+  return String(value).replace(/\\r?\\n/g, ' ').trim()
+}
+
+const collectHeaders = (inputHeaders) => {
+  const out = {}
+  if (!inputHeaders) return out
+  try {
+    if (typeof inputHeaders.forEach === 'function') {
+      inputHeaders.forEach((value, key) => {
+        out[String(key).toLowerCase()] = normalizeHeaderValue(value)
+      })
+      return out
+    }
+  } catch {}
+  if (Array.isArray(inputHeaders)) {
+    for (const pair of inputHeaders) {
+      if (!pair) continue
+      const key = pair[0]
+      const value = pair[1]
+      if (!key) continue
+      out[String(key).toLowerCase()] = normalizeHeaderValue(value)
+    }
+    return out
+  }
+  if (typeof inputHeaders === 'object') {
+    for (const key in inputHeaders) {
+      out[String(key).toLowerCase()] = normalizeHeaderValue(inputHeaders[key])
+    }
+  }
+  return out
+}
+
+const filterHeaders = (headers) => {
+  const out = {}
+  for (const key in headers || {}) {
+    const lower = String(key).toLowerCase()
+    if (!HEADER_ALLOWLIST.includes(lower)) continue
+    const value = normalizeHeaderValue(headers[key])
+    if (!value) continue
+    out[lower] = value
+  }
+  return out
+}
+
+const decorateHeaders = (headers) => {
+  const out = { ...(headers || {}) }
+  if (!out['user-agent']) out['user-agent'] = navigator.userAgent || ''
+  if (!out.origin) out.origin = location.origin || ''
+  if (!out.referer) out.referer = location.href || ''
+  if (!out['accept-language']) out['accept-language'] = buildAcceptLanguage()
+  if (!out.cookie) out.cookie = document.cookie || ''
+  if (out.cookie && out.cookie.length > 4096) {
+    out.cookie = out.cookie.slice(0, 4096)
+  }
+  return filterHeaders(out)
+}
+
 const buildAcceptLanguage = () => {
   const langs = Array.isArray(navigator.languages) && navigator.languages.length
     ? navigator.languages
@@ -72,6 +143,23 @@ setInterval(()=>{
   }
 }, 1000)
 
+XMLHttpRequest.prototype.__vcOpen = XMLHttpRequest.prototype.open
+XMLHttpRequest.prototype.open = function(method, url) {
+  this.__vcMethod = method
+  this.__vcUrl = url
+  this.__vcHeaders = {}
+  return this.__vcOpen.apply(this, arguments)
+}
+
+XMLHttpRequest.prototype.__vcSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader
+XMLHttpRequest.prototype.setRequestHeader = function(name, value) {
+  try {
+    if (!this.__vcHeaders) this.__vcHeaders = {}
+    this.__vcHeaders[String(name).toLowerCase()] = normalizeHeaderValue(value)
+  } catch {}
+  return this.__vcSetRequestHeader.apply(this, arguments)
+}
+
 XMLHttpRequest.prototype.realSend = XMLHttpRequest.prototype.send
 XMLHttpRequest.prototype.send = function(value) {
   this.addEventListener("progress", ()=>{
@@ -86,7 +174,8 @@ XMLHttpRequest.prototype.send = function(value) {
       ) && '.m4s'!==url?.trim()?.toLowerCase()?.slice(-4)
     ) {
       const title = document.querySelector('title').innerText?.trim()
-      const msgToPost = JSON.stringify({contentType, contentLength, from: 'xhr', video: url, title})
+      const reqHeaders = decorateHeaders(this.__vcHeaders || {})
+      const msgToPost = JSON.stringify({contentType, contentLength, from: 'xhr', video: url, title, headers: reqHeaders})
       if (window===window.parent) {
         window.ReactNativeWebView?.postMessage(msgToPost)
       } else {
@@ -99,6 +188,15 @@ XMLHttpRequest.prototype.send = function(value) {
 
 const {fetch: origFetch} = window
 window.fetch = async (...args) => {
+  const requestInput = args[0]
+  const requestInit = args[1] || {}
+  let requestHeaders = {}
+  try {
+    if (requestInput && typeof Request !== 'undefined' && requestInput instanceof Request) {
+      requestHeaders = collectHeaders(requestInput.headers)
+    }
+  } catch {}
+  requestHeaders = { ...requestHeaders, ...collectHeaders(requestInit.headers) }
   const response = await origFetch(...args)
   const contentType = response.headers.get('Content-Type')
   const contentLength = response.headers.get('content-length')
@@ -109,7 +207,8 @@ window.fetch = async (...args) => {
     ( 0===contentType?.trim()?.toLowerCase()?.indexOf('video/') && 'video/MP2T'.toLowerCase()!==contentType?.trim()?.toLowerCase())
   ) {
     const title = document.querySelector('title').innerText?.trim()
-    const msgToPost = JSON.stringify({contentType, contentLength, from: 'fetch', video: url, title})
+    const reqHeaders = decorateHeaders(requestHeaders)
+    const msgToPost = JSON.stringify({contentType, contentLength, from: 'fetch', video: url, title, headers: reqHeaders})
     if (window===window.parent) {
       window.ReactNativeWebView?.postMessage(msgToPost)
     } else {
