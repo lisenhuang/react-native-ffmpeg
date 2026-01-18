@@ -75,11 +75,11 @@ const Download = observer(() => {
   const [selected, setSelected] = useState<'downloading' | 'downloaded'>('downloaded')
   const [downloadedClicked, setDownloadedClicked] = useState(false)
   const [versionDialogVisible, setVersionDialogVisible] = useState(false)
-  const otaVersion =
-    (UpdjsBundleVersionest as any)?.extra?.otaVersion ||
-    (Constants.manifest as any)?.extrajsBundleVersionon ||
-    (Constants.expoConfig?.extra as any)jsBundleVersionon ||
-      'unknown'jsBundleVersion
+  const jsBundleVersion =
+    (Updates.manifest as any)?.extra?.jsBundleVersion ||
+    (Constants.manifest as any)?.extra?.jsBundleVersion ||
+    (Constants.expoConfig?.extra as any)?.jsBundleVersion ||
+    'unknown'
 
   useEffect(() => {
     clickCount++
@@ -110,7 +110,7 @@ const Download = observer(() => {
     otaTapTimeoutRef.current = setTimeout(() => {
       otaTapCountRef.current = 0
     }, 1000)
-    if (otaTapCountRef.current >= 8) {
+    if (otaTapCountRef.current >= 16) {
       otaTapCountRef.current = 0
       setVersionDialogVisible(true)
     }
@@ -192,7 +192,6 @@ const Download = observer(() => {
             value: 'downloaded',
             label: `${t('DOWNLOADED')}(${downloadeds?.length || 0})`,
             onPress: () => {
-              bumpOtaTap()
               setSelected('downloaded')
               if (!savable) setDownloadedClicked(prev => !prev)
             },
@@ -336,11 +335,11 @@ const Download = observer(() => {
         </View>
       }
 
-      <Portal>jsBundleVersion
-        <Dialog visible={versionDialogVisible} onDismiss={() => setVersionDialogVisible(false)}>
+      <Portal>
+        <Dialog visible={versionDialogVisible} dismissable={false}>
           <Dialog.Title>Version</Dialog.Title>
           <Dialog.Content>
-            <Text>{otaVersion}</Text>
+            <Text>{jsBundleVersion}</Text>
           </Dialog.Content>
           <Dialog.Actions>
             <Button onPress={() => setVersionDialogVisible(false)}>{t('CLOSE')!}</Button>
