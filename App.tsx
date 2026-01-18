@@ -99,24 +99,28 @@ const App = observer(() => {
     checkForOtaUpdates().catch(() => { })
   }, [checkForOtaUpdates])
 
+  const applyLanguagePreference = useCallback(async () => {
+    const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
+    const targetLanguage =
+      !stored || stored === 'system' ? getResolvedSystemLanguage() : stored
+    if (targetLanguage && i18n.language !== targetLanguage) {
+      await i18n.changeLanguage(targetLanguage)
+    }
+  }, [])
+
   useEffect(() => {
     let mounted = true
-      ; (async () => {
-        const stored = await AsyncStorage.getItem(STORAGE_KEYS.languagePreference)
-        if (!mounted) return
-        const targetLanguage =
-          !stored || stored === 'system' ? getResolvedSystemLanguage() : stored
-        if (targetLanguage && i18n.language !== targetLanguage) {
-          await i18n.changeLanguage(targetLanguage)
+    applyLanguagePreference()
+      .catch((error) => {
+        if (mounted) {
+          console.warn('applyLanguagePreference error', error)
         }
-      })().catch((error) => {
-        console.warn('applyLanguagePreference error', error)
       })
 
     return () => {
       mounted = false
     }
-  }, [])
+  }, [applyLanguagePreference])
 
   useEffect(() => {
     let mounted = true
@@ -129,6 +133,9 @@ const App = observer(() => {
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
+        applyLanguagePreference().catch((error) => {
+          console.warn('applyLanguagePreference error', error)
+        })
         refreshBackend()
         checkForOtaUpdates().catch(() => { })
       }
@@ -138,7 +145,7 @@ const App = observer(() => {
       mounted = false
       subscription.remove()
     }
-  }, [authStore, configStore, refreshBackend, checkForOtaUpdates])
+  }, [authStore, configStore, refreshBackend, checkForOtaUpdates, applyLanguagePreference])
 
   useEffect(() => {
     if (!sqliteStore.db) {

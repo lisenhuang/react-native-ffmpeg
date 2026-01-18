@@ -2,7 +2,7 @@ import {
   View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator,
   Dimensions, Linking, SafeAreaView
 } from 'react-native'
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
 import { WebView } from 'react-native-webview'
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -71,6 +71,7 @@ const Webpage = observer(() => {
   const [webTitle, setWebTitle] = useState(t('HOME')!)
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
+  const webSource = useMemo(() => ({ uri: initWebUrl ?? '' }), [initWebUrl])
 
   const [menuVisible, setMenuVisible] = React.useState(false);
   const openMenu = () => setMenuVisible(true)
@@ -323,7 +324,9 @@ const Webpage = observer(() => {
               //   :''}
               onLoadStart={() => { setWebviewLoading(true) }}
               onLoadEnd={() => { setWebviewLoading(false) }}
-              source={{ uri: initWebUrl ?? '' }}
+              source={webSource}
+              cacheEnabled
+              cacheMode="LOAD_CACHE_ELSE_NETWORK"
               style={{
                 flex: 1,
                 // backgroundColor: 'transparent',
