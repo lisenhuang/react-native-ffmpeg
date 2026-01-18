@@ -99,33 +99,93 @@ const sendHeaderSnapshot = () => {
   window.ReactNativeWebView?.postMessage(serialized)
 }
 
+const __VC_SEEN_VIDEOS__ = new Set()
+const maybePostVideoUrl = (videoUrl, title) => {
+  const url = (videoUrl || '').trim()
+  if (!url || url.toLowerCase().startsWith('blob:')) return
+  if (__VC_SEEN_VIDEOS__.has(url)) return
+  __VC_SEEN_VIDEOS__.add(url)
+  const msgToPost = JSON.stringify({ from: 'src', video: url, title })
+  if (window === window.parent) {
+    window.ReactNativeWebView?.postMessage(msgToPost)
+  } else {
+    window.parent?.postMessage(msgToPost, '*')
+  }
+}
+
+const scanShadowVideos = (root, title) => {
+  if (!root) return
+  const videos = root.querySelectorAll ? root.querySelectorAll('video') : []
+  for (const videoElem of videos || []) {
+    const videoUrl = (videoElem.currentSrc || videoElem.src || videoElem.getAttribute('src') || '').trim()
+    maybePostVideoUrl(videoUrl, title)
+    for (const sourceElem of videoElem.getElementsByTagName('source') || []) {
+      const sourceUrl = (sourceElem.src || sourceElem.getAttribute('src') || '').trim()
+      maybePostVideoUrl(sourceUrl, title)
+    }
+  }
+  const all = root.querySelectorAll ? root.querySelectorAll('*') : []
+  for (const node of all || []) {
+    if (node && node.shadowRoot) {
+      scanShadowVideos(node.shadowRoot, title)
+    }
+  }
+}
+
+const hookMediaSrcSetter = () => {
+  if (HTMLMediaElement.prototype.__vcHooked) return
+  HTMLMediaElement.prototype.__vcHooked = true
+  const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+      configurable: true,
+      enumerable: desc.enumerable,
+      get: desc.get,
+      set(value) {
+        const title = document.querySelector('title')?.innerText?.trim()
+        try {
+          maybePostVideoUrl(value, title)
+        } catch {}
+        return desc.set.call(this, value)
+      },
+    })
+  }
+}
+
+const debugVideoSnapshot = (title) => {
+  const entries = []
+  const videos = document.querySelectorAll('video')
+  for (const videoElem of videos || []) {
+    entries.push({
+      currentSrc: videoElem.currentSrc || '',
+      src: videoElem.src || '',
+      attr: videoElem.getAttribute('src') || '',
+    })
+  }
+  if (entries.length) {
+    console.log('video snapshot', title, entries)
+  }
+}
+
 setInterval(()=>{
+  hookMediaSrcSetter()
   sendHeaderSnapshot()
   const title = document.querySelector('title').innerText?.trim()
 
   const videoElems = document.getElementsByTagName('video')
   for (const videoElem of videoElems || []) {
     ${muted?'videoElem.muted = "muted"':''}
-    const videoUrl = videoElem.src?.trim()
-    if (videoUrl && 0!==videoUrl.toLowerCase().indexOf('blob:')) {
-      if (window===window.parent) {
-        window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}))
-      } else {
-        window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}), '*')
-      }
-    }
+    const videoUrl = (videoElem.currentSrc || videoElem.src || videoElem.getAttribute('src') || '').trim()
+    maybePostVideoUrl(videoUrl, title)
     for (const courceElem of videoElem.getElementsByTagName('source') || []) {
-      const videoUrl = courceElem.src?.trim()
-      if (videoUrl && 0!==videoUrl.toLowerCase().indexOf('blob:')) {
-        if (window===window.parent) {
-          window.ReactNativeWebView?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}))
-        } else {
-          window.parent?.postMessage(JSON.stringify({from: 'src', video: videoUrl, title}), '*')
-        }
-      }
+      const sourceUrl = (courceElem.src || courceElem.getAttribute('src') || '').trim()
+      maybePostVideoUrl(sourceUrl, title)
     }
     if (!videoElem.playsInline) videoElem.playsInline = 'playsInline'
   }
+
+  scanShadowVideos(document, title)
+  debugVideoSnapshot(title)
 
   const aElems = document.querySelectorAll('a')
   for (const aElem of aElems) {
