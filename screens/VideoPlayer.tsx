@@ -14,6 +14,7 @@ const VideoPlayer = observer(() => {
   const route = useRoute()
   const params = JSON.parse( JSON.stringify(route.params) )
   const settingStore = useStore('settingStore')
+  const themeStore = useStore('themeStore')
   const configStore = useStore('configStore')
   const authStore = useStore('authStore')
   const videoViewRef = useRef<VideoView>(null)
@@ -147,7 +148,7 @@ const VideoPlayer = observer(() => {
   }
   
   return (
-    <View style={{flex: 1}}>
+    <View style={{flex: 1, backgroundColor: themeStore.theme.colors.background}}>
       <Appbar.Header>
         <Appbar.BackAction onPress={() => {
           // Defensive: if user exits while still in fullscreen, restore portrait.
@@ -166,7 +167,7 @@ const VideoPlayer = observer(() => {
       <VideoView
         ref={videoViewRef}
         player={player}
-        style={{width: '100%', flex: 1}}
+        style={{width: '100%', flex: 1, backgroundColor: themeStore.theme.colors.background}}
         nativeControls
         contentFit="contain"
         allowsFullscreen
