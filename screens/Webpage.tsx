@@ -341,6 +341,8 @@ const Webpage = observer(() => {
             </>}
 
             {initWebUrl && <WebView
+              sharedCookiesEnabled
+              thirdPartyCookiesEnabled
               ref={webviewRef}
               allowsLinkPreview
               contentMode={settingStore.pcMode ? 'desktop' : 'recommended'}

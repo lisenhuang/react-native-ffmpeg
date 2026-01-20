@@ -9,7 +9,8 @@
     "run:ios": "npx react-native run-ios",
     "eas:ios:preview": "npx eas build --platform ios --profile preview",
     "eas:ios:preview:local": "npx eas build --platform ios --profile preview --local",
-    "eas:ios:prod": "npx eas build --platform ios --profile production --local",
+    "eas:android:preview:local": "npx eas build --platform android --profile preview --local",
+    "eas:ios:prod:local": "npx eas build --platform ios --profile production --local",
     "eas:ios:preview:development": "npx eas build --platform ios --profile development --local",
     "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js",
     "ota:preview": "npx eas update --channel preview"
