@@ -356,7 +356,7 @@ const Webpage = observer(() => {
               cacheMode="LOAD_CACHE_ELSE_NETWORK"
               style={{
                 flex: 1,
-                // backgroundColor: 'transparent',
+                backgroundColor: 'transparent',
                 display: initWebUrl ? 'flex' : 'none'
               }}
               useWebKit={true}
