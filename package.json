@@ -13,7 +13,8 @@
     "eas:ios:prod:local": "npx eas build --platform ios --profile production --local",
     "eas:ios:preview:development": "npx eas build --platform ios --profile development --local",
     "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js",
-    "ota:preview": "npx eas update --channel preview"
+    "ota:preview": "npx eas update --channel preview",
+    "ota:preview:ios": "npx eas update --channel preview -p ios"
   },
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "^11.0.0",
