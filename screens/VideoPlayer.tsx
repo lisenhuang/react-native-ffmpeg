@@ -29,6 +29,7 @@ const VideoPlayer = observer(() => {
   const player = useVideoPlayer(sourceUri, (p) => {
     p.muted = Boolean(settingStore.mute)
     p.timeUpdateEventInterval = 0.5
+    p.loop = true
     p.play()
   })
 
@@ -136,19 +137,6 @@ const VideoPlayer = observer(() => {
       sourceLoadSub.remove()
     }
   }, [player])
-
-  useEffect(() => {
-    const endSub = player.addListener('playToEnd', () => {
-      const canLoop = configStore.allowGuestAccess || authStore.isMember
-      if (!canLoop || limitReachedRef.current) return
-      player.replay()
-      player.play()
-    })
-
-    return () => {
-      endSub.remove()
-    }
-  }, [authStore.isMember, configStore.allowGuestAccess, player])
 
   async function enterFullscreenOnce() {
     if (didAutoFullscreenRef.current) return
