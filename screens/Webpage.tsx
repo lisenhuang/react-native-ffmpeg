@@ -25,12 +25,10 @@ import durationFormat from '../utils/durationFormat'
 import { downloadsFolder } from '../utils/downloadsFolder'
 import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
+import { DOMAIN_SUFFIXES } from '../config/domain-suffixes'
 
 const windowWidth = Dimensions.get('window').width
 
-const domainSuffixs = [
-  'com', 'net', 'org', 'cn', 'co', 'top', 'cc'
-]
 const SEARCH_ENGINE = {
   GOOGLE: 'https://www.google.com/search?q=',
   TOUTIAO: 'https://so.toutiao.com/search/?keyword='
@@ -128,7 +126,7 @@ const Webpage = observer(() => {
         return
       }
       const splited = inputValue.split('.')
-      if (splited.length > 1 && domainSuffixs.includes(splited.pop()?.toLowerCase() || '')) {
+      if (splited.length > 1 && DOMAIN_SUFFIXES.includes(splited.pop()?.toLowerCase() || '')) {
         setInitWebviewUrl(`https://${inputValue}`)
         return
       }
