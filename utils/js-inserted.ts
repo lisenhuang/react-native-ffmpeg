@@ -4,6 +4,16 @@ window.addEventListener('message', (e)=>{
   window.ReactNativeWebView?.postMessage(e.data)
 }, false)
 
+const IS_TOP_FRAME = window === window.parent
+
+const getTopTitle = () => {
+  if (!IS_TOP_FRAME) return undefined
+  const titleNode = document.querySelector('title')
+  const rawTitle = titleNode?.innerText || titleNode?.textContent
+  const title = rawTitle ? String(rawTitle).trim() : ''
+  return title || undefined
+}
+
 const HEADER_ALLOWLIST = [
   'authorization',
   'cookie',
@@ -83,7 +93,7 @@ const buildAcceptLanguage = () => {
 }
 
 const sendHeaderSnapshot = () => {
-  if (window !== window.parent) return
+  if (!IS_TOP_FRAME) return
   const payload = {
     'user-agent': navigator.userAgent || '',
     origin: location.origin || '',
@@ -142,7 +152,7 @@ const hookMediaSrcSetter = () => {
       enumerable: desc.enumerable,
       get: desc.get,
       set(value) {
-        const title = document.querySelector('title')?.innerText?.trim()
+        const title = getTopTitle()
         try {
           maybePostVideoUrl(value, title)
         } catch {}
@@ -170,7 +180,7 @@ const debugVideoSnapshot = (title) => {
 setInterval(()=>{
   hookMediaSrcSetter()
   sendHeaderSnapshot()
-  const title = document.querySelector('title').innerText?.trim()
+  const title = getTopTitle()
 
   const videoElems = document.getElementsByTagName('video')
   for (const videoElem of videoElems || []) {
@@ -233,7 +243,7 @@ XMLHttpRequest.prototype.send = function(value) {
         ( 0===contentType?.trim()?.toLowerCase()?.indexOf('video/') && 'video/MP2T'.toLowerCase()!==contentType?.trim()?.toLowerCase())
       ) && '.m4s'!==url?.trim()?.toLowerCase()?.slice(-4)
     ) {
-      const title = document.querySelector('title').innerText?.trim()
+      const title = getTopTitle()
       const reqHeaders = decorateHeaders(this.__vcHeaders || {})
       const msgToPost = JSON.stringify({contentType, contentLength, from: 'xhr', video: url, title, headers: reqHeaders})
       if (window===window.parent) {
@@ -266,7 +276,7 @@ window.fetch = async (...args) => {
     ['application/x-mpegURL'.toLowerCase(), 'application/vnd.apple.mpegURL'.toLowerCase()].includes(contentType?.trim()?.toLowerCase()) || 
     ( 0===contentType?.trim()?.toLowerCase()?.indexOf('video/') && 'video/MP2T'.toLowerCase()!==contentType?.trim()?.toLowerCase())
   ) {
-    const title = document.querySelector('title').innerText?.trim()
+    const title = getTopTitle()
     const reqHeaders = decorateHeaders(requestHeaders)
     const msgToPost = JSON.stringify({contentType, contentLength, from: 'fetch', video: url, title, headers: reqHeaders})
     if (window===window.parent) {

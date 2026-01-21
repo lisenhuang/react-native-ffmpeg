@@ -137,6 +137,19 @@ const VideoPlayer = observer(() => {
     }
   }, [player])
 
+  useEffect(() => {
+    const endSub = player.addListener('playToEnd', () => {
+      const canLoop = configStore.allowGuestAccess || authStore.isMember
+      if (!canLoop || limitReachedRef.current) return
+      player.replay()
+      player.play()
+    })
+
+    return () => {
+      endSub.remove()
+    }
+  }, [authStore.isMember, configStore.allowGuestAccess, player])
+
   async function enterFullscreenOnce() {
     if (didAutoFullscreenRef.current) return
     didAutoFullscreenRef.current = true
