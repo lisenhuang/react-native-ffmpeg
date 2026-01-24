@@ -13,6 +13,17 @@
         "buildConfiguration": "Debug"
       }
     },
+    "dev": {
+      "channel": "dev",
+      "distribution": "internal",
+      "env": {
+        "API_BASE_URL": "https://videocache.vercel.app",
+        "BUILD_ENV": "dev"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "preview": {
       "channel": "preview",
       "distribution": "internal",

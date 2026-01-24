@@ -1,1 +1,5 @@
-export const API_BASE_URL = "https://video-cache.com";
+import Constants from "expo-constants";
+
+export const API_BASE_URL =
+  (Constants.expoConfig?.extra?.apiBaseUrl as string) ||
+  "https://video-cache.com";
