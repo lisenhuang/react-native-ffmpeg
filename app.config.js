@@ -57,29 +57,28 @@ export default {
         NSPhotoLibraryAddUsageDescription: "Save videos to album",
         NSPhotoLibraryUsageDescription: "Save videos to album",
         NSCameraUsageDescription: "Used to scan qrcode or take pictures",
-        CFBundleAllowMixedLocalizations: true,
-        ...(process.env.BUILD_ENV === "dev" && { CFBundleDisplayName: "VideoCache Dev" })
+        CFBundleAllowMixedLocalizations: true
       }
     },
     splash: {
       backgroundColor: "#000000"
     },
     locales: {
-      "en": "./languages/en.json",
+      en: "./languages/en.json",
+      ar: "./languages/ar.json",
+      es: "./languages/es.json",
+      hi: "./languages/hi.json",
+      pt: "./languages/pt.json",
+      id: "./languages/id.json",
+      de: "./languages/de.json",
+      ja: "./languages/ja.json",
+      ru: "./languages/ru.json",
+      it: "./languages/it.json",
+      vi: "./languages/vi.json",
+      ko: "./languages/ko.json",
+      th: "./languages/th.json",
       "zh-Hans": "./languages/zh-Hans.json",
-      "zh-Hant": "./languages/zh-Hant.json",
-      "ar": "./languages/ar.json",
-      "es": "./languages/es.json",
-      "hi": "./languages/hi.json",
-      "pt": "./languages/pt.json",
-      "id": "./languages/id.json",
-      "de": "./languages/de.json",
-      "ja": "./languages/ja.json",
-      "ru": "./languages/ru.json",
-      "it": "./languages/it.json",
-      "vi": "./languages/vi.json",
-      "ko": "./languages/ko.json",
-      "th": "./languages/th.json"
+      "zh-Hant": "./languages/zh-Hant.json"
     },
     android: {
       adaptiveIcon: {
