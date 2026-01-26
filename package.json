@@ -14,7 +14,9 @@
     "eas:ios:prod:local": "npx eas build --platform ios --profile production --local",
     "eas:ios:dev": "npx eas build --platform ios --profile dev --local",
     "ota:preview:ios": "npx eas update --channel preview -p ios",
-    "ota:dev:ios": "BUILD_ENV=dev npx eas update --channel dev -p ios"
+    "ota:dev:ios": "BUILD_ENV=dev npx eas update --channel dev -p ios",
+    "ota:dev:ios:prod": "npx eas update --channel dev -p ios",
+    "ota:prod:ios": "npx eas update --channel production -p ios"
   },
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "^11.0.0",
