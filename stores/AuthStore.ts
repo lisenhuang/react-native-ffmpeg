@@ -20,6 +20,7 @@ type MeResponse = {
     tier: string
     status: string
     currentPeriodEnd: string | null
+    isLifetime?: boolean
     provider?: string | null
     planName?: string | null
     statusReason?: string | null
@@ -52,6 +53,7 @@ export default class AuthStore {
   @computed
   get isMember() {
     if (!this.membership) return false
+    if (this.membership.isLifetime) return true
     if (this.membership.status !== 'active') return false
     if (this.membership.tier && this.membership.tier !== 'free') return true
     if (this.membership.currentPeriodEnd) {

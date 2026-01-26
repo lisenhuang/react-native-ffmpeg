@@ -99,10 +99,14 @@ const AccountScreen = observer(() => {
     }
   }
 
+  const lifetimeLabel = authStore.membership?.planName || 'Lifetime'
   const membershipLabel = authStore.isMember
-    ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
+    ? authStore.membership?.isLifetime
+      ? `${t('MEMBERSHIP_ACTIVE')!} (${lifetimeLabel})`
+      : `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
     : t('MEMBERSHIP_FREE')!
-  const canManageSubscription = authStore.isMember && authStore.membership?.provider === 'stripe'
+  const canManageSubscription =
+    authStore.isMember && authStore.membership?.provider === 'stripe' && !authStore.membership?.isLifetime
   const userEmail = authStore.user?.email || ''
 
   const membershipAction = () => {

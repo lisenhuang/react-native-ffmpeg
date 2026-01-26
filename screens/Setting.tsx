@@ -37,6 +37,7 @@ const Setting = observer(() => {
     ...LANGUAGE_OPTIONS,
   ]
   const buildEnv = getBuildEnv()
+  const lifetimeLabel = authStore.membership?.planName || 'Lifetime'
 
   useEffect(() => {
     let mounted = true
@@ -165,7 +166,9 @@ const Setting = observer(() => {
                 <Text>
                   {t('MEMBERSHIP_STATUS')!}:{' '}
                   {authStore.isMember
-                    ? `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
+                    ? authStore.membership?.isLifetime
+                      ? `${t('MEMBERSHIP_ACTIVE')!} (${lifetimeLabel})`
+                      : `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
                     : t('MEMBERSHIP_FREE')!}
                 </Text>
               </>
