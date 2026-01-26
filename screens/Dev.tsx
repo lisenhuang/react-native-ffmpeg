@@ -12,6 +12,7 @@ import Constants from 'expo-constants'
 import { API_BASE_URL } from '../config/app-config'
 import { getBuildEnv } from '../utils/build-env'
 import { fetchJson } from '../utils/api'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 const Url = require('url-parse')
 
 const appLanguage =
@@ -26,6 +27,9 @@ const Dev = observer(() => {
   const [bootstrapDialogVisible, setBootstrapDialogVisible] = useState(false)
   const [bootstrapResult, setBootstrapResult] = useState('')
   const [bootstrapLoading, setBootstrapLoading] = useState(false)
+  const [storageDialogVisible, setStorageDialogVisible] = useState(false)
+  const [storageResult, setStorageResult] = useState('')
+  const [storageLoading, setStorageLoading] = useState(false)
   const updatesExtra = (Updates.manifest as any)?.extra
   const constantsManifestExtra = (Constants.manifest as any)?.extra
   const expoConfigExtra = (Constants.expoConfig?.extra as any)
@@ -85,6 +89,31 @@ const Dev = observer(() => {
     }
   }
 
+  async function loadStorageData() {
+    setStorageLoading(true)
+    try {
+      const keys = await AsyncStorage.getAllKeys()
+      if (!keys.length) {
+        setStorageResult('No data')
+        setStorageDialogVisible(true)
+        return
+      }
+      keys.sort()
+      const entries = await AsyncStorage.multiGet(keys)
+      const data = entries.reduce<Record<string, string | null>>((acc, [key, value]) => {
+        acc[key] = value
+        return acc
+      }, {})
+      setStorageResult(JSON.stringify(data, null, 2))
+      setStorageDialogVisible(true)
+    } catch (error: any) {
+      setStorageResult(error?.message || 'Failed to load storage')
+      setStorageDialogVisible(true)
+    } finally {
+      setStorageLoading(false)
+    }
+  }
+
   return (
 <View>
   <Appbar.Header>
@@ -108,6 +137,16 @@ const Dev = observer(() => {
       className='mt-4 self-center'
     >
       Fetch /api/bootstrap
+    </Button>
+
+    <Button
+      mode="contained"
+      onPress={loadStorageData}
+      loading={storageLoading}
+      disabled={storageLoading}
+      className='mt-4 self-center'
+    >
+      Show Storage KV
     </Button>
 
     <Button mode="contained" onPress={btnClick} className='mt-4 self-center'>
@@ -148,6 +187,21 @@ const Dev = observer(() => {
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => setBootstrapDialogVisible(false)}>Close</Button>
+      </Dialog.Actions>
+    </Dialog>
+
+    <Dialog
+      visible={storageDialogVisible}
+      onDismiss={() => setStorageDialogVisible(false)}
+    >
+      <Dialog.Title>Storage</Dialog.Title>
+      <Dialog.Content>
+        <ScrollView style={{ maxHeight: 360 }}>
+          <Text>{storageResult || 'No data'}</Text>
+        </ScrollView>
+      </Dialog.Content>
+      <Dialog.Actions>
+        <Button onPress={() => setStorageDialogVisible(false)}>Close</Button>
       </Dialog.Actions>
     </Dialog>
   </Portal>

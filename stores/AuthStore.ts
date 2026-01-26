@@ -2,6 +2,7 @@ import { action, computed, makeObservable, observable, runInAction } from 'mobx'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { fetchJson } from '../utils/api'
 import { STORAGE_KEYS } from '../utils/storage'
+import { getDeviceUuid } from '../utils/device-uuid'
 
 type AuthResponse = {
   token: string
@@ -132,9 +133,15 @@ export default class AuthStore {
   async register(email: string, password: string) {
     this.loading = true
     try {
+      let deviceUuid: string | null = null
+      try {
+        deviceUuid = await getDeviceUuid()
+      } catch {
+        deviceUuid = null
+      }
       const data = await fetchJson<AuthResponse>('/api/auth/register', {
         method: 'POST',
-        body: { email, password },
+        body: { email, password, deviceUuid },
       })
       runInAction(() => {
         this.token = data.token

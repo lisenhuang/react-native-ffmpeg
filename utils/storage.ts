@@ -5,4 +5,5 @@ export const STORAGE_KEYS = {
   bootstrapConfig: 'bootstrapConfig',
   saveButtonFlag: 'savable',
   languagePreference: 'languagePreference',
+  deviceUuid: 'deviceUuid',
 } as const

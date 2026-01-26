@@ -92,7 +92,10 @@ const Setting = observer(() => {
         style: 'destructive',
         onPress: async () => {
           const preservedAllowGuestAccess = configStore.allowGuestAccess
-          await AsyncStorage.multiRemove(Object.values(STORAGE_KEYS))
+          const keysToRemove = Object.values(STORAGE_KEYS).filter(
+            (key) => key !== STORAGE_KEYS.deviceUuid
+          )
+          await AsyncStorage.multiRemove(keysToRemove)
           await authStore.logout()
           configStore.setDefaults()
           configStore.setAllowGuestAccess(preservedAllowGuestAccess)
