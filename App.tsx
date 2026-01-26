@@ -212,9 +212,9 @@ const App = observer(() => {
         <RootSiblingParent>
           <StatusBar barStyle={themeStore.dark ? 'light-content' : 'dark-content'} />
           <NavigationContainer>
-            <Stack.Navigator>
+            <Stack.Navigator initialRouteName="TabsView">
               {/* <Stack.Screen name="sqlite-test" component={SqliteTest} /> */}
-              {/* <Stack.Screen name="dev" component={Dev} /> */}
+              <Stack.Screen name="dev" component={Dev} options={{ headerShown: false }} />
               {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
               <Stack.Screen name="TabsView" component={HomePaper} options={{ headerShown: false }} />
               <Stack.Screen name="video-player" component={VideoPlayer} options={{ headerShown: false }} />

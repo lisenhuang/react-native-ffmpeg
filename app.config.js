@@ -3,8 +3,9 @@ export default {
     runtimeVersion: "1.0.0",
     version: "2.0.0",
     extra: {
-      jsBundleVersion: "2026.01.22.0012",
-      apiBaseUrl: process.env.API_BASE_URL || "https://video-cache.com", // API_BASE_URL was set in the eas.json
+      jsBundleVersion: "2026.01.26.1728",
+      // process.env.BUILD_ENV is only effective in the cli, so need to add here for ts code to get BUILD_ENV
+      BUILD_ENV: process.env.BUILD_ENV || "production",
       eas: {
         projectId: "2fa96fb1-5585-43f6-bf78-ce94b2842f5d"
       }

@@ -5,6 +5,7 @@
     "start": "npx expo start --dev-client",
     "android": "npx expo run:android",
     "ios": "npx expo run:ios",
+    "ios:dev": "BUILD_ENV=dev npx expo run:ios",
     "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios' --assets-dest='ios'",
     "run:ios": "npx react-native run-ios",
     "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js",
@@ -13,7 +14,7 @@
     "eas:ios:prod:local": "npx eas build --platform ios --profile production --local",
     "eas:ios:dev": "npx eas build --platform ios --profile dev --local",
     "ota:preview:ios": "npx eas update --channel preview -p ios",
-    "ota:dev:ios": "npx eas update --channel dev -p ios"
+    "ota:dev:ios": "BUILD_ENV=dev npx eas update --channel dev -p ios"
   },
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "^11.0.0",

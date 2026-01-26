@@ -1,5 +1,6 @@
-import Constants from "expo-constants";
+import { getBuildEnv } from "../utils/build-env";
+
+const buildEnv = getBuildEnv();
 
 export const API_BASE_URL =
-  (Constants.expoConfig?.extra?.apiBaseUrl as string) ||
-  "https://video-cache.com";
+  buildEnv === "dev" ? "https://videocache.vercel.app" : "https://video-cache.com";

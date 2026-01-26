@@ -1,11 +1,17 @@
-import { View, Alert, Text, Appearance } from "react-native"
-import { Appbar, Button } from 'react-native-paper'
+import { View, Alert, Text, Appearance, ScrollView } from "react-native"
+import { Appbar, Button, Dialog, Portal } from 'react-native-paper'
 import NetInfo from "@react-native-community/netinfo"
 import { useStore } from "../stores/hooks"
 import { observer } from "mobx-react-lite"
+import { useState } from "react"
 import jsInsert from "../utils/js-inserted"
 import { URL } from 'react-native-url-polyfill'
 import { NativeModules, Platform } from 'react-native'
+import * as Updates from 'expo-updates'
+import Constants from 'expo-constants'
+import { API_BASE_URL } from '../config/app-config'
+import { getBuildEnv } from '../utils/build-env'
+import { fetchJson } from '../utils/api'
 const Url = require('url-parse')
 
 const appLanguage =
@@ -17,6 +23,25 @@ const appLanguage =
 const Dev = observer(() => {
   const downloadingStore = useStore('downloadingStore')
   const settingStore = useStore('settingStore')
+  const [bootstrapDialogVisible, setBootstrapDialogVisible] = useState(false)
+  const [bootstrapResult, setBootstrapResult] = useState('')
+  const [bootstrapLoading, setBootstrapLoading] = useState(false)
+  const updatesExtra = (Updates.manifest as any)?.extra
+  const constantsManifestExtra = (Constants.manifest as any)?.extra
+  const expoConfigExtra = (Constants.expoConfig?.extra as any)
+  const getExtraValue = (key: string) =>
+    updatesExtra?.[key] ?? constantsManifestExtra?.[key] ?? expoConfigExtra?.[key]
+  const jsBundleVersion = getExtraValue('jsBundleVersion') || 'unknown'
+  const buildEnv = getBuildEnv() || 'unknown'
+  const updateChannelValue =
+    Updates.channel ??
+    (Updates.manifest as any)?.metadata?.channel ??
+    (Updates.manifest as any)?.metadata?.branchName ??
+    (Updates.manifest as any)?.metadata?.branch ??
+    (Constants.expoConfig?.updates as any)?.channel
+  const updateChannel = updateChannelValue ? String(updateChannelValue) : 'unknown'
+  const isEmbeddedLaunch =
+    typeof Updates.isEmbeddedLaunch === 'boolean' ? String(Updates.isEmbeddedLaunch) : 'unknown'
 
   function networkTestClick() {
     NetInfo.fetch().then(state => {
@@ -44,6 +69,22 @@ const Dev = observer(() => {
     return
   }
 
+  async function fetchBootstrap() {
+    setBootstrapLoading(true)
+    try {
+      const data = await fetchJson('/api/bootstrap')
+      setBootstrapResult(JSON.stringify(data, null, 2))
+      setBootstrapDialogVisible(true)
+    } catch (error: any) {
+      const message = error?.message || 'Request failed'
+      const details = error?.data ? JSON.stringify(error.data, null, 2) : ''
+      setBootstrapResult(details ? `${message}\n${details}` : message)
+      setBootstrapDialogVisible(true)
+    } finally {
+      setBootstrapLoading(false)
+    }
+  }
+
   return (
 <View>
   <Appbar.Header>
@@ -51,6 +92,24 @@ const Dev = observer(() => {
   </Appbar.Header>
 
   <View>
+    <View className='p-4'>
+      <Text>JS Bundle: {jsBundleVersion}</Text>
+      <Text>BUILD_ENV: {buildEnv}</Text>
+      <Text>Updates.channel: {updateChannel}</Text>
+      <Text>Updates.isEmbeddedLaunch: {isEmbeddedLaunch}</Text>
+      <Text>API Base URL: {API_BASE_URL}</Text>
+    </View>
+
+    <Button
+      mode="contained"
+      onPress={fetchBootstrap}
+      loading={bootstrapLoading}
+      disabled={bootstrapLoading}
+      className='mt-4 self-center'
+    >
+      Fetch /api/bootstrap
+    </Button>
+
     <Button mode="contained" onPress={btnClick} className='mt-4 self-center'>
       Press me
     </Button>
@@ -76,6 +135,22 @@ const Dev = observer(() => {
     </View>
   </View>
   
+  <Portal>
+    <Dialog
+      visible={bootstrapDialogVisible}
+      onDismiss={() => setBootstrapDialogVisible(false)}
+    >
+      <Dialog.Title>Bootstrap</Dialog.Title>
+      <Dialog.Content>
+        <ScrollView style={{ maxHeight: 360 }}>
+          <Text>{bootstrapResult || 'No data'}</Text>
+        </ScrollView>
+      </Dialog.Content>
+      <Dialog.Actions>
+        <Button onPress={() => setBootstrapDialogVisible(false)}>Close</Button>
+      </Dialog.Actions>
+    </Dialog>
+  </Portal>
 </View>
   )
 })

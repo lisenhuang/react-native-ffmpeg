@@ -14,6 +14,7 @@ import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 import { getResolvedSystemLanguage } from '../i18n.config'
+import { getBuildEnv } from '../utils/build-env'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
@@ -35,6 +36,7 @@ const Setting = observer(() => {
     { value: 'system', label: t('LANGUAGE_SYSTEM')! },
     ...LANGUAGE_OPTIONS,
   ]
+  const buildEnv = getBuildEnv()
 
   useEffect(() => {
     let mounted = true
@@ -227,11 +229,27 @@ const Setting = observer(() => {
           <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
         </Pressable>
 
+        {buildEnv === 'dev' && (
+          <Pressable
+            onPress={() => navigation.navigate('dev')}
+            style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}
+          >
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold' }}>Dev</Text>
+              <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>
+                Developer tools
+              </Text>
+            </View>
+            <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
+          </Pressable>
+        )}
+
         <View style={styles.actions}>
           <Button mode="outlined" onPress={handleClearAllData}>
             {t('CLEAR_ALL_DATA')!}
           </Button>
         </View>
+
       </ScrollView>
 
       <Portal>
