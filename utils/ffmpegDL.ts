@@ -41,10 +41,13 @@ function sanitizeHeaderValue(value?: string): string {
   return (value ?? '').replace(/\r?\n/g, ' ').trim()
 }
 
+// How long (ms) to wait after an m3u8 download stalls at ≥95% before force-finishing.
+const M3U8_STALL_TIMEOUT_MS = 60_000
+
 export default function ffmpegDL(
-  urlInfo: ListData, 
-  videoTitle: string, 
-  downloadingStore: DownloadingStore, 
+  urlInfo: ListData,
+  videoTitle: string,
+  downloadingStore: DownloadingStore,
   downloadedStore: DownloadedStore,
   folder: string,
   headersStore: HeadersStore,
@@ -96,66 +99,107 @@ export default function ffmpegDL(
   const cli = `-user_agent ${q(userAgent)} -headers ${q(headersValue)} -i ${q(url)} -c copy -f mp4 ${q(videoTempPath)}` // -c copy required, otherwise, mp4 file size downloaded might different from remote one
   // const cli = `-user_agent "${userAgent}" -headers "sec-fetch-dest: video" -i "${url}" -c copy ${videoLocalUrl}`
   console.log('ffmpeg cli', cli)
+
+  // --- m3u8 stall-at-100% watchdog ---
+  // When an m3u8 download reaches ≥95% progress and FFmpeg stops sending
+  // log/statistics updates for M3U8_STALL_TIMEOUT_MS, we force-cancel the
+  // session and treat the already-written .tmp file as a successful download.
+  let forceFinished = false
+  let m3u8StallTimer: ReturnType<typeof setTimeout> | null = null
+  let currentProgress = 0
+
+  function clearStallTimer() {
+    if (m3u8StallTimer) {
+      clearTimeout(m3u8StallTimer)
+      m3u8StallTimer = null
+    }
+  }
+
+  /** Reset (or start) the stall timer when progress is ≥ 95% for m3u8. */
+  function resetStallTimer(sessionId: number) {
+    clearStallTimer()
+    if (!urlInfo.isM3u8 || currentProgress < 0.95) return
+    m3u8StallTimer = setTimeout(() => {
+      console.log(`m3u8 stall detected at ${(currentProgress * 100).toFixed(1)}% – force finishing`, url)
+      forceFinished = true
+      FFmpegKit.cancel(sessionId).catch(e => {
+        console.error('force-finish cancel error', e)
+      })
+    }, M3U8_STALL_TIMEOUT_MS)
+  }
+
+  /** Shared logic for saving a completed download (used by both success and force-finish paths). */
+  async function saveCompletedDownload() {
+    await FileSystem.moveAsync({ from: videoTempUrl, to: videoLocalUrl }).catch(() => {})
+    FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
+      const sizeBytes = (res as any)?.size ?? 0
+      const coverImg = `${folder}/${Math.random()}.jpg`
+      const coverImgPath = toLocalPath(coverImg)
+      // Generate first frame as cover image of video.
+      // `-update 1` prevents image2 "sequence pattern" warnings for single-file output.
+      FFmpegKit.execute(`-y -i ${q(videoLocalPath)} -frames:v 1 -update 1 ${q(coverImgPath)}`).finally(()=>{
+        sqliteStore.exec(
+          `INSERT INTO videos (
+            title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl, videoRemoteUrl, favorite
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            videoTitle,
+            new Date().getTime(),
+            sizeBytes,
+            duration || 0,
+            coverImg,
+            videoLocalUrl,
+            urlInfo.webUrl,
+            urlInfo.videoUrl,
+            0,
+          ],
+          (result)=>{
+          console.log('sqliteStore.exec', result)
+          downloadedStore.setDownloadeds([
+            {
+              title: videoTitle,
+              dlDate: new Date().getTime(),
+              sizeBytes,
+              duration,
+              coverImg,
+              videoLocalUrl,
+              webUrl: urlInfo.webUrl,
+              videoRemoteUrl: urlInfo.videoUrl,
+              favorite: 0
+            },
+            ...downloadedStore.downloadeds
+          ])
+          Toast.show(t('VIDEO_DOWNLOADED'), {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.CENTER
+          })
+        })
+      })
+    }).catch(e=>{
+      console.error('Error getInfoAsync', urlInfo, e)
+    })
+  }
+
   FFmpegKit.executeAsync(cli,
     async session => { // completeCallback
+      clearStallTimer()
       const returnCode = await session.getReturnCode()
       if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
-        await FileSystem.moveAsync({ from: videoTempUrl, to: videoLocalUrl }).catch(() => {})
-        FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
-          const sizeBytes = (res as any)?.size ?? 0
-          const coverImg = `${folder}/${Math.random()}.jpg`
-          const coverImgPath = toLocalPath(coverImg)
-          // Generate first frame as cover image of video.
-          // `-update 1` prevents image2 "sequence pattern" warnings for single-file output.
-          FFmpegKit.execute(`-y -i ${q(videoLocalPath)} -frames:v 1 -update 1 ${q(coverImgPath)}`).finally(()=>{ 
-            sqliteStore.exec(
-              `INSERT INTO videos (
-                title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl, videoRemoteUrl, favorite
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-              [
-                videoTitle,
-                new Date().getTime(),
-                sizeBytes,
-                duration || 0,
-                coverImg,
-                videoLocalUrl,
-                urlInfo.webUrl,
-                urlInfo.videoUrl,
-                0,
-              ],
-              (result)=>{
-              console.log('sqliteStore.exec', result)
-              downloadedStore.setDownloadeds([
-                {
-                  title: videoTitle, 
-                  dlDate: new Date().getTime(), 
-                  sizeBytes, 
-                  duration, 
-                  coverImg, 
-                  videoLocalUrl,
-                  webUrl: urlInfo.webUrl,
-                  videoRemoteUrl: urlInfo.videoUrl,
-                  favorite: 0
-                },
-                ...downloadedStore.downloadeds
-              ])
-              Toast.show(t('VIDEO_DOWNLOADED'), {
-                duration: Toast.durations.SHORT,
-                position: Toast.positions.CENTER
-              })
-            })
-          })
-        }).catch(e=>{
-          console.error('Error getInfoAsync', urlInfo, e)
-        })
+        await saveCompletedDownload()
       } else if (ReturnCode.isCancel(returnCode)) {
-        console.log('CANCEL', url)
-        await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
-        Toast.show(t('VIDEO_CANCELED'), {
-          duration: Toast.durations.SHORT,
-          position: Toast.positions.CENTER
-        })
+        if (forceFinished) {
+          // m3u8 stall watchdog triggered – treat the partial file as complete
+          console.log('FORCE FINISHED (m3u8 stall)', url)
+          await saveCompletedDownload()
+        } else {
+          console.log('CANCEL', url)
+          await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
+          Toast.show(t('VIDEO_CANCELED'), {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.CENTER
+          })
+        }
       } else {
         console.log('ERROR', url)
         await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
@@ -217,14 +261,19 @@ export default function ffmpegDL(
         const timeMs = parseClockToMs(timeString)
         if (totalDuration > 0 && timeMs != null) {
           const progress = Math.max(0, Math.min(1, timeMs / (totalDuration * 1000)))
+          currentProgress = progress
           let _downloadings: Downloading[] = []
+          let activeSessionId = 0
           for (let downloading of downloadingStore.downloadings || []) {
             if (downloading.videoUrl===url) {
               downloading = {...downloading, progress, duration: totalDuration}
+              activeSessionId = downloading.ffmpegSessionId
             }
             _downloadings.push(downloading)
           }
           downloadingStore.setDownloadings(_downloadings)
+          // Reset stall timer on every progress update
+          if (activeSessionId) resetStallTimer(activeSessionId)
         }
       }
     }, statistics => {
