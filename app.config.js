@@ -52,7 +52,7 @@ export default {
     ],
     ios: {
       supportsTablet: true,
-      buildNumber: "12",
+      buildNumber: "13",
       bundleIdentifier: "com.monikaceng.reactnativeffmpeg",
       infoPlist: {
         NSPhotoLibraryAddUsageDescription: "Save videos to album",
