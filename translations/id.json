@@ -91,5 +91,9 @@
   "OTP_SENT": "OTP terkirim. Periksa email Anda.",
   "BACK_TO_LOGIN": "Kembali ke Masuk",
   "FORCE_FINISH": "Paksa Selesai",
-  "FORCE_FINISH_EXPLAIN": "Simpan bagian yang sudah di-cache sebagai video sekarang. Video mungkin tidak lengkap."
+  "FORCE_FINISH_EXPLAIN": "Simpan bagian yang sudah di-cache sebagai video sekarang. Video mungkin tidak lengkap.",
+  "UPDATE_AVAILABLE": "Pembaruan tersedia",
+  "UPDATE_RESTART_MESSAGE": "Versi baru sudah siap. Mulai ulang sekarang?",
+  "LATER": "Nanti",
+  "RESTART": "Mulai ulang"
 }

@@ -11,7 +11,7 @@ import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
 import { RootSiblingParent } from 'react-native-root-siblings'
-import { AppState, StatusBar } from 'react-native'
+import { Alert, AppState, StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
@@ -83,13 +83,22 @@ const App = observer(() => {
       const update = await Updates.checkForUpdateAsync()
       if (update.isAvailable) {
         await Updates.fetchUpdateAsync()
+        Alert.alert(
+          i18n.t('UPDATE_AVAILABLE')!,
+          i18n.t('UPDATE_RESTART_MESSAGE')!,
+          [
+            { text: i18n.t('LATER')!, style: 'cancel' },
+            { text: i18n.t('RESTART')!, onPress: () => Updates.reloadAsync() }
+          ],
+          { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
+        )
       }
     } catch (error) {
       console.warn('ota update error', error)
     } finally {
       otaInFlight.current = false
     }
-  }, [])
+  }, [themeStore.dark])
 
   useEffect(() => {
     ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))

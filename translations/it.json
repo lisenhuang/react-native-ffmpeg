@@ -91,5 +91,9 @@
   "OTP_SENT": "OTP inviato. Controlla la tua email.",
   "FORCE_FINISH": "Forza completamento",
   "FORCE_FINISH_EXPLAIN": "Salva la parte in cache come video ora. Il video potrebbe essere incompleto.",
+  "UPDATE_AVAILABLE": "Aggiornamento disponibile",
+  "UPDATE_RESTART_MESSAGE": "Una nuova versione è pronta. Riavviare ora?",
+  "LATER": "Dopo",
+  "RESTART": "Riavvia",
   "BACK_TO_LOGIN": "Torna all’accesso"
 }

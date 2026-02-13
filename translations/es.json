@@ -91,5 +91,9 @@
   "OTP_SENT": "Código de verificación enviado. Revisa tu correo electrónico.",
   "BACK_TO_LOGIN": "Volver a iniciar sesión",
   "FORCE_FINISH": "Forzar finalización",
-  "FORCE_FINISH_EXPLAIN": "Guardar la parte en caché como video ahora. El video puede estar incompleto."
+  "FORCE_FINISH_EXPLAIN": "Guardar la parte en caché como video ahora. El video puede estar incompleto.",
+  "UPDATE_AVAILABLE": "Actualización disponible",
+  "UPDATE_RESTART_MESSAGE": "Una nueva versión está lista. ¿Reiniciar ahora?",
+  "LATER": "Más tarde",
+  "RESTART": "Reiniciar"
 }

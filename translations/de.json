@@ -91,5 +91,9 @@
   "OTP_SENT": "Bestätigungscode gesendet. Bitte E-Mail prüfen.",
   "BACK_TO_LOGIN": "Zurück zur Anmeldung",
   "FORCE_FINISH": "Erzwungen abschließen",
-  "FORCE_FINISH_EXPLAIN": "Den zwischengespeicherten Teil jetzt als Video speichern. Das Video kann unvollständig sein."
+  "FORCE_FINISH_EXPLAIN": "Den zwischengespeicherten Teil jetzt als Video speichern. Das Video kann unvollständig sein.",
+  "UPDATE_AVAILABLE": "Update verfügbar",
+  "UPDATE_RESTART_MESSAGE": "Eine neue Version ist bereit. Jetzt neu starten?",
+  "LATER": "Später",
+  "RESTART": "Neu starten"
 }

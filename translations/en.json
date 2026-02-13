@@ -93,5 +93,9 @@
   "OTP_SENT": "OTP sent. Check your email.",
   "BACK_TO_LOGIN": "Back to login",
   "FORCE_FINISH": "Force Finish",
-  "FORCE_FINISH_EXPLAIN": "Save the cached part as video now. The video may be incomplete."
+  "FORCE_FINISH_EXPLAIN": "Save the cached part as video now. The video may be incomplete.",
+  "UPDATE_AVAILABLE": "Update available",
+  "UPDATE_RESTART_MESSAGE": "A new version is ready. Restart now to use it?",
+  "LATER": "Later",
+  "RESTART": "Restart"
 }
