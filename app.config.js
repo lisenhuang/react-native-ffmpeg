@@ -58,7 +58,11 @@ export default {
         NSPhotoLibraryAddUsageDescription: "Save videos to album",
         NSPhotoLibraryUsageDescription: "Save videos to album",
         NSCameraUsageDescription: "Used to scan qrcode or take pictures",
-        CFBundleAllowMixedLocalizations: true
+        CFBundleAllowMixedLocalizations: true,
+        NSAppTransportSecurity: {
+          NSAllowsArbitraryLoads: true,
+          NSAllowsArbitraryLoadsInWebContent: true
+        }
       }
     },
     splash: {
