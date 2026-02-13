@@ -1,7 +1,7 @@
 export default {
   expo: {
-    runtimeVersion: "1.0.0",
-    version: "2.0.0",
+    runtimeVersion: "1.0.1",
+    version: "2.0.1",
     extra: {
       jsBundleVersion: "2026.02.13.1816",
       // process.env.BUILD_ENV is only effective in the cli, so need to add here for ts code to get BUILD_ENV
