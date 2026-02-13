@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "구독 관리 페이지를 열 수 없습니다",
   "OTP": "OTP",
   "OTP_SENT": "OTP가 전송되었습니다. 이메일을 확인하세요.",
-  "BACK_TO_LOGIN": "로그인으로 돌아가기"
+  "BACK_TO_LOGIN": "로그인으로 돌아가기",
+  "FORCE_FINISH": "강제 완료",
+  "FORCE_FINISH_EXPLAIN": "캐시된 부분을 동영상으로 저장합니다. 동영상이 불완전할 수 있습니다."
 }

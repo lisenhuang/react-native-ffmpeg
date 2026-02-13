@@ -91,5 +91,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "打开订阅管理失败",
   "OTP": "验证码",
   "OTP_SENT": "验证码已发送，请查收邮箱。",
-  "BACK_TO_LOGIN": "返回登录"
+  "BACK_TO_LOGIN": "返回登录",
+  "FORCE_FINISH": "强制完成",
+  "FORCE_FINISH_EXPLAIN": "立即将已缓存部分保存为视频，视频可能不完整。"
 }

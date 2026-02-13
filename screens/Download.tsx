@@ -19,7 +19,7 @@ import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
 import { Appbar, Button, Dialog, IconButton, Menu, Portal, Text, SegmentedButtons } from 'react-native-paper'
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions'
-import ffmpegDL from '../utils/ffmpegDL'
+import ffmpegDL, { forceFinishDownload } from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 import Clipboard from '@react-native-clipboard/clipboard'
 import { useTranslationSafe } from '../hooks/useTranslationSafe'
@@ -443,6 +443,17 @@ const DownloadingItem = observer((props: {
             }
           ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
         }} title={t('REDOWNLOAD')!} leadingIcon='refresh' />
+        <Menu.Item onPress={() => {
+          closeMenu()
+          Alert.alert(t('FORCE_FINISH')!, t('FORCE_FINISH_EXPLAIN')!, [
+            { text: t('CANCEL')!, style: "cancel" },
+            {
+              text: t('YES')!, onPress: () => {
+                forceFinishDownload(props.dling.ffmpegSessionId)
+              }
+            }
+          ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
+        }} title={t('FORCE_FINISH')!} leadingIcon='content-save-check' />
       </Menu>
     </View>
   )

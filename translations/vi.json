@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Không thể mở trình quản lý đăng ký",
   "OTP": "OTP",
   "OTP_SENT": "OTP đã được gửi. Vui lòng kiểm tra email của bạn.",
-  "BACK_TO_LOGIN": "Quay lại đăng nhập"
+  "BACK_TO_LOGIN": "Quay lại đăng nhập",
+  "FORCE_FINISH": "Buộc hoàn tất",
+  "FORCE_FINISH_EXPLAIN": "Lưu phần đã tải vào bộ nhớ đệm thành video ngay. Video có thể không đầy đủ."
 }

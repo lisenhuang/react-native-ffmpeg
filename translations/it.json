@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Impossibile aprire la gestione dell’abbonamento",
   "OTP": "OTP",
   "OTP_SENT": "OTP inviato. Controlla la tua email.",
+  "FORCE_FINISH": "Forza completamento",
+  "FORCE_FINISH_EXPLAIN": "Salva la parte in cache come video ora. Il video potrebbe essere incompleto.",
   "BACK_TO_LOGIN": "Torna all’accesso"
 }

@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "サブスクリプション管理を開けませんでした",
   "OTP": "OTP",
   "OTP_SENT": "OTPを送信しました。メールを確認してください。",
-  "BACK_TO_LOGIN": "ログインに戻る"
+  "BACK_TO_LOGIN": "ログインに戻る",
+  "FORCE_FINISH": "強制完了",
+  "FORCE_FINISH_EXPLAIN": "キャッシュ済みの部分を動画として保存します。動画は不完全な場合があります。"
 }

@@ -44,6 +44,22 @@ function sanitizeHeaderValue(value?: string): string {
 // How long (ms) to wait after an m3u8 download stalls at ≥95% before force-finishing.
 const M3U8_STALL_TIMEOUT_MS = 60_000
 
+// --- External force-finish registry ---
+// Allows UI code (e.g. the "Force Finish" menu button) to signal that a
+// cancelled session should be treated as a successful download.
+const forceFinishSessionIds = new Set<number>()
+
+/**
+ * Force-finish a running FFmpeg download: cancel the session and save
+ * whatever has been downloaded so far as a completed video.
+ */
+export function forceFinishDownload(sessionId: number) {
+  forceFinishSessionIds.add(sessionId)
+  FFmpegKit.cancel(sessionId).catch(e => {
+    console.error('forceFinishDownload cancel error', e)
+  })
+}
+
 export default function ffmpegDL(
   urlInfo: ListData,
   videoTitle: string,
@@ -183,14 +199,17 @@ export default function ffmpegDL(
   FFmpegKit.executeAsync(cli,
     async session => { // completeCallback
       clearStallTimer()
+      const sessionId = await session.getSessionId()
+      const externalForce = forceFinishSessionIds.has(sessionId)
+      if (externalForce) forceFinishSessionIds.delete(sessionId)
       const returnCode = await session.getReturnCode()
       if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
         await saveCompletedDownload()
       } else if (ReturnCode.isCancel(returnCode)) {
-        if (forceFinished) {
-          // m3u8 stall watchdog triggered – treat the partial file as complete
-          console.log('FORCE FINISHED (m3u8 stall)', url)
+        if (forceFinished || externalForce) {
+          // watchdog or user force-finish – treat the partial file as complete
+          console.log('FORCE FINISHED', externalForce ? '(user)' : '(m3u8 stall)', url)
           await saveCompletedDownload()
         } else {
           console.log('CANCEL', url)

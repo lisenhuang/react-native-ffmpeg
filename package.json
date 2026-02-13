@@ -2,6 +2,7 @@
   "name": "react-native-ffmpeg",
   "version": "1.0.0",
   "scripts": {
+    "ios:device": "npx expo run:ios --device",
     "start": "npx expo start --dev-client",
     "android": "npx expo run:android",
     "ios": "npx expo run:ios",

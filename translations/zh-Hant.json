@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "無法開啟訂閱管理",
   "OTP": "驗證碼",
   "OTP_SENT": "驗證碼已傳送，請查看您的電子郵件。",
-  "BACK_TO_LOGIN": "返回登入"
+  "BACK_TO_LOGIN": "返回登入",
+  "FORCE_FINISH": "強制完成",
+  "FORCE_FINISH_EXPLAIN": "立即將已快取部分儲存為影片，影片可能不完整。"
 }

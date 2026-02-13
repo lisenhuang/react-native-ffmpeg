@@ -3,7 +3,7 @@ export default {
     runtimeVersion: "1.0.0",
     version: "2.0.0",
     extra: {
-      jsBundleVersion: "2026.02.09.1450",
+      jsBundleVersion: "2026.02.13.1816",
       // process.env.BUILD_ENV is only effective in the cli, so need to add here for ts code to get BUILD_ENV
       BUILD_ENV: process.env.BUILD_ENV || "production",
       eas: {

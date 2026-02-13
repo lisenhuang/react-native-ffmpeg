@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Abonnementverwaltung konnte nicht geöffnet werden",
   "OTP": "Bestätigungscode",
   "OTP_SENT": "Bestätigungscode gesendet. Bitte E-Mail prüfen.",
-  "BACK_TO_LOGIN": "Zurück zur Anmeldung"
+  "BACK_TO_LOGIN": "Zurück zur Anmeldung",
+  "FORCE_FINISH": "Erzwungen abschließen",
+  "FORCE_FINISH_EXPLAIN": "Den zwischengespeicherten Teil jetzt als Video speichern. Das Video kann unvollständig sein."
 }

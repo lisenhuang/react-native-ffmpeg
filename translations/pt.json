@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Não foi possível abrir o gerenciamento da assinatura",
   "OTP": "OTP",
   "OTP_SENT": "OTP enviado. Verifique seu e-mail.",
-  "BACK_TO_LOGIN": "Voltar para entrar"
+  "BACK_TO_LOGIN": "Voltar para entrar",
+  "FORCE_FINISH": "Forçar conclusão",
+  "FORCE_FINISH_EXPLAIN": "Salvar a parte em cache como vídeo agora. O vídeo pode estar incompleto."
 }

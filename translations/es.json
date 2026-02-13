@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "No se pudo abrir la gestión de suscripción",
   "OTP": "Código de verificación",
   "OTP_SENT": "Código de verificación enviado. Revisa tu correo electrónico.",
-  "BACK_TO_LOGIN": "Volver a iniciar sesión"
+  "BACK_TO_LOGIN": "Volver a iniciar sesión",
+  "FORCE_FINISH": "Forzar finalización",
+  "FORCE_FINISH_EXPLAIN": "Guardar la parte en caché como video ahora. El video puede estar incompleto."
 }

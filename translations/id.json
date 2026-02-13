@@ -89,5 +89,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Tidak dapat membuka pengelola langganan",
   "OTP": "OTP",
   "OTP_SENT": "OTP terkirim. Periksa email Anda.",
-  "BACK_TO_LOGIN": "Kembali ke Masuk"
+  "BACK_TO_LOGIN": "Kembali ke Masuk",
+  "FORCE_FINISH": "Paksa Selesai",
+  "FORCE_FINISH_EXPLAIN": "Simpan bagian yang sudah di-cache sebagai video sekarang. Video mungkin tidak lengkap."
 }

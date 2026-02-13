@@ -91,5 +91,7 @@
   "MANAGE_SUBSCRIPTION_FAILED": "Unable to open subscription manager",
   "OTP": "Verification code",
   "OTP_SENT": "OTP sent. Check your email.",
-  "BACK_TO_LOGIN": "Back to login"
+  "BACK_TO_LOGIN": "Back to login",
+  "FORCE_FINISH": "Force Finish",
+  "FORCE_FINISH_EXPLAIN": "Save the cached part as video now. The video may be incomplete."
 }
