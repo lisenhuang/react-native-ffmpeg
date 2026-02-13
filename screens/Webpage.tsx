@@ -339,8 +339,13 @@ const Webpage = observer(() => {
             </>}
 
             {initWebUrl && <WebView
+              javaScriptEnabled
+              domStorageEnabled
               sharedCookiesEnabled
               thirdPartyCookiesEnabled
+              mixedContentMode="always"
+              mediaPlaybackRequiresUserAction={false}
+              originWhitelist={["http://*", "https://*", "about:blank", "about:srcdoc"]}
               ref={webviewRef}
               allowsLinkPreview
               contentMode={settingStore.pcMode ? 'desktop' : 'recommended'}
