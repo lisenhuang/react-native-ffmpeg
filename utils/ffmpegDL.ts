@@ -227,12 +227,58 @@ export default function ffmpegDL(
   function resetStallTimer(sessionId: number) {
     clearStallTimer()
     if (!urlInfo.isM3u8 || currentProgress < 0.95) return
-    m3u8StallTimer = setTimeout(() => {
+    m3u8StallTimer = setTimeout(async () => {
       console.log(`m3u8 stall detected at ${(currentProgress * 100).toFixed(1)}% – force finishing`, url)
+      debugLog('ForceFinish', 'watchdog triggered (direct save)', { sessionId, currentProgress })
       forceFinished = true
+
+      // Direct save: copy .tmp → .mp4 without relying on cancel callback
+      try {
+        const tmpInfo = await FileSystem.getInfoAsync(videoTempUrl)
+        debugLog('ForceFinish', 'watchdog tmp file info', {
+          exists: (tmpInfo as any)?.exists,
+          size: (tmpInfo as any)?.size ?? 'unknown',
+        })
+        if ((tmpInfo as any)?.exists) {
+          await FileSystem.copyAsync({ from: videoTempUrl, to: videoLocalUrl })
+          debugLog('ForceFinish', 'watchdog copyAsync OK')
+
+          const fileInfo = await FileSystem.getInfoAsync(videoLocalUrl)
+          const sizeBytes = (fileInfo as any)?.size ?? 0
+          const coverImg = `${folder}/${Math.random()}.jpg`
+          const coverImgPath = toLocalPath(coverImg)
+          await FFmpegKit.execute(`-y -i ${q(videoLocalPath)} -frames:v 1 -update 1 ${q(coverImgPath)}`)
+
+          sqliteStore.exec(
+            `INSERT INTO videos (
+              title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl, videoRemoteUrl, favorite
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [videoTitle, new Date().getTime(), sizeBytes, duration || 0, coverImg, videoLocalUrl, urlInfo.webUrl, urlInfo.videoUrl, 0],
+            () => {
+              debugLog('ForceFinish', 'watchdog saved to DB')
+              downloadedStore.setDownloadeds([
+                { title: videoTitle, dlDate: new Date().getTime(), sizeBytes, duration, coverImg, videoLocalUrl, webUrl: urlInfo.webUrl, videoRemoteUrl: urlInfo.videoUrl, favorite: 0 },
+                ...downloadedStore.downloadeds,
+              ])
+              Toast.show(t('VIDEO_DOWNLOADED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
+            },
+          )
+        }
+      } catch (e) {
+        debugLog('ForceFinish', 'watchdog save error', { error: String(e) })
+      }
+
+      // Remove from downloading list
+      const _downloadings = downloadingStore.downloadings.filter(item => item.videoUrl !== url)
+      downloadingStore.setDownloadings(_downloadings)
+
+      // Cancel FFmpeg (fire-and-forget cleanup)
+      // Mark as external force so completeCallback just cleans up .tmp
+      forceFinishSessionIds.add(sessionId)
       FFmpegKit.cancel(sessionId).catch(e => {
-        console.error('force-finish cancel error', e)
+        console.error('watchdog cancel error', e)
       })
+      debugLog('ForceFinish', 'watchdog done')
     }, M3U8_STALL_TIMEOUT_MS)
   }
 
@@ -316,9 +362,9 @@ export default function ffmpegDL(
         url,
       })
       if (externalForce) {
-        // User-triggered force finish already saved the file directly.
+        // Force finish (user button or watchdog) already saved the file directly.
         // Just clean up the .tmp and skip all other processing.
-        console.log('FORCE FINISHED (user, already saved)', url)
+        console.log('FORCE FINISHED (already saved)', url)
         debugLog('ForceFinish', 'completeCallback: skipping (already saved by direct path)', { sessionId })
         await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
       } else if (ReturnCode.isSuccess(returnCode)) {
@@ -326,11 +372,10 @@ export default function ffmpegDL(
         await saveCompletedDownload()
       } else if (ReturnCode.isCancel(returnCode)) {
         if (forceFinished) {
-          // m3u8 stall watchdog – treat the partial file as complete
-          console.log('FORCE FINISHED (m3u8 stall)', url)
-          debugLog('ForceFinish', 'saving partial file as complete (watchdog)', { sessionId })
-          await saveCompletedDownload()
-          debugLog('ForceFinish', 'saveCompletedDownload done', { sessionId })
+          // Fallback: watchdog set forceFinished but somehow missed forceFinishSessionIds
+          console.log('FORCE FINISHED (m3u8 stall fallback)', url)
+          debugLog('ForceFinish', 'watchdog fallback via forceFinished flag', { sessionId })
+          await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
         } else {
           console.log('CANCEL', url)
           await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
@@ -348,8 +393,10 @@ export default function ffmpegDL(
           position: Toast.positions.CENTER
         })
       }
-      const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
-      downloadingStore.setDownloadings(_downloadings)
+      if (!externalForce) {
+        const _downloadings = downloadingStore.downloadings.filter(item=>{return item.videoUrl!==url})
+        downloadingStore.setDownloadings(_downloadings)
+      }
     }, log => {
       if (!noticeDownloadStart) {
         noticeDownloadStart = true
