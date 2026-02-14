@@ -8,6 +8,7 @@ import * as FileSystem from 'expo-file-system'
 import SqliteStore from "../stores/SqliteStore"
 import "../i18n.config"
 import { t } from 'i18next'
+import { debugLog } from './debug-log'
 
 function parseClockToMs(value: string): number | null {
   const v = value?.trim()
@@ -50,14 +51,105 @@ const M3U8_STALL_TIMEOUT_MS = 60_000
 const forceFinishSessionIds = new Set<number>()
 
 /**
- * Force-finish a running FFmpeg download: cancel the session and save
- * whatever has been downloaded so far as a completed video.
+ * Force-finish a running FFmpeg download.
+ * Instead of relying on FFmpegKit.cancel() → completeCallback, we directly
+ * copy the .tmp file to .mp4, save to DB, update stores, then cancel FFmpeg
+ * as fire-and-forget cleanup. This is more reliable because cancel() sometimes
+ * doesn't trigger the completeCallback.
  */
-export function forceFinishDownload(sessionId: number) {
+export async function forceFinishDownload(
+  dling: Downloading,
+  downloadingStore: DownloadingStore,
+  downloadedStore: DownloadedStore,
+  sqliteStore: SqliteStore,
+  folder: string,
+) {
+  const sessionId = dling.ffmpegSessionId
+  const videoLocalUrl = dling.localStorePath
+  const videoLocalPath = toLocalPath(videoLocalUrl)
+  const videoTempUrl = `${videoLocalUrl}.tmp`
+
+  debugLog('ForceFinish', 'requested (direct save)', { sessionId, videoTempUrl, videoLocalUrl })
+
+  // 1. Mark session so completeCallback skips saving (avoid double-save)
   forceFinishSessionIds.add(sessionId)
-  FFmpegKit.cancel(sessionId).catch(e => {
-    console.error('forceFinishDownload cancel error', e)
-  })
+
+  // 2. Copy .tmp → .mp4 (copy, not move, since FFmpeg may still hold a handle)
+  try {
+    const tmpInfo = await FileSystem.getInfoAsync(videoTempUrl)
+    debugLog('ForceFinish', 'tmp file info', {
+      exists: (tmpInfo as any)?.exists,
+      size: (tmpInfo as any)?.size ?? 'unknown',
+    })
+    if (!(tmpInfo as any)?.exists) {
+      debugLog('ForceFinish', 'tmp file does not exist, aborting')
+      Toast.show(t('DOWNLOAD_FAILED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
+      forceFinishSessionIds.delete(sessionId)
+      return
+    }
+    await FileSystem.copyAsync({ from: videoTempUrl, to: videoLocalUrl })
+    debugLog('ForceFinish', 'copyAsync OK')
+  } catch (e) {
+    debugLog('ForceFinish', 'copyAsync error', { error: String(e) })
+    Toast.show(t('DOWNLOAD_FAILED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
+    forceFinishSessionIds.delete(sessionId)
+    return
+  }
+
+  // 3. Get file size, generate cover image, save to DB
+  try {
+    const fileInfo = await FileSystem.getInfoAsync(videoLocalUrl)
+    const sizeBytes = (fileInfo as any)?.size ?? 0
+    const coverImg = `${folder}/${Math.random()}.jpg`
+    const coverImgPath = toLocalPath(coverImg)
+    debugLog('ForceFinish', 'generating cover', { sizeBytes })
+    await FFmpegKit.execute(`-y -i ${q(videoLocalPath)} -frames:v 1 -update 1 ${q(coverImgPath)}`)
+
+    sqliteStore.exec(
+      `INSERT INTO videos (
+        title, dlDate, sizeBytes, duration, coverImg, videoLocalUrl, webUrl, videoRemoteUrl, favorite
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        dling.title,
+        new Date().getTime(),
+        sizeBytes,
+        dling.duration || 0,
+        coverImg,
+        videoLocalUrl,
+        dling.webUrl,
+        dling.videoUrl,
+        0,
+      ],
+      () => {
+        debugLog('ForceFinish', 'saved to DB')
+        downloadedStore.setDownloadeds([
+          {
+            title: dling.title,
+            dlDate: new Date().getTime(),
+            sizeBytes,
+            duration: dling.duration,
+            coverImg,
+            videoLocalUrl,
+            webUrl: dling.webUrl,
+            videoRemoteUrl: dling.videoUrl,
+            favorite: 0,
+          },
+          ...downloadedStore.downloadeds,
+        ])
+        Toast.show(t('VIDEO_DOWNLOADED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
+      },
+    )
+  } catch (e) {
+    debugLog('ForceFinish', 'save error', { error: String(e) })
+  }
+
+  // 4. Remove from downloading list
+  const _downloadings = downloadingStore.downloadings.filter(item => item.videoUrl !== dling.videoUrl)
+  downloadingStore.setDownloadings(_downloadings)
+
+  // 5. Cancel FFmpeg session (fire-and-forget cleanup)
+  FFmpegKit.cancel(sessionId).catch(() => {})
+  debugLog('ForceFinish', 'done')
 }
 
 export default function ffmpegDL(
@@ -146,7 +238,16 @@ export default function ffmpegDL(
 
   /** Shared logic for saving a completed download (used by both success and force-finish paths). */
   async function saveCompletedDownload() {
-    await FileSystem.moveAsync({ from: videoTempUrl, to: videoLocalUrl }).catch(() => {})
+    const tmpInfo = await FileSystem.getInfoAsync(videoTempUrl).catch(() => null)
+    debugLog('ForceFinish', 'saveCompletedDownload start', {
+      tmpExists: !!(tmpInfo as any)?.exists,
+      tmpSize: (tmpInfo as any)?.size ?? 'unknown',
+      videoTempUrl,
+      videoLocalUrl,
+    })
+    await FileSystem.moveAsync({ from: videoTempUrl, to: videoLocalUrl }).catch((e) => {
+      debugLog('ForceFinish', 'moveAsync error', { error: String(e) })
+    })
     FileSystem.getInfoAsync(videoLocalUrl).then(async res=>{
       const sizeBytes = (res as any)?.size ?? 0
       const coverImg = `${folder}/${Math.random()}.jpg`
@@ -203,14 +304,33 @@ export default function ffmpegDL(
       const externalForce = forceFinishSessionIds.has(sessionId)
       if (externalForce) forceFinishSessionIds.delete(sessionId)
       const returnCode = await session.getReturnCode()
-      if (ReturnCode.isSuccess(returnCode)) {
+      debugLog('ForceFinish', 'completeCallback', {
+        sessionId,
+        returnCode: returnCode?.getValue?.(),
+        isSuccess: ReturnCode.isSuccess(returnCode),
+        isCancel: ReturnCode.isCancel(returnCode),
+        forceFinished,
+        externalForce,
+        currentProgress,
+        isM3u8: urlInfo.isM3u8,
+        url,
+      })
+      if (externalForce) {
+        // User-triggered force finish already saved the file directly.
+        // Just clean up the .tmp and skip all other processing.
+        console.log('FORCE FINISHED (user, already saved)', url)
+        debugLog('ForceFinish', 'completeCallback: skipping (already saved by direct path)', { sessionId })
+        await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
+      } else if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
         await saveCompletedDownload()
       } else if (ReturnCode.isCancel(returnCode)) {
-        if (forceFinished || externalForce) {
-          // watchdog or user force-finish – treat the partial file as complete
-          console.log('FORCE FINISHED', externalForce ? '(user)' : '(m3u8 stall)', url)
+        if (forceFinished) {
+          // m3u8 stall watchdog – treat the partial file as complete
+          console.log('FORCE FINISHED (m3u8 stall)', url)
+          debugLog('ForceFinish', 'saving partial file as complete (watchdog)', { sessionId })
           await saveCompletedDownload()
+          debugLog('ForceFinish', 'saveCompletedDownload done', { sessionId })
         } else {
           console.log('CANCEL', url)
           await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
@@ -221,6 +341,7 @@ export default function ffmpegDL(
         }
       } else {
         console.log('ERROR', url)
+        debugLog('ForceFinish', 'download ERROR (not cancel, not success)', { sessionId, returnCode: returnCode?.getValue?.() })
         await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
         Toast.show(t('DOWNLOAD_FAILED'), {
           duration: Toast.durations.SHORT,

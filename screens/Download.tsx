@@ -449,7 +449,7 @@ const DownloadingItem = observer((props: {
             { text: t('CANCEL')!, style: "cancel" },
             {
               text: t('YES')!, onPress: () => {
-                forceFinishDownload(props.dling.ffmpegSessionId)
+                forceFinishDownload(props.dling, downloadingStore, downloadedStore, sqliteStore, downloadsFolder)
               }
             }
           ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })

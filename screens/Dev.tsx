@@ -13,6 +13,9 @@ import { API_BASE_URL } from '../config/app-config'
 import { getBuildEnv } from '../utils/build-env'
 import { fetchJson } from '../utils/api'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import Clipboard from '@react-native-clipboard/clipboard'
+import Toast from 'react-native-root-toast'
+import { getDebugLogsText, clearDebugLogs } from '../utils/debug-log'
 const Url = require('url-parse')
 
 const appLanguage =
@@ -30,6 +33,8 @@ const Dev = observer(() => {
   const [storageDialogVisible, setStorageDialogVisible] = useState(false)
   const [storageResult, setStorageResult] = useState('')
   const [storageLoading, setStorageLoading] = useState(false)
+  const [logsDialogVisible, setLogsDialogVisible] = useState(false)
+  const [logsText, setLogsText] = useState('')
   const updatesExtra = (Updates.manifest as any)?.extra
   const constantsManifestExtra = (Constants.manifest as any)?.extra
   const expoConfigExtra = (Constants.expoConfig?.extra as any)
@@ -149,6 +154,14 @@ const Dev = observer(() => {
       Show Storage KV
     </Button>
 
+    <Button mode="contained" onPress={() => {
+      const text = getDebugLogsText()
+      setLogsText(text)
+      setLogsDialogVisible(true)
+    }} className='mt-4 self-center'>
+      Force Finish Logs
+    </Button>
+
     <Button mode="contained" onPress={btnClick} className='mt-4 self-center'>
       Press me
     </Button>
@@ -202,6 +215,32 @@ const Dev = observer(() => {
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => setStorageDialogVisible(false)}>Close</Button>
+      </Dialog.Actions>
+    </Dialog>
+
+    <Dialog
+      visible={logsDialogVisible}
+      onDismiss={() => setLogsDialogVisible(false)}
+    >
+      <Dialog.Title>Force Finish Logs</Dialog.Title>
+      <Dialog.Content>
+        <ScrollView style={{ maxHeight: 360 }}>
+          <Text selectable>{logsText || 'No logs'}</Text>
+        </ScrollView>
+      </Dialog.Content>
+      <Dialog.Actions>
+        <Button onPress={() => {
+          clearDebugLogs()
+          setLogsText('No logs')
+        }}>Clear</Button>
+        <Button onPress={() => {
+          Clipboard.setString(logsText)
+          Toast.show('Logs copied', {
+            duration: Toast.durations.SHORT,
+            position: Toast.positions.CENTER
+          })
+        }}>Copy</Button>
+        <Button onPress={() => setLogsDialogVisible(false)}>Close</Button>
       </Dialog.Actions>
     </Dialog>
   </Portal>
