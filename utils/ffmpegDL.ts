@@ -71,6 +71,12 @@ export async function forceFinishDownload(
 
   debugLog('ForceFinish', 'requested (direct save)', { sessionId, videoTempUrl, videoLocalUrl })
 
+  // Ignore duplicate force-finish requests for the same session.
+  if (forceFinishSessionIds.has(sessionId)) {
+    debugLog('ForceFinish', 'ignored duplicate request', { sessionId })
+    return
+  }
+
   // 1. Mark session so completeCallback skips saving (avoid double-save)
   forceFinishSessionIds.add(sessionId)
 

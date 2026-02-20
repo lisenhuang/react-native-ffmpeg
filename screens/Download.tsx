@@ -365,6 +365,7 @@ const DownloadingItem = observer((props: {
   if (progress > 0.99) progress = 0.99
 
   const [menuVisible, setMenuVisible] = React.useState(false);
+  const [forceFinishing, setForceFinishing] = React.useState(false)
   const openMenu = () => setMenuVisible(true)
   const closeMenu = () => setMenuVisible(false)
 
@@ -443,12 +444,15 @@ const DownloadingItem = observer((props: {
             }
           ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
         }} title={t('REDOWNLOAD')!} leadingIcon='refresh' />
-        <Menu.Item onPress={() => {
+        <Menu.Item disabled={forceFinishing} onPress={() => {
+          if (forceFinishing) return
           closeMenu()
           Alert.alert(t('FORCE_FINISH')!, t('FORCE_FINISH_EXPLAIN')!, [
             { text: t('CANCEL')!, style: "cancel" },
             {
               text: t('YES')!, onPress: () => {
+                if (forceFinishing) return
+                setForceFinishing(true)
                 forceFinishDownload(props.dling, downloadingStore, downloadedStore, sqliteStore, downloadsFolder)
               }
             }
