@@ -92,6 +92,7 @@
   "BACK_TO_LOGIN": "로그인으로 돌아가기",
   "FORCE_FINISH": "강제 완료",
   "FORCE_FINISH_EXPLAIN": "캐시된 부분을 동영상으로 저장합니다. 동영상이 불완전할 수 있습니다.",
+  "FORCE_FINISH_NOT_AVAILABLE": "아직 강제 완료할 수 없습니다. 현재 단계에서는 동영상을 재생할 수 없습니다",
   "UPDATE_AVAILABLE": "업데이트 가능",
   "UPDATE_RESTART_MESSAGE": "새 버전이 준비되었습니다. 지금 다시 시작하시겠습니까?",
   "LATER": "나중에",

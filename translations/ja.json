@@ -92,6 +92,7 @@
   "BACK_TO_LOGIN": "ログインに戻る",
   "FORCE_FINISH": "強制完了",
   "FORCE_FINISH_EXPLAIN": "キャッシュ済みの部分を動画として保存します。動画は不完全な場合があります。",
+  "FORCE_FINISH_NOT_AVAILABLE": "現段階では強制完了できません。動画はまだ再生可能な状態ではありません",
   "UPDATE_AVAILABLE": "アップデートあり",
   "UPDATE_RESTART_MESSAGE": "新しいバージョンが利用可能です。今すぐ再起動しますか？",
   "LATER": "あとで",

@@ -204,6 +204,7 @@ const Download = observer(() => {
       {selected === 'downloading' && downloadings.length > 0 &&
         <FlatList
           data={downloadings}
+          keyExtractor={(item) => item.videoUrl}
           renderItem={({ item }) => <DownloadingItem dling={item} />}
           style={{ marginBottom: 0 }}
         />
@@ -454,6 +455,7 @@ const DownloadingItem = observer((props: {
                 if (forceFinishing) return
                 setForceFinishing(true)
                 forceFinishDownload(props.dling, downloadingStore, downloadedStore, sqliteStore, downloadsFolder)
+                  .finally(() => setForceFinishing(false))
               }
             }
           ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })

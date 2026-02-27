@@ -1,4 +1,5 @@
 import { FFmpegKit, ReturnCode } from "ffmpeg-kit-react-native"
+import { Alert } from "react-native"
 import Toast from "react-native-root-toast"
 import { ListData } from "../components/Sniffs"
 import DownloadedStore from "../stores/DownloadedStore"
@@ -77,22 +78,43 @@ export async function forceFinishDownload(
     return
   }
 
-  // 1. Mark session so completeCallback skips saving (avoid double-save)
+  // 1. Check if the .tmp file exists and is readable by FFmpeg (has moov atom).
+  //    Probe BEFORE marking the session, so we can cleanly abort without side-effects.
+  const tmpInfo = await FileSystem.getInfoAsync(videoTempUrl).catch(() => null)
+  debugLog('ForceFinish', 'tmp file info', {
+    exists: (tmpInfo as any)?.exists,
+    size: (tmpInfo as any)?.size ?? 'unknown',
+  })
+  if (!(tmpInfo as any)?.exists) {
+    debugLog('ForceFinish', 'tmp file does not exist, aborting')
+    Toast.show(t('DOWNLOAD_FAILED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
+    return
+  }
+
+  // Probe the .tmp file: try to extract one frame. If FFmpeg can't read it
+  // (e.g. missing moov atom), the file is unplayable — block force finish.
+  const videoTempPath = toLocalPath(videoTempUrl)
+  const probeImg = `${folder}/${Math.random()}.jpg`
+  const probeImgPath = toLocalPath(probeImg)
+  debugLog('ForceFinish', 'probing tmp file readability')
+  await FFmpegKit.execute(`-y -i ${q(videoTempPath)} -frames:v 1 -update 1 ${q(probeImgPath)}`)
+  const probeInfo = await FileSystem.getInfoAsync(probeImg).catch(() => null)
+  const tmpReadable = !!(probeInfo as any)?.exists
+  // Clean up probe image
+  await FileSystem.deleteAsync(probeImg, { idempotent: true }).catch(() => {})
+  debugLog('ForceFinish', 'probe result', { tmpReadable })
+
+  if (!tmpReadable) {
+    debugLog('ForceFinish', 'tmp file not readable (missing moov atom?), aborting')
+    Alert.alert(t('FORCE_FINISH')!, t('FORCE_FINISH_NOT_AVAILABLE')!)
+    return
+  }
+
+  // 2. Mark session so completeCallback skips saving (avoid double-save)
   forceFinishSessionIds.add(sessionId)
 
-  // 2. Copy .tmp → .mp4 (copy, not move, since FFmpeg may still hold a handle)
+  // 3. Copy .tmp → .mp4 (copy, not move, since FFmpeg may still hold a handle)
   try {
-    const tmpInfo = await FileSystem.getInfoAsync(videoTempUrl)
-    debugLog('ForceFinish', 'tmp file info', {
-      exists: (tmpInfo as any)?.exists,
-      size: (tmpInfo as any)?.size ?? 'unknown',
-    })
-    if (!(tmpInfo as any)?.exists) {
-      debugLog('ForceFinish', 'tmp file does not exist, aborting')
-      Toast.show(t('DOWNLOAD_FAILED'), { duration: Toast.durations.SHORT, position: Toast.positions.CENTER })
-      forceFinishSessionIds.delete(sessionId)
-      return
-    }
     await FileSystem.copyAsync({ from: videoTempUrl, to: videoLocalUrl })
     debugLog('ForceFinish', 'copyAsync OK')
   } catch (e) {
@@ -102,7 +124,7 @@ export async function forceFinishDownload(
     return
   }
 
-  // 3. Get file size, generate cover image, save to DB
+  // 4. Get file size, generate cover image, save to DB
   try {
     const fileInfo = await FileSystem.getInfoAsync(videoLocalUrl)
     const sizeBytes = (fileInfo as any)?.size ?? 0
@@ -413,7 +435,7 @@ export default function ffmpegDL(
       }
       // console.log(new Date(), log.getMessage())
       const sessionId = log.getSessionId()
-      if ( sessionId && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
+      if ( sessionId && !forceFinishSessionIds.has(sessionId) && !downloadingStore.downloadings.find(item=>{return item.videoUrl===url}) ) {
         downloadingStore.setDownloadings(
         [...downloadingStore.downloadings,
           {
