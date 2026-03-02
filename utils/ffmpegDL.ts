@@ -51,6 +51,11 @@ const M3U8_STALL_TIMEOUT_MS = 60_000
 // cancelled session should be treated as a successful download.
 const forceFinishSessionIds = new Set<number>()
 
+// Guard against duplicate saves: any code path that saves a download to DB
+// must check this set first. Prevents race conditions between forceFinishDownload,
+// m3u8 watchdog, and completeCallback all trying to save the same video.
+const savingSessionIds = new Set<number>()
+
 /**
  * Force-finish a running FFmpeg download.
  * Instead of relying on FFmpegKit.cancel() → completeCallback, we directly
@@ -110,7 +115,12 @@ export async function forceFinishDownload(
     return
   }
 
-  // 2. Mark session so completeCallback skips saving (avoid double-save)
+  // 2. Claim this session for saving — prevents watchdog / completeCallback from double-saving.
+  if (savingSessionIds.has(sessionId)) {
+    debugLog('ForceFinish', 'another path is already saving this session, aborting', { sessionId })
+    return
+  }
+  savingSessionIds.add(sessionId)
   forceFinishSessionIds.add(sessionId)
 
   // 3. Copy .tmp → .mp4 (copy, not move, since FFmpeg may still hold a handle)
@@ -258,6 +268,13 @@ export default function ffmpegDL(
     m3u8StallTimer = setTimeout(async () => {
       console.log(`m3u8 stall detected at ${(currentProgress * 100).toFixed(1)}% – force finishing`, url)
       debugLog('ForceFinish', 'watchdog triggered (direct save)', { sessionId, currentProgress })
+
+      // Claim session — if another path (e.g. user Force Finish) is already saving, skip.
+      if (savingSessionIds.has(sessionId)) {
+        debugLog('ForceFinish', 'watchdog: another path is already saving, skipping', { sessionId })
+        return
+      }
+      savingSessionIds.add(sessionId)
       forceFinished = true
 
       // Direct save: copy .tmp → .mp4 without relying on cancel callback
@@ -389,7 +406,7 @@ export default function ffmpegDL(
         isM3u8: urlInfo.isM3u8,
         url,
       })
-      if (externalForce) {
+      if (externalForce || savingSessionIds.has(sessionId)) {
         // Force finish (user button or watchdog) already saved the file directly.
         // Just clean up the .tmp and skip all other processing.
         console.log('FORCE FINISHED (already saved)', url)
@@ -397,6 +414,7 @@ export default function ffmpegDL(
         await FileSystem.deleteAsync(videoTempUrl, { idempotent: true }).catch(() => {})
       } else if (ReturnCode.isSuccess(returnCode)) {
         console.log('SUCCESS', url)
+        savingSessionIds.add(sessionId)
         await saveCompletedDownload()
       } else if (ReturnCode.isCancel(returnCode)) {
         if (forceFinished) {
