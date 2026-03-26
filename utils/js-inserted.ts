@@ -1,4 +1,9 @@
-const jsInsert = (muted=false, removeOnClick=true) => { return `
+import darkReaderInjected from './darkreader-injected'
+
+const jsInsert = (muted=false, removeOnClick=true, darkReaderEnabled=false) => {
+  const darkReaderSnippet = darkReaderEnabled ? darkReaderInjected : ''
+  return `
+${darkReaderSnippet}
   
 window.addEventListener('message', (e)=>{
   window.ReactNativeWebView?.postMessage(e.data)

@@ -40,6 +40,8 @@
   "AWAKE_DESCRIPTION": "防止息屏缓存中断",
   "DARK_TITLE": "暗黑模式",
   "DARK_DESCRIPTION": "默认跟随系统",
+  "WEB_DARK_MODE": "网页暗黑模式",
+  "WEB_DARK_MODE_DESCRIPTION": "强制网页使用暗黑主题",
   "SAVED_TO_ALBUM": "已存相册",
   "PERMISSION_REQUIRED": "权限不足",
   "PHOTO_PERMISSION_DESCRIPTION": "需要授权“添加到相册”的权限才能转存视频",

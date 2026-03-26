@@ -38,6 +38,8 @@
   "AWAKE_DESCRIPTION": "캐시가 중단되지 않도록 방지",
   "DARK_TITLE": "다크 모드",
   "DARK_DESCRIPTION": "기본적으로 시스템 설정 따르기",
+  "WEB_DARK_MODE": "웹 다크 모드",
+  "WEB_DARK_MODE_DESCRIPTION": "웹사이트를 다크 테마로 강제 적용",
   "SAVED_TO_ALBUM": "앨범에 저장됨",
   "PERMISSION_REQUIRED": "권한 필요",
   "PHOTO_PERMISSION_DESCRIPTION": "저장하기 전에 \"사진만 추가\" 권한을 허용해야 합니다",

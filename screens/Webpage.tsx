@@ -88,6 +88,10 @@ const Webpage = observer(() => {
   }, [settingStore.pcMode])
 
   useEffect(() => {
+    refresh()
+  }, [settingStore.webDarkMode])
+
+  useEffect(() => {
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 5000)
 
@@ -381,7 +385,7 @@ const Webpage = observer(() => {
                 postMessageHandler(msg.nativeEvent?.data?.trim())
               }}
               injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
-              injectedJavaScriptBeforeContentLoaded={`${jsInsert(settingStore.mute, settingStore.removeOnClick)} 
+              injectedJavaScriptBeforeContentLoaded={`${jsInsert(settingStore.mute, settingStore.removeOnClick, settingStore.webDarkMode)} 
               ${settingStore.ifInject ? settingStore.injectScriptText : ''}`}
             />}
 

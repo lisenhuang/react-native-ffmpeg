@@ -38,6 +38,8 @@
   "AWAKE_DESCRIPTION": "キャッシュが停止しないようにします",
   "DARK_TITLE": "ダークモード",
   "DARK_DESCRIPTION": "デフォルトでシステムに従う",
+  "WEB_DARK_MODE": "Webダークモード",
+  "WEB_DARK_MODE_DESCRIPTION": "Webサイトをダークテーマに強制します",
   "SAVED_TO_ALBUM": "アルバムに保存しました",
   "PERMISSION_REQUIRED": "権限が必要です",
   "PHOTO_PERMISSION_DESCRIPTION": "保存する前に「写真のみ追加」の権限を許可する必要があります",

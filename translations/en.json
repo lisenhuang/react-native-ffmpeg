@@ -40,6 +40,8 @@
   "AWAKE_DESCRIPTION": "Prevent caching from stopping",
   "DARK_TITLE": "Dark Mode",
   "DARK_DESCRIPTION": "Follow system by default",
+  "WEB_DARK_MODE": "Web Dark Mode",
+  "WEB_DARK_MODE_DESCRIPTION": "Force dark theme on websites",
   "SAVED_TO_ALBUM": "Saved to album",
   "PERMISSION_REQUIRED": "Permission Required",
   "PHOTO_PERMISSION_DESCRIPTION": "Need to grant permission \"Add Photos Only\" before saving",

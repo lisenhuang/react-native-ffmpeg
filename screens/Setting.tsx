@@ -219,6 +219,12 @@ const Setting = observer(() => {
           describe={t('DARK_DESCRIPTION')}
         />
 
+        <ItemSwitch title={t('WEB_DARK_MODE')} value={settingStore.webDarkMode} setValue={(e) => {
+          settingStore.setWebDarkMode(e)
+        }}
+          describe={t('WEB_DARK_MODE_DESCRIPTION')}
+        />
+
         <Pressable
           onPress={() => setLanguageDialogVisible(true)}
           style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}

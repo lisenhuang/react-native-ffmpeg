@@ -21,6 +21,9 @@ export default class SettingStore {
   ifInject = false
 
   @observable
+  webDarkMode = false
+
+  @observable
   injectScriptText = ''
 
   @action
@@ -54,6 +57,11 @@ export default class SettingStore {
   }
 
   @action
+  setWebDarkMode(webDarkMode: boolean) {
+    this.webDarkMode = webDarkMode
+  }
+
+  @action
   reset() {
     this.mute = false
     this.pcMode = false
@@ -61,5 +69,6 @@ export default class SettingStore {
     this.keepAwake = false
     this.ifInject = false
     this.injectScriptText = ''
+    this.webDarkMode = false
   }
 }
