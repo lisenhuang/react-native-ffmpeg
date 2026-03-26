@@ -324,19 +324,8 @@ export default Setting
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
   { value: 'zh', label: 'Chinese (Simplified)' },
-  { value: 'zh-Hant', label: 'Chinese (Traditional)' },
-  { value: 'ar', label: 'Arabic' },
-  { value: 'es', label: 'Spanish' },
-  { value: 'hi', label: 'Hindi' },
-  { value: 'pt', label: 'Portuguese' },
-  { value: 'id', label: 'Indonesian' },
-  { value: 'de', label: 'German' },
   { value: 'ja', label: 'Japanese' },
-  { value: 'ru', label: 'Russian' },
-  { value: 'it', label: 'Italian' },
-  { value: 'vi', label: 'Vietnamese' },
   { value: 'ko', label: 'Korean' },
-  { value: 'th', label: 'Thai' },
 ]
 
 const styles = StyleSheet.create({
