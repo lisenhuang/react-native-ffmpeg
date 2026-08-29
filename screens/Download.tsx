@@ -205,6 +205,32 @@ const Download = observer(() => {
     })
   }
 
+  // Scrolls away with the rows rather than pinned above the list.
+  const filterButtons = (
+    <SegmentedButtons
+      value={filter}
+      onValueChange={value => setFilter(value as FavoriteFilter)}
+      buttons={[
+        {
+          value: 'all',
+          label: `${t('FILTER_ALL')}(${downloadeds.length})`,
+          icon: 'format-list-bulleted'
+        },
+        {
+          value: 'favorite',
+          label: `${t('FILTER_FAVORITES')}(${favoriteCount})`,
+          icon: 'star'
+        },
+        {
+          value: 'others',
+          label: `${t('FILTER_OTHERS')}(${othersCount})`,
+          icon: 'star-outline'
+        },
+      ]}
+      style={{ marginBottom: 10, marginHorizontal: 10 }}
+    />
+  )
+
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header>
@@ -254,31 +280,6 @@ const Download = observer(() => {
         style={{ marginBottom: 10, marginHorizontal: 10 }}
       />
 
-      {selected === 'downloaded' &&
-        <SegmentedButtons
-          value={filter}
-          onValueChange={value => setFilter(value as FavoriteFilter)}
-          buttons={[
-            {
-              value: 'all',
-              label: `${t('FILTER_ALL')}(${downloadeds.length})`,
-              icon: 'format-list-bulleted'
-            },
-            {
-              value: 'favorite',
-              label: `${t('FILTER_FAVORITES')}(${favoriteCount})`,
-              icon: 'star'
-            },
-            {
-              value: 'others',
-              label: `${t('FILTER_OTHERS')}(${othersCount})`,
-              icon: 'star-outline'
-            },
-          ]}
-          style={{ marginBottom: 10, marginHorizontal: 10 }}
-        />
-      }
-
       {selected === 'downloading' && downloadings.length > 0 &&
         <FlatList
           data={downloadings}
@@ -294,10 +295,16 @@ const Download = observer(() => {
         </View>
       }
 
-      {selected === 'downloaded' && filteredDownloadeds.length > 0 &&
+      {selected === 'downloaded' && downloadeds.length > 0 &&
         <View style={{ flex: 1 }}>
           <SwipeListView
             data={filteredDownloadeds}
+            ListHeaderComponent={filterButtons}
+            ListEmptyComponent={
+              <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
+                <Text>{t('NO_VIDEO_MATCH_FILTER')}</Text>
+              </View>
+            }
             renderItem={(data, rowMap) => (
               <DownloadedItem dled={data.item} />
             )}
@@ -315,12 +322,6 @@ const Download = observer(() => {
             // NOTE: hidden row width is measured once, so it stays portrait sized after an iPad rotation, '100%' does not.
             disableHiddenLayoutCalculation
           />
-        </View>
-      }
-
-      {selected === 'downloaded' && downloadeds.length > 0 && 0 === filteredDownloadeds.length &&
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text>{t('NO_VIDEO_MATCH_FILTER')}</Text>
         </View>
       }
 
