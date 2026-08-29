@@ -100,5 +100,15 @@
   "UPDATE_AVAILABLE": "有新版本",
   "UPDATE_RESTART_MESSAGE": "新版本已准备就绪，是否立即重启应用？",
   "LATER": "稍后",
-  "RESTART": "重启"
+  "RESTART": "重启",
+  "SHARE": "分享",
+  "OPEN_PAGE": "打开网页",
+  "NO_PAGE_URL": "没有保存网页地址",
+  "SHARE_FAILED": "分享失败",
+  "FILTER_ALL": "全部",
+  "FILTER_FAVORITES": "收藏",
+  "FILTER_OTHERS": "未收藏",
+  "DELETE_ALL_FAVORITE_VIDEOS": "删除所有收藏视频",
+  "DELETE_ALL_OTHER_VIDEOS": "删除所有未收藏视频",
+  "NO_VIDEO_MATCH_FILTER": "没有符合筛选的视频"
 }

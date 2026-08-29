@@ -98,5 +98,15 @@
   "UPDATE_AVAILABLE": "업데이트 가능",
   "UPDATE_RESTART_MESSAGE": "새 버전이 준비되었습니다. 지금 다시 시작하시겠습니까?",
   "LATER": "나중에",
-  "RESTART": "다시 시작"
+  "RESTART": "다시 시작",
+  "SHARE": "공유",
+  "OPEN_PAGE": "페이지 열기",
+  "NO_PAGE_URL": "저장된 페이지 URL이 없습니다",
+  "SHARE_FAILED": "공유 실패",
+  "FILTER_ALL": "전체",
+  "FILTER_FAVORITES": "즐겨찾기",
+  "FILTER_OTHERS": "기타",
+  "DELETE_ALL_FAVORITE_VIDEOS": "모든 즐겨찾기 동영상 삭제",
+  "DELETE_ALL_OTHER_VIDEOS": "즐겨찾기 외 모든 동영상 삭제",
+  "NO_VIDEO_MATCH_FILTER": "필터와 일치하는 동영상이 없습니다"
 }

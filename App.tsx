@@ -6,7 +6,7 @@ import Webpage from './screens/Webpage'
 import Download from './screens/Download'
 import VideoPlayer from './screens/VideoPlayer'
 import SqliteTest from './screens/SQLiteTest'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
@@ -251,9 +251,9 @@ function Home() {
   )
 }
 
-function HomePaper() {
+const HomePaper = observer(() => {
   const { t, i18n: i18nInstance } = useTranslationSafe()
-  const [index, setIndex] = useState(0);
+  const uiStore = useStore('uiStore')
   const routes = useMemo(
     () => [
       { key: 'webpage', title: t('WEB_PAGE'), focusedIcon: 'web' },
@@ -273,10 +273,10 @@ function HomePaper() {
 
   return (
     <BottomNavigation
-      navigationState={{ index, routes }}
-      onIndexChange={setIndex}
+      navigationState={{ index: uiStore.tabIndex, routes }}
+      onIndexChange={(index) => uiStore.setTabIndex(index)}
       renderScene={renderScene}
       safeAreaInsets={{ bottom: 16 }}
     />
   )
-}
+})

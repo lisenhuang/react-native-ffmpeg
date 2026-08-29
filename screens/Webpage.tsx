@@ -1,6 +1,6 @@
 import {
   View, Alert, Pressable, StyleSheet, Keyboard, ActivityIndicator,
-  Dimensions, Linking, SafeAreaView
+  Linking, SafeAreaView, useWindowDimensions
 } from 'react-native'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as FileSystem from 'expo-file-system'
@@ -27,7 +27,7 @@ import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
 import { DOMAIN_SUFFIXES } from '../config/domain-suffixes'
 
-const windowWidth = Dimensions.get('window').width
+const HOME_BLOCK_HEIGHT = 140 // input + search button, keeps the block on screen in a short window
 
 const SEARCH_ENGINE = {
   GOOGLE: 'https://www.google.com/search?q=',
@@ -55,8 +55,10 @@ const Webpage = observer(() => {
   const settingStore = useStore('settingStore')
   const headersStore = useStore('headersStore')
   const themeStore = useStore('themeStore')
+  const uiStore = useStore('uiStore')
 
   const { t } = useTranslationSafe()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
 
   const [initWebUrl, setInitWebviewUrl] = useState<string>() // https://so.toutiao.com/
   const [inputVal, setInputVal] = useState('')
@@ -69,13 +71,22 @@ const Webpage = observer(() => {
   const [webTitle, setWebTitle] = useState(t('HOME')!)
   const [webUrl, setWebUrl] = useState('')
   const [webviewLoading, setWebviewLoading] = useState(false)
+  const [contentHeight, setContentHeight] = useState(0)
+  const [webViewKey, setWebViewKey] = useState(0)
   const webSource = useMemo(() => ({ uri: initWebUrl ?? '' }), [initWebUrl])
+
+  // percentage margins resolve against the parent width in Yoga, so offset from a measured height instead
+  const homeOffset = useMemo(() => {
+    const available = contentHeight || windowHeight
+    return Math.max(0, Math.min(available / 3, available - HOME_BLOCK_HEIGHT))
+  }, [contentHeight, windowHeight])
 
   const [menuVisible, setMenuVisible] = React.useState(false);
   const openMenu = () => setMenuVisible(true)
   const closeMenu = () => setMenuVisible(false)
 
   const webviewRef = useRef(null)
+  const handledWebUrlRequestId = useRef(0)
 
   useLayoutEffect(() => {
     if (!initWebUrl) {
@@ -111,6 +122,20 @@ const Webpage = observer(() => {
       controller.abort()
     }
   }, [])
+
+  // "Open Page" from the cached list
+  useEffect(() => {
+    const requestId = uiStore.pendingWebUrlRequestId
+    if (requestId === handledWebUrlRequestId.current) return
+    const url = uiStore.pendingWebUrl?.trim()
+    if (!url) return
+    handledWebUrlRequestId.current = requestId
+    handleWrbUrlChange()
+    setWebUrl('')
+    setInitWebviewUrl(url)
+    setWebViewKey(prev => prev + 1) // force a remount so an identical url reloads too
+    uiStore.clearPendingWebUrl()
+  }, [uiStore.pendingWebUrlRequestId])
 
   const btnSearchPress = () => {
     NetInfo.fetch().then(state => {
@@ -317,8 +342,11 @@ const Webpage = observer(() => {
             </Menu>}
           </Appbar.Header>
 
-          <SafeAreaView style={{ flex: 1, justifyContent: 'center' }}>
-            {!initWebUrl && <>
+          <SafeAreaView
+            style={{ flex: 1 }}
+            onLayout={(e) => { setContentHeight(e.nativeEvent.layout.height) }}
+          >
+            {!initWebUrl && <View style={{ marginTop: homeOffset }}>
               <TextInput
                 placeholder={t('URL_OR_KEYWORDS')!}
                 value={inputVal}
@@ -335,14 +363,15 @@ const Webpage = observer(() => {
                 outlineStyle={{ borderRadius: 999 }}
                 keyboardAppearance={themeStore.dark ? 'dark' : 'light'}
               />
-              <View style={{ alignSelf: 'center', marginBottom: '50%' }}>
+              <View style={{ alignSelf: 'center' }}>
                 <Button
                   onPress={btnSearchPress}
                 >{t('SEARCH')}</Button>
               </View>
-            </>}
+            </View>}
 
             {initWebUrl && <WebView
+              key={webViewKey}
               javaScriptEnabled
               domStorageEnabled
               sharedCookiesEnabled

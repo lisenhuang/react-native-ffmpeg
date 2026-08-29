@@ -100,5 +100,15 @@
   "UPDATE_AVAILABLE": "Update available",
   "UPDATE_RESTART_MESSAGE": "A new version is ready. Restart now to use it?",
   "LATER": "Later",
-  "RESTART": "Restart"
+  "RESTART": "Restart",
+  "SHARE": "Share",
+  "OPEN_PAGE": "Open Page",
+  "NO_PAGE_URL": "No page URL saved",
+  "SHARE_FAILED": "Share failed",
+  "FILTER_ALL": "All",
+  "FILTER_FAVORITES": "Favorites",
+  "FILTER_OTHERS": "Others",
+  "DELETE_ALL_FAVORITE_VIDEOS": "Delete all favorite videos",
+  "DELETE_ALL_OTHER_VIDEOS": "Delete all non-favorite videos",
+  "NO_VIDEO_MATCH_FILTER": "No videos match this filter"
 }

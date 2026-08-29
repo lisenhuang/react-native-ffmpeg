@@ -2,7 +2,7 @@
  * show Downloading from mobx data
  * show Downloaded from database
  */
-import { View, FlatList, Image, Alert, Pressable, Linking } from 'react-native'
+import { View, FlatList, Image, Alert, Pressable, Share, findNodeHandle, useWindowDimensions } from 'react-native'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '../stores/hooks'
 import React, { useEffect, useRef, useState } from 'react'
@@ -15,17 +15,27 @@ import { useNavigation } from '@react-navigation/native'
 import * as FileSystem from 'expo-file-system'
 import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { SwipeListView } from 'react-native-swipe-list-view'
-import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import Toast from 'react-native-root-toast'
 import { Appbar, Button, Dialog, IconButton, Menu, Portal, Text, SegmentedButtons } from 'react-native-paper'
-import { check, PERMISSIONS, RESULTS } from 'react-native-permissions'
 import ffmpegDL, { forceFinishDownload } from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
-import Clipboard from '@react-native-clipboard/clipboard'
 import { useTranslationSafe } from '../hooks/useTranslationSafe'
 import { openUpgradeCheckout } from '../utils/upgradeFlow'
 import Constants from 'expo-constants'
 import * as Updates from 'expo-updates'
+
+type DownloadedRow = Downloaded & { key: string }
+type FavoriteFilter = 'all' | 'favorite' | 'others'
+type ActionWidths = { delete: number, favorite: number, openPage: number, share: number }
+
+// Widths of the hidden swipe actions, the single source of truth rightOpenValue is derived from.
+const ACTION_WIDTHS = { delete: 64, favorite: 88, openPage: 96, share: 72 }
+
+// NOTE: favorite is NULL on rows older than the ALTER TABLE migration, coerce it like the store does.
+const favoriteFlag = (favorite: number | null | undefined) => favorite ?? 0
+const filterFlag = (filter: 'favorite' | 'others') => 'favorite' === filter ? 1 : 0
+const matchesFilter = (item: Downloaded, filter: FavoriteFilter) =>
+  'all' === filter || favoriteFlag(item.favorite) === filterFlag(filter)
 
 let mockDownloadings: Downloading[] = []
 for (let i = 1; i < 5; i++) {
@@ -71,8 +81,10 @@ const Download = observer(() => {
   const otaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { t } = useTranslationSafe()
+  const { width: windowWidth } = useWindowDimensions()
 
   const [selected, setSelected] = useState<'downloading' | 'downloaded'>('downloaded')
+  const [filter, setFilter] = useState<FavoriteFilter>('all')
   const [downloadedClicked, setDownloadedClicked] = useState(false)
   const [versionDialogVisible, setVersionDialogVisible] = useState(false)
   const jsBundleVersion =
@@ -128,7 +140,23 @@ const Download = observer(() => {
   }))
   downloadeds.sort((a, b) => b.favorite - a.favorite)
 
+  const favoriteCount = downloadeds.filter(item => matchesFilter(item, 'favorite')).length
+  const othersCount = downloadeds.filter(item => matchesFilter(item, 'others')).length
+  const filteredDownloadeds = downloadeds.filter(item => matchesFilter(item, filter))
+
   const savable = configStore.effectiveShowSaveButton
+
+  const baseActionsWidth = ACTION_WIDTHS.delete + ACTION_WIDTHS.favorite + ACTION_WIDTHS.openPage
+    + (savable ? ACTION_WIDTHS.share : 0)
+  // Keep part of the row visible on narrow screens, the labels grow a lot in ja/ko/zh.
+  const actionsScale = Math.min(1, (windowWidth * 0.75) / baseActionsWidth)
+  const actionWidths: ActionWidths = {
+    delete: Math.round(ACTION_WIDTHS.delete * actionsScale),
+    favorite: Math.round(ACTION_WIDTHS.favorite * actionsScale),
+    openPage: Math.round(ACTION_WIDTHS.openPage * actionsScale),
+    share: savable ? Math.round(ACTION_WIDTHS.share * actionsScale) : 0,
+  }
+  const rightOpenValue = -(actionWidths.delete + actionWidths.favorite + actionWidths.openPage + actionWidths.share)
 
   function promptUpgrade() {
     Alert.alert(t('UPGRADE_REQUIRED_TITLE')!, t('UPGRADE_REQUIRED_BODY')!, [
@@ -149,25 +177,50 @@ const Download = observer(() => {
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
   }
 
+  function deleteFiltered() {
+    if ('all' === filter) {
+      FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
+        .catch(() => { })
+        .finally(() => {
+          ensureDownloadsFolder().catch(() => { })
+        })
+      sqliteStore.exec('DELETE FROM videos', results => {
+        console.log('delete all', results)
+        downloadedStore.setDownloadeds([])
+      })
+      return
+    }
+    const targets = (downloadedStore.downloadeds || []).filter(item => matchesFilter(item, filter))
+    // NOTE: COALESCE mirrors favoriteFlag(), so the SQL deletes exactly the rows matchesFilter() picks.
+    sqliteStore.exec('DELETE FROM videos WHERE COALESCE(favorite, 0) = ?', [filterFlag(filter)], () => {
+      const survivors = (downloadedStore.downloadeds || []).filter(item => !matchesFilter(item, filter))
+      // update the store first, a rejected file delete must not leave the list stale
+      downloadedStore.setDownloadeds(survivors)
+      for (const target of targets) {
+        FileSystem.deleteAsync(target.videoLocalUrl, { idempotent: true }).catch(() => { })
+        if (target.coverImg) {
+          FileSystem.deleteAsync(target.coverImg, { idempotent: true }).catch(() => { })
+        }
+      }
+    })
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header>
         <Appbar.Content title={t('DOWNLOADS')!} />
-        {selected === 'downloaded' && downloadeds.length > 0 && <Appbar.Action icon='delete'
+        {selected === 'downloaded' && filteredDownloadeds.length > 0 && <Appbar.Action icon='delete'
           onPress={() => {
-            Alert.alert(t('DELETE'), `${t('DELETE_ALL_DOWNLOADED_VIDEO')!}?`, [
+            const message = 'favorite' === filter
+              ? t('DELETE_ALL_FAVORITE_VIDEOS')!
+              : 'others' === filter
+                ? t('DELETE_ALL_OTHER_VIDEOS')!
+                : t('DELETE_ALL_DOWNLOADED_VIDEO')!
+            Alert.alert(t('DELETE'), `${message}?`, [
               { text: t('CANCEL')!, style: "cancel" },
               {
                 text: t('YES')!, onPress: () => {
-                  FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
-                    .catch(() => { })
-                    .finally(() => {
-                      ensureDownloadsFolder().catch(() => { })
-                    })
-                  sqliteStore.exec('DELETE FROM videos', results => {
-                    console.log('delete all', results)
-                    downloadedStore.setDownloadeds([])
-                  })
+                  deleteFiltered()
                 }
               }
             ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
@@ -201,6 +254,31 @@ const Download = observer(() => {
         style={{ marginBottom: 10, marginHorizontal: 10 }}
       />
 
+      {selected === 'downloaded' &&
+        <SegmentedButtons
+          value={filter}
+          onValueChange={value => setFilter(value as FavoriteFilter)}
+          buttons={[
+            {
+              value: 'all',
+              label: `${t('FILTER_ALL')}(${downloadeds.length})`,
+              icon: 'format-list-bulleted'
+            },
+            {
+              value: 'favorite',
+              label: `${t('FILTER_FAVORITES')}(${favoriteCount})`,
+              icon: 'star'
+            },
+            {
+              value: 'others',
+              label: `${t('FILTER_OTHERS')}(${othersCount})`,
+              icon: 'star-outline'
+            },
+          ]}
+          style={{ marginBottom: 10, marginHorizontal: 10 }}
+        />
+      }
+
       {selected === 'downloading' && downloadings.length > 0 &&
         <FlatList
           data={downloadings}
@@ -216,117 +294,33 @@ const Download = observer(() => {
         </View>
       }
 
-      {selected === 'downloaded' && downloadeds.length > 0 &&
+      {selected === 'downloaded' && filteredDownloadeds.length > 0 &&
         <View style={{ flex: 1 }}>
           <SwipeListView
-            data={downloadeds}
+            data={filteredDownloadeds}
             renderItem={(data, rowMap) => (
               <DownloadedItem dled={data.item} />
             )}
             renderHiddenItem={(data, rowMap) => (
-              <View style={{
-                display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10, flex: 1,
-                backgroundColor: '#e26150'
-              }}>
-                <Pressable style={{ backgroundColor: '#e26150', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
-                  onPress={() => {
-                    rowMap[data.item.key]?.closeRow()
-                    Alert.alert(t('DELETE'), data.item.title, [
-                      { text: t('CANCEL')!, style: "cancel" },
-                      {
-                        text: t('YES')!, onPress: () => {
-                          const videoLocalUrl = data.item.videoLocalUrl
-                          // NOTE: SQLite in Expo doesn't support DELETE ... LIMIT by default.
-                          sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = ?`, [videoLocalUrl], results => {
-                            FileSystem.deleteAsync(videoLocalUrl)
-                            FileSystem.deleteAsync(data.item.coverImg)
-                            const downloadeds = downloadedStore.downloadeds?.filter(item => { return item.videoLocalUrl !== videoLocalUrl })
-                            downloadedStore.setDownloadeds(downloadeds)
-                          })
-                        }
-                      }
-                    ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
-                  }}
-                >
-                  <Text>{t('DELETE')}</Text>
-                </Pressable>
-                <Pressable style={{ backgroundColor: 'rgb(255,152,4)', width: 70, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
-                  onPress={() => {
-                    rowMap[data.item.key]?.closeRow()
-                    const videoLocalUrl = data.item.videoLocalUrl
-                    const _favorite = data.item.favorite ? 0 : 1
-                    // NOTE: SQLite in Expo doesn't support UPDATE ... LIMIT by default.
-                    sqliteStore.exec(`UPDATE videos SET favorite=? WHERE videoLocalUrl = ?`, [_favorite, videoLocalUrl], results => {
-                      let downloadeds: Downloaded[] = []
-                      for (const downloaded of downloadedStore.downloadeds || []) {
-                        let favorite = downloaded.favorite
-                        if (downloaded.videoLocalUrl === videoLocalUrl) {
-                          favorite = 1 === favorite ? 0 : 1
-                        }
-                        downloadeds.push({ ...downloaded, favorite })
-                      }
-                      downloadedStore.setDownloadeds(downloadeds)
-                    })
-                  }}
-                >
-                  {1 === data.item.favorite && <Text>{t('CANCEL')}</Text>}
-                  <Text>{t('FAVORITE')}</Text>
-                </Pressable>
-                <Pressable style={{ backgroundColor: '#6c5ce7', width: 80, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
-                  onPress={() => {
-                    rowMap[data.item.key]?.closeRow()
-                    const url = data.item.webUrl || ''
-                    Clipboard.setString(url)
-                    Toast.show(t('URL_COPIED')!, {
-                      duration: Toast.durations.SHORT,
-                      position: Toast.positions.CENTER
-                    })
-                  }}
-                >
-                  <Text>{t('COPY_URL')}</Text>
-                </Pressable>
-                {savable && <Pressable style={{ backgroundColor: '#3a88e9', width: 60, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
-                  onPress={() => {
-                    rowMap[data.item.key]?.closeRow()
-                    if (!configStore.allowGuestAccess && !authStore.isMember) {
-                      promptUpgrade()
-                      return
-                    }
-                    const videoLocalUrl = data.item.videoLocalUrl
-                    check(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY).then(res => {
-                      if (res === RESULTS.BLOCKED) {
-                        Alert.alert(t('PERMISSION_REQUIRED'),
-                          t('PHOTO_PERMISSION_DESCRIPTION')!,
-                          [
-                            { text: t('CANCEL')!, style: "cancel" },
-                            { text: t('GO_TO_SETTINGS')!, onPress: () => Linking.openSettings() },
-                          ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
-                        )
-                      } else {
-                        Alert.alert(t('SAVE'), `${t('SAVE_THIS_VIDEO_TO_ALBUM')!}?`, [
-                          { text: t('CANCEL')!, style: "cancel" },
-                          {
-                            text: t('YES')!, onPress: () => {
-                              CameraRoll.save(videoLocalUrl).then(() => {
-                                Toast.show(t('SAVED_TO_ALBUM'), {
-                                  duration: Toast.durations.SHORT,
-                                  position: Toast.positions.CENTER
-                                })
-                              })
-                            }
-                          }
-                        ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
-                      }
-                    })
-                  }}
-                >
-                  <Text>{t('SAVE')}</Text>
-                </Pressable>}
-              </View>
+              <DownloadedHiddenRow
+                dled={data.item}
+                widths={actionWidths}
+                savable={savable}
+                closeRow={() => rowMap[data.item.key]?.closeRow()}
+                promptUpgrade={promptUpgrade}
+              />
             )}
             leftOpenValue={0}
-            rightOpenValue={savable ? -270 : -210}
+            rightOpenValue={rightOpenValue}
+            // NOTE: hidden row width is measured once, so it stays portrait sized after an iPad rotation, '100%' does not.
+            disableHiddenLayoutCalculation
           />
+        </View>
+      }
+
+      {selected === 'downloaded' && downloadeds.length > 0 && 0 === filteredDownloadeds.length &&
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Text>{t('NO_VIDEO_MATCH_FILTER')}</Text>
         </View>
       }
 
@@ -351,6 +345,117 @@ const Download = observer(() => {
   )
 })
 export default Download
+
+const DownloadedHiddenRow = observer((props: {
+  dled: DownloadedRow
+  widths: ActionWidths
+  savable: boolean
+  closeRow: () => void
+  promptUpgrade: () => void
+}) => {
+  const downloadedStore = useStore('downloadedStore')
+  const sqliteStore = useStore('sqliteStore')
+  const themeStore = useStore('themeStore')
+  const configStore = useStore('configStore')
+  const authStore = useStore('authStore')
+  const uiStore = useStore('uiStore')
+  const { t } = useTranslationSafe()
+  const shareRef = useRef<View | null>(null)
+  const { dled, widths, savable, closeRow, promptUpgrade } = props
+
+  const share = async () => {
+    try {
+      // iPad presents the share sheet as a popover, anchor it on the button when we can get a handle.
+      const anchor = shareRef.current ? findNodeHandle(shareRef.current) : null
+      await Share.share({ url: dled.videoLocalUrl }, anchor ? { anchor } : undefined)
+    } catch (error) {
+      Toast.show(t('SHARE_FAILED')!, {
+        duration: Toast.durations.SHORT,
+        position: Toast.positions.CENTER
+      })
+    }
+  }
+
+  return (
+    <View style={{
+      display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10, flex: 1,
+      backgroundColor: '#e26150'
+    }}>
+      <Pressable style={{ backgroundColor: '#e26150', width: widths.delete, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
+        onPress={() => {
+          closeRow()
+          Alert.alert(t('DELETE'), dled.title, [
+            { text: t('CANCEL')!, style: "cancel" },
+            {
+              text: t('YES')!, onPress: () => {
+                const videoLocalUrl = dled.videoLocalUrl
+                // NOTE: SQLite in Expo doesn't support DELETE ... LIMIT by default.
+                sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = ?`, [videoLocalUrl], results => {
+                  FileSystem.deleteAsync(videoLocalUrl)
+                  FileSystem.deleteAsync(dled.coverImg)
+                  const downloadeds = downloadedStore.downloadeds?.filter(item => { return item.videoLocalUrl !== videoLocalUrl })
+                  downloadedStore.setDownloadeds(downloadeds)
+                })
+              }
+            }
+          ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
+        }}
+      >
+        <Text numberOfLines={1}>{t('DELETE')}</Text>
+      </Pressable>
+      <Pressable style={{ backgroundColor: 'rgb(255,152,4)', width: widths.favorite, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
+        onPress={() => {
+          closeRow()
+          const videoLocalUrl = dled.videoLocalUrl
+          const _favorite = dled.favorite ? 0 : 1
+          // NOTE: SQLite in Expo doesn't support UPDATE ... LIMIT by default.
+          sqliteStore.exec(`UPDATE videos SET favorite=? WHERE videoLocalUrl = ?`, [_favorite, videoLocalUrl], results => {
+            let downloadeds: Downloaded[] = []
+            for (const downloaded of downloadedStore.downloadeds || []) {
+              let favorite = downloaded.favorite
+              if (downloaded.videoLocalUrl === videoLocalUrl) {
+                favorite = 1 === favorite ? 0 : 1
+              }
+              downloadeds.push({ ...downloaded, favorite })
+            }
+            downloadedStore.setDownloadeds(downloadeds)
+          })
+        }}
+      >
+        {1 === dled.favorite && <Text numberOfLines={1}>{t('CANCEL')}</Text>}
+        <Text numberOfLines={1}>{t('FAVORITE')}</Text>
+      </Pressable>
+      <Pressable style={{ backgroundColor: '#6c5ce7', width: widths.openPage, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
+        onPress={() => {
+          closeRow()
+          const url = (dled.webUrl || '').trim()
+          if (!url) {
+            Toast.show(t('NO_PAGE_URL')!, {
+              duration: Toast.durations.SHORT,
+              position: Toast.positions.CENTER
+            })
+            return
+          }
+          uiStore.openWebUrl(url)
+        }}
+      >
+        <Text numberOfLines={1}>{t('OPEN_PAGE')}</Text>
+      </Pressable>
+      {savable && <Pressable ref={shareRef} style={{ backgroundColor: '#3a88e9', width: widths.share, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
+        onPress={() => {
+          closeRow()
+          if (!configStore.allowGuestAccess && !authStore.isMember) {
+            promptUpgrade()
+            return
+          }
+          share()
+        }}
+      >
+        <Text numberOfLines={1}>{t('SHARE')}</Text>
+      </Pressable>}
+    </View>
+  )
+})
 
 const DownloadingItem = observer((props: {
   dling: Downloading
