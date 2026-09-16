@@ -17,7 +17,6 @@
       "channel": "dev",
       "distribution": "internal",
       "env": {
-        "API_BASE_URL": "https://videocache.vercel.app",
         "BUILD_ENV": "dev"
       },
       "android": {
@@ -39,6 +38,7 @@
   "submit": {
     "production": {
       "ios": {
+        "ascAppId": "1659258538",
         "appleId": "www@huanglisen.com",
         "appleTeamId": "HPL74FCW8E"
       }

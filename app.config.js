@@ -1,9 +1,10 @@
 export default {
   expo: {
-    runtimeVersion: "1.0.1",
-    version: "2.0.1",
+    runtimeVersion: "1.0.3",
+    version: "2609.16.1",
     extra: {
-      jsBundleVersion: "2026.08.29.1405",
+      // Bump for each OTA release: YYMM.DD.N, independent of the native version.
+      jsBundleVersion: "2609.16.1",
       // process.env.BUILD_ENV is only effective in the cli, so need to add here for ts code to get BUILD_ENV
       BUILD_ENV: process.env.BUILD_ENV || "production",
       eas: {
@@ -52,9 +53,18 @@ export default {
     ],
     ios: {
       supportsTablet: true,
-      buildNumber: "13",
+      buildNumber: "14",
       bundleIdentifier: "com.monikaceng.reactnativeffmpeg",
       infoPlist: {
+        UIApplicationSceneManifest: {
+          UIApplicationSupportsMultipleScenes: false,
+          UISceneConfigurations: {
+            UIWindowSceneSessionRoleApplication: [{
+              UISceneConfigurationName: "Default Configuration",
+              UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).SceneDelegate"
+            }]
+          }
+        },
         NSPhotoLibraryAddUsageDescription: "Save videos to album",
         NSPhotoLibraryUsageDescription: "Save videos to album",
         NSCameraUsageDescription: "Used to scan qrcode or take pictures",

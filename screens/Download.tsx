@@ -13,14 +13,13 @@ import { FFmpegKit } from 'ffmpeg-kit-react-native'
 import { Downloaded } from '../stores/DownloadedStore'
 import { useNavigation } from '@react-navigation/native'
 import * as FileSystem from 'expo-file-system'
-import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
+import { downloadsFolder } from '../utils/downloadsFolder'
 import { SwipeListView } from 'react-native-swipe-list-view'
 import Toast from 'react-native-root-toast'
 import { Appbar, Button, Dialog, IconButton, Menu, Portal, Text, SegmentedButtons } from 'react-native-paper'
 import ffmpegDL, { forceFinishDownload } from '../utils/ffmpegDL'
 import { ListData } from '../components/Sniffs'
 import { useTranslationSafe } from '../hooks/useTranslationSafe'
-import { openUpgradeCheckout } from '../utils/upgradeFlow'
 import Constants from 'expo-constants'
 import * as Updates from 'expo-updates'
 
@@ -67,15 +66,11 @@ for (let i = 1; i < 6; i++) {
   })
 }
 
-let clickCount = 0
-
 const Download = observer(() => {
   const downloadingStore = useStore('downloadingStore')
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const themeStore = useStore('themeStore')
-  const configStore = useStore('configStore')
-  const authStore = useStore('authStore')
   const navigation = useNavigation<any>()
   const otaTapCountRef = useRef(0)
   const otaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -85,26 +80,12 @@ const Download = observer(() => {
 
   const [selected, setSelected] = useState<'downloading' | 'downloaded'>('downloaded')
   const [filter, setFilter] = useState<FavoriteFilter>('all')
-  const [downloadedClicked, setDownloadedClicked] = useState(false)
   const [versionDialogVisible, setVersionDialogVisible] = useState(false)
   const jsBundleVersion =
     (Updates.manifest as any)?.extra?.jsBundleVersion ||
     (Constants.manifest as any)?.extra?.jsBundleVersion ||
     (Constants.expoConfig?.extra as any)?.jsBundleVersion ||
     'unknown'
-
-  useEffect(() => {
-    clickCount++
-    const timeout = setTimeout(() => {
-      clickCount = 0
-    }, 1000)
-    if (32 === clickCount) {
-      configStore.persistLocalSaveButtonFlag(true)
-    }
-    return () => {
-      clearTimeout(timeout)
-    }
-  }, [downloadedClicked])
 
   useEffect(() => {
     return () => {
@@ -144,65 +125,43 @@ const Download = observer(() => {
   const othersCount = downloadeds.filter(item => matchesFilter(item, 'others')).length
   const filteredDownloadeds = downloadeds.filter(item => matchesFilter(item, filter))
 
-  const savable = configStore.effectiveShowSaveButton
-
   const baseActionsWidth = ACTION_WIDTHS.delete + ACTION_WIDTHS.favorite + ACTION_WIDTHS.openPage
-    + (savable ? ACTION_WIDTHS.share : 0)
+    + ACTION_WIDTHS.share
   // Keep part of the row visible on narrow screens, the labels grow a lot in ja/ko/zh.
   const actionsScale = Math.min(1, (windowWidth * 0.75) / baseActionsWidth)
   const actionWidths: ActionWidths = {
     delete: Math.round(ACTION_WIDTHS.delete * actionsScale),
     favorite: Math.round(ACTION_WIDTHS.favorite * actionsScale),
     openPage: Math.round(ACTION_WIDTHS.openPage * actionsScale),
-    share: savable ? Math.round(ACTION_WIDTHS.share * actionsScale) : 0,
+    share: Math.round(ACTION_WIDTHS.share * actionsScale),
   }
   const rightOpenValue = -(actionWidths.delete + actionWidths.favorite + actionWidths.openPage + actionWidths.share)
 
-  function promptUpgrade() {
-    Alert.alert(t('UPGRADE_REQUIRED_TITLE')!, t('UPGRADE_REQUIRED_BODY')!, [
-      { text: t('CANCEL')!, style: 'cancel' },
-      {
-        text: t('UPGRADE')!,
-        onPress: () => {
-          if (!authStore.isLoggedIn) {
-            navigation.navigate('login' as never, { upgradeAfterAuth: true } as never)
-            return
-          }
-          const email = authStore.user?.email || ''
-          openUpgradeCheckout(email, {
-            onClose: () => authStore.refreshMe().catch(() => { }),
-          }).catch(() => { })
-        },
-      },
-    ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
-  }
-
-  function deleteFiltered() {
-    if ('all' === filter) {
-      FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
-        .catch(() => { })
-        .finally(() => {
-          ensureDownloadsFolder().catch(() => { })
-        })
-      sqliteStore.exec('DELETE FROM videos', results => {
-        console.log('delete all', results)
-        downloadedStore.setDownloadeds([])
-      })
-      return
-    }
-    const targets = (downloadedStore.downloadeds || []).filter(item => matchesFilter(item, filter))
-    // NOTE: COALESCE mirrors favoriteFlag(), so the SQL deletes exactly the rows matchesFilter() picks.
-    sqliteStore.exec('DELETE FROM videos WHERE COALESCE(favorite, 0) = ?', [filterFlag(filter)], () => {
-      const survivors = (downloadedStore.downloadeds || []).filter(item => !matchesFilter(item, filter))
-      // update the store first, a rejected file delete must not leave the list stale
-      downloadedStore.setDownloadeds(survivors)
-      for (const target of targets) {
-        FileSystem.deleteAsync(target.videoLocalUrl, { idempotent: true }).catch(() => { })
-        if (target.coverImg) {
-          FileSystem.deleteAsync(target.coverImg, { idempotent: true }).catch(() => { })
+  async function deleteFiltered() {
+    const db = sqliteStore.db
+    if (!db) return
+    const targets = downloadedStore.downloadeds.filter(item => matchesFilter(item, filter))
+    const targetUrls = new Set(targets.map(item => item.videoLocalUrl))
+    try {
+      // Delete only the selected completed files. Removing the entire downloads
+      // folder also destroys in-progress downloads and their temporary files.
+      await db.withTransactionAsync(async () => {
+        for (const target of targets) {
+          await db.runAsync('DELETE FROM videos WHERE videoLocalUrl = ?', [target.videoLocalUrl])
         }
-      }
-    })
+      })
+      downloadedStore.setDownloadeds(
+        downloadedStore.downloadeds.filter(item => !targetUrls.has(item.videoLocalUrl))
+      )
+      await Promise.all(targets.flatMap(target => [target.videoLocalUrl, target.coverImg])
+        .filter(Boolean)
+        .map(uri => FileSystem.deleteAsync(uri, { idempotent: true }).catch(error => {
+          console.warn('Unable to remove downloaded file', error)
+        })))
+    } catch (error) {
+      console.error('Unable to delete downloads', error)
+      Toast.show(t('DELETE_FAILED')!, { duration: Toast.durations.SHORT })
+    }
   }
 
   // Scrolls away with the rows rather than pinned above the list.
@@ -272,7 +231,6 @@ const Download = observer(() => {
             label: `${t('DOWNLOADED')}(${downloadeds?.length || 0})`,
             onPress: () => {
               setSelected('downloaded')
-              if (!savable) setDownloadedClicked(prev => !prev)
             },
             icon: 'download-circle-outline'
           },
@@ -312,9 +270,7 @@ const Download = observer(() => {
               <DownloadedHiddenRow
                 dled={data.item}
                 widths={actionWidths}
-                savable={savable}
                 closeRow={() => rowMap[data.item.key]?.closeRow()}
-                promptUpgrade={promptUpgrade}
               />
             )}
             leftOpenValue={0}
@@ -350,19 +306,15 @@ export default Download
 const DownloadedHiddenRow = observer((props: {
   dled: DownloadedRow
   widths: ActionWidths
-  savable: boolean
   closeRow: () => void
-  promptUpgrade: () => void
 }) => {
   const downloadedStore = useStore('downloadedStore')
   const sqliteStore = useStore('sqliteStore')
   const themeStore = useStore('themeStore')
-  const configStore = useStore('configStore')
-  const authStore = useStore('authStore')
   const uiStore = useStore('uiStore')
   const { t } = useTranslationSafe()
   const shareRef = useRef<View | null>(null)
-  const { dled, widths, savable, closeRow, promptUpgrade } = props
+  const { dled, widths, closeRow } = props
 
   const share = async () => {
     try {
@@ -392,8 +344,10 @@ const DownloadedHiddenRow = observer((props: {
                 const videoLocalUrl = dled.videoLocalUrl
                 // NOTE: SQLite in Expo doesn't support DELETE ... LIMIT by default.
                 sqliteStore.exec(`DELETE FROM videos WHERE videoLocalUrl = ?`, [videoLocalUrl], results => {
-                  FileSystem.deleteAsync(videoLocalUrl)
-                  FileSystem.deleteAsync(dled.coverImg)
+                  FileSystem.deleteAsync(videoLocalUrl, { idempotent: true }).catch(console.warn)
+                  if (dled.coverImg) {
+                    FileSystem.deleteAsync(dled.coverImg, { idempotent: true }).catch(console.warn)
+                  }
                   const downloadeds = downloadedStore.downloadeds?.filter(item => { return item.videoLocalUrl !== videoLocalUrl })
                   downloadedStore.setDownloadeds(downloadeds)
                 })
@@ -442,18 +396,14 @@ const DownloadedHiddenRow = observer((props: {
       >
         <Text numberOfLines={1}>{t('OPEN_PAGE')}</Text>
       </Pressable>
-      {savable && <Pressable ref={shareRef} style={{ backgroundColor: '#3a88e9', width: widths.share, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
+      <Pressable ref={shareRef} style={{ backgroundColor: '#3a88e9', width: widths.share, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}
         onPress={() => {
           closeRow()
-          if (!configStore.allowGuestAccess && !authStore.isMember) {
-            promptUpgrade()
-            return
-          }
           share()
         }}
       >
         <Text numberOfLines={1}>{t('SHARE')}</Text>
-      </Pressable>}
+      </Pressable>
     </View>
   )
 })

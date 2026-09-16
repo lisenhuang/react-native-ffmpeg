@@ -1,4 +1,6 @@
 {
+  "APP_VERSION": "앱 버전",
+  "DELETE_FAILED": "선택한 동영상을 삭제하지 못했습니다. 다시 시도해 주세요.",
   "HOME": "홈",
   "WEB_PAGE": "웹 페이지",
   "DOWNLOADS": "캐시",

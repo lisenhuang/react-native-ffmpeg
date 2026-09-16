@@ -1,4 +1,6 @@
 {
+  "APP_VERSION": "应用版本",
+  "DELETE_FAILED": "无法删除所选视频，请重试。",
   "HOME": "主页",
   "WEB_PAGE": "网页",
   "DOWNLOADS": "缓存",

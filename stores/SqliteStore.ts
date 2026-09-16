@@ -26,7 +26,6 @@ export default class SqliteStore {
     this.db = db
   }
 
-  @action
   exec(sql: string, callback: CallbackFunction, errorCallback?: ErrorCallbackFunction): void
   exec(
     sql: string,
@@ -34,6 +33,7 @@ export default class SqliteStore {
     callback: CallbackFunction,
     errorCallback?: ErrorCallbackFunction
   ): void
+  @action
   exec(
     sql: string,
     paramsOrCallback: SQLiteBindParams | CallbackFunction,

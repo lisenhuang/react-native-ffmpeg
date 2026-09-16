@@ -9,9 +9,7 @@ import { URL } from 'react-native-url-polyfill'
 import { NativeModules, Platform } from 'react-native'
 import * as Updates from 'expo-updates'
 import Constants from 'expo-constants'
-import { API_BASE_URL } from '../config/app-config'
 import { getBuildEnv } from '../utils/build-env'
-import { fetchJson } from '../utils/api'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Clipboard from '@react-native-clipboard/clipboard'
 import Toast from 'react-native-root-toast'
@@ -27,9 +25,6 @@ const appLanguage =
 const Dev = observer(() => {
   const downloadingStore = useStore('downloadingStore')
   const settingStore = useStore('settingStore')
-  const [bootstrapDialogVisible, setBootstrapDialogVisible] = useState(false)
-  const [bootstrapResult, setBootstrapResult] = useState('')
-  const [bootstrapLoading, setBootstrapLoading] = useState(false)
   const [storageDialogVisible, setStorageDialogVisible] = useState(false)
   const [storageResult, setStorageResult] = useState('')
   const [storageLoading, setStorageLoading] = useState(false)
@@ -78,22 +73,6 @@ const Dev = observer(() => {
     return
   }
 
-  async function fetchBootstrap() {
-    setBootstrapLoading(true)
-    try {
-      const data = await fetchJson('/api/bootstrap')
-      setBootstrapResult(JSON.stringify(data, null, 2))
-      setBootstrapDialogVisible(true)
-    } catch (error: any) {
-      const message = error?.message || 'Request failed'
-      const details = error?.data ? JSON.stringify(error.data, null, 2) : ''
-      setBootstrapResult(details ? `${message}\n${details}` : message)
-      setBootstrapDialogVisible(true)
-    } finally {
-      setBootstrapLoading(false)
-    }
-  }
-
   async function loadStorageData() {
     setStorageLoading(true)
     try {
@@ -103,8 +82,7 @@ const Dev = observer(() => {
         setStorageDialogVisible(true)
         return
       }
-      keys.sort()
-      const entries = await AsyncStorage.multiGet(keys)
+      const entries = await AsyncStorage.multiGet([...keys].sort())
       const data = entries.reduce<Record<string, string | null>>((acc, [key, value]) => {
         acc[key] = value
         return acc
@@ -126,30 +104,19 @@ const Dev = observer(() => {
   </Appbar.Header>
 
   <View>
-    <View className='p-4'>
+    <View style={{ padding: 16 }}>
       <Text>JS Bundle: {jsBundleVersion}</Text>
       <Text>BUILD_ENV: {buildEnv}</Text>
       <Text>Updates.channel: {updateChannel}</Text>
       <Text>Updates.isEmbeddedLaunch: {isEmbeddedLaunch}</Text>
-      <Text>API Base URL: {API_BASE_URL}</Text>
     </View>
-
-    <Button
-      mode="contained"
-      onPress={fetchBootstrap}
-      loading={bootstrapLoading}
-      disabled={bootstrapLoading}
-      className='mt-4 self-center'
-    >
-      Fetch /api/bootstrap
-    </Button>
 
     <Button
       mode="contained"
       onPress={loadStorageData}
       loading={storageLoading}
       disabled={storageLoading}
-      className='mt-4 self-center'
+      style={{ marginTop: 16, alignSelf: 'center' }}
     >
       Show Storage KV
     </Button>
@@ -158,27 +125,27 @@ const Dev = observer(() => {
       const text = getDebugLogsText()
       setLogsText(text)
       setLogsDialogVisible(true)
-    }} className='mt-4 self-center'>
+    }} style={{ marginTop: 16, alignSelf: 'center' }}>
       Force Finish Logs
     </Button>
 
-    <Button mode="contained" onPress={btnClick} className='mt-4 self-center'>
+    <Button mode="contained" onPress={btnClick} style={{ marginTop: 16, alignSelf: 'center' }}>
       Press me
     </Button>
 
-    <Button mode="contained" onPress={networkTestClick} className='mt-4 self-center'>
+    <Button mode="contained" onPress={networkTestClick} style={{ marginTop: 16, alignSelf: 'center' }}>
       Net work test
     </Button>
 
-    <Button mode="contained" onPress={getColorScheme} className='mt-4 self-center'>
+    <Button mode="contained" onPress={getColorScheme} style={{ marginTop: 16, alignSelf: 'center' }}>
       getColorScheme
     </Button>
 
-    <Button mode="contained" onPress={getLanguage} className='mt-4 self-center'>
+    <Button mode="contained" onPress={getLanguage} style={{ marginTop: 16, alignSelf: 'center' }}>
       getLanguage
     </Button>
 
-    <View className='p-4 mt-4'>
+    <View style={{ padding: 16, marginTop: 16 }}>
       {downloadingStore.downloadings.map((item, index)=>
         <Text key={index}>
           {item.ffmpegSessionId} / {item.progress} / {item.title} / {item.duration}
@@ -188,21 +155,6 @@ const Dev = observer(() => {
   </View>
   
   <Portal>
-    <Dialog
-      visible={bootstrapDialogVisible}
-      onDismiss={() => setBootstrapDialogVisible(false)}
-    >
-      <Dialog.Title>Bootstrap</Dialog.Title>
-      <Dialog.Content>
-        <ScrollView style={{ maxHeight: 360 }}>
-          <Text>{bootstrapResult || 'No data'}</Text>
-        </ScrollView>
-      </Dialog.Content>
-      <Dialog.Actions>
-        <Button onPress={() => setBootstrapDialogVisible(false)}>Close</Button>
-      </Dialog.Actions>
-    </Dialog>
-
     <Dialog
       visible={storageDialogVisible}
       onDismiss={() => setStorageDialogVisible(false)}

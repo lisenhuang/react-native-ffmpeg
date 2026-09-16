@@ -6,8 +6,6 @@ import SqliteStore from "./SqliteStore"
 import SettingStore from "./SettingStore"
 import HeadersStore from "./HeadersStore"
 import ThemeStore from "./ThemeStore";
-import ConfigStore from "./ConfigStore";
-import AuthStore from "./AuthStore";
 import UiStore from "./UiStore";
 
 export const stores = Object.freeze({
@@ -18,8 +16,6 @@ export const stores = Object.freeze({
   settingStore: new SettingStore(),
   headersStore: new HeadersStore(),
   themeStore: new ThemeStore(),
-  configStore: new ConfigStore(),
-  authStore: new AuthStore(),
   uiStore: new UiStore(),
 })
 

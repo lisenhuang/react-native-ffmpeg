@@ -155,7 +155,7 @@ const Webpage = observer(() => {
         return
       }
       const splited = inputValue.split('.')
-      if (splited.length > 1 && DOMAIN_SUFFIXES.includes(splited.pop()?.toLowerCase() || '')) {
+      if (splited.length > 1 && DOMAIN_SUFFIXES.some(suffix => suffix === (splited[splited.length - 1]?.toLowerCase() || ''))) {
         setInitWebviewUrl(`https://${inputValue}`)
         return
       }

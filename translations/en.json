@@ -1,4 +1,6 @@
 {
+  "APP_VERSION": "App version",
+  "DELETE_FAILED": "Could not delete the selected videos. Please try again.",
   "HOME": "Home",
   "WEB_PAGE": "Web Page",
   "DOWNLOADS": "Cache",

@@ -12,15 +12,14 @@ import * as FileSystem from 'expo-file-system'
 import { downloadsFolder, ensureDownloadsFolder } from '../utils/downloadsFolder'
 import { STORAGE_KEYS } from '../utils/storage'
 import { KEYBOARD_ACCESSORY_ID } from '../components/KeyboardAccessory'
-import { openUpgradeCheckout } from '../utils/upgradeFlow'
 import { getResolvedSystemLanguage } from '../i18n.config'
 import { getBuildEnv } from '../utils/build-env'
+import Constants from 'expo-constants'
+import { nativeApplicationVersion } from 'expo-application'
 
 const Setting = observer(() => {
   const settingStore = useStore('settingStore')
   const themeStore = useStore('themeStore')
-  const configStore = useStore('configStore')
-  const authStore = useStore('authStore')
   const downloadedStore = useStore('downloadedStore')
   const downloadingStore = useStore('downloadingStore')
   const sqliteStore = useStore('sqliteStore')
@@ -37,7 +36,9 @@ const Setting = observer(() => {
     ...LANGUAGE_OPTIONS,
   ]
   const buildEnv = getBuildEnv()
-  const lifetimeLabel = authStore.membership?.planName || 'Lifetime'
+  // Read the running update's metadata, independently of the native app version.
+  const otaVersion = Constants.expoConfig?.extra?.jsBundleVersion
+  const displayVersion = otaVersion || nativeApplicationVersion || ''
 
   useEffect(() => {
     let mounted = true
@@ -71,20 +72,6 @@ const Setting = observer(() => {
     })
   }
 
-  function openUpgrade() {
-    const email = authStore.user?.email || ''
-    openUpgradeCheckout(email, {
-      onClose: () => authStore.refreshMe().catch(() => {}),
-    }).catch((error: any) => {
-      Alert.alert(
-        t('UPGRADE_REQUIRED_TITLE')!,
-        error?.message || t('UPGRADE_REQUIRED_BODY')!,
-        [{ text: t('CLOSE')!, style: 'cancel' }],
-        { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
-      )
-    })
-  }
-
   function handleClearAllData() {
     Alert.alert(t('CLEAR_ALL_DATA')!, t('CLEAR_ALL_CONFIRM')!, [
       { text: t('CANCEL')!, style: 'cancel' },
@@ -92,18 +79,7 @@ const Setting = observer(() => {
         text: t('YES')!,
         style: 'destructive',
         onPress: async () => {
-          const preservedAllowGuestAccess = configStore.allowGuestAccess
-          const keysToRemove = Object.values(STORAGE_KEYS).filter(
-            (key) => key !== STORAGE_KEYS.deviceUuid
-          )
-          await AsyncStorage.multiRemove(keysToRemove)
-          await authStore.logout()
-          configStore.setDefaults()
-          configStore.setAllowGuestAccess(preservedAllowGuestAccess)
-          await AsyncStorage.setItem(
-            STORAGE_KEYS.bootstrapConfig,
-            JSON.stringify({ allowGuestAccess: preservedAllowGuestAccess })
-          )
+          await AsyncStorage.multiRemove(Object.values(STORAGE_KEYS))
           settingStore.reset()
           themeStore.reset()
           downloadedStore.setDownloadeds([])
@@ -111,7 +87,6 @@ const Setting = observer(() => {
           sqliteStore.exec('DELETE FROM videos', () => { })
           await FileSystem.deleteAsync(downloadsFolder, { idempotent: true })
           await ensureDownloadsFolder()
-          await configStore.bootstrap().catch(() => {})
         },
       },
     ], { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' })
@@ -129,13 +104,6 @@ const Setting = observer(() => {
     setLanguageDialogVisible(false)
   }
 
-  function formatMembershipExpiry(value?: string | null) {
-    if (!value) return t('MEMBERSHIP_NO_EXPIRY')!
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) return t('MEMBERSHIP_NO_EXPIRY')!
-    return date.toLocaleDateString()
-  }
-
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header>
@@ -143,58 +111,6 @@ const Setting = observer(() => {
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {(!configStore.allowGuestAccess || authStore.isLoggedIn) && (
-          <Pressable
-            onPress={() => {
-              if (authStore.isLoggedIn) {
-                navigation.navigate('account')
-              }
-            }}
-            disabled={!authStore.isLoggedIn}
-            style={{
-              ...styles.listItem,
-              borderColor: themeStore.theme.colors.onSurfaceVariant,
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 8,
-            }}
-          >
-            <Text style={{ fontSize: 17, fontWeight: 'bold' }}>{t('ACCOUNT')!}</Text>
-            {authStore.isLoggedIn && authStore.user && (
-              <>
-                <Text>{`${t('EMAIL')!}: ${authStore.user.email}`}</Text>
-                <Text>
-                  {t('MEMBERSHIP_STATUS')!}:{' '}
-                  {authStore.isMember
-                    ? authStore.membership?.isLifetime
-                      ? `${t('MEMBERSHIP_ACTIVE')!} (${lifetimeLabel})`
-                      : `${t('MEMBERSHIP_ACTIVE')!} (${formatMembershipExpiry(authStore.membership?.currentPeriodEnd)})`
-                    : t('MEMBERSHIP_FREE')!}
-                </Text>
-              </>
-            )}
-            {!authStore.isLoggedIn && (
-              <Button mode="contained" onPress={() => navigation.navigate('login')}>
-                {t('LOGIN')!}
-              </Button>
-            )}
-            {authStore.isLoggedIn && !authStore.isMember && (
-              <Button
-                mode="contained"
-                onPress={() => {
-                  if (!authStore.isLoggedIn) {
-                    navigation.navigate('login', { upgradeAfterAuth: true })
-                    return
-                  }
-                  openUpgrade()
-                }}
-              >
-                {t('UPGRADE')!}
-              </Button>
-            )}
-          </Pressable>
-        )}
-
         <ItemSwitch title={t('DESKTOP_MODE')} value={settingStore.pcMode} setValue={(e) => {
           settingStore.setPcMode(e)
         }}
@@ -255,6 +171,13 @@ const Setting = observer(() => {
             <Text style={{ color: themeStore.theme.colors.onSurfaceVariant }}>{'>'}</Text>
           </Pressable>
         )}
+
+        <View style={{ ...styles.listItem, borderColor: themeStore.theme.colors.onSurfaceVariant }}>
+          <Text style={{ fontSize: 17, fontWeight: 'bold', flex: 1 }}>{t('APP_VERSION')!}</Text>
+          <Text selectable style={{ color: themeStore.theme.colors.onSurfaceVariant }}>
+            {displayVersion}
+          </Text>
+        </View>
 
         <View style={styles.actions}>
           <Button mode="outlined" onPress={handleClearAllData}>

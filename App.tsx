@@ -11,18 +11,18 @@ import { useStore } from './stores/hooks'
 import * as SQLite from 'expo-sqlite'
 import { Downloaded } from './stores/DownloadedStore'
 import { RootSiblingParent } from 'react-native-root-siblings'
-import { Alert, AppState, StatusBar } from 'react-native'
+import { AppState, StatusBar } from 'react-native'
 import { LogBox } from 'react-native'
 import Setting from './screens/Setting'
 import Dev from './screens/Dev'
 import { Provider as PaperProvider, BottomNavigation } from 'react-native-paper'
 import { ensureDownloadsFolder } from './utils/downloadsFolder'
+import { resolveDownloadUri } from './utils/resolveDownloadUri'
+import * as FileSystem from 'expo-file-system'
 import i18n, { getResolvedSystemLanguage } from "./i18n.config"
 import { I18nextProvider } from "react-i18next"
 import { useTranslationSafe } from './hooks/useTranslationSafe'
-import AuthScreen from './screens/Auth'
 import KeyboardAccessory from './components/KeyboardAccessory'
-import AccountScreen from './screens/Account'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { STORAGE_KEYS } from './utils/storage'
 import * as Updates from 'expo-updates'
@@ -55,25 +55,7 @@ const App = observer(() => {
   const sqliteStore = useStore('sqliteStore')
   const downloadedStore = useStore('downloadedStore')
   const themeStore = useStore('themeStore')
-  const configStore = useStore('configStore')
-  const authStore = useStore('authStore')
-  const refreshInFlight = useRef(false)
   const otaInFlight = useRef(false)
-
-  const refreshBackend = useCallback(async () => {
-    if (refreshInFlight.current) return
-    refreshInFlight.current = true
-    try {
-      await configStore.bootstrap()
-      if (authStore.token) {
-        await authStore.refreshMe()
-      }
-    } catch (error) {
-      console.warn('refreshBackend error', error)
-    } finally {
-      refreshInFlight.current = false
-    }
-  }, [authStore, configStore])
 
   const checkForOtaUpdates = useCallback(async () => {
     if (otaInFlight.current) return
@@ -82,23 +64,16 @@ const App = observer(() => {
     try {
       const update = await Updates.checkForUpdateAsync()
       if (update.isAvailable) {
+        // Stage updates silently. Expo applies them on the next cold launch;
+        // never interrupt playback or restart an active session.
         await Updates.fetchUpdateAsync()
-        Alert.alert(
-          i18n.t('UPDATE_AVAILABLE')!,
-          i18n.t('UPDATE_RESTART_MESSAGE')!,
-          [
-            { text: i18n.t('LATER')!, style: 'cancel' },
-            { text: i18n.t('RESTART')!, onPress: () => Updates.reloadAsync() }
-          ],
-          { userInterfaceStyle: themeStore.dark ? 'dark' : 'light' }
-        )
       }
     } catch (error) {
       console.warn('ota update error', error)
     } finally {
       otaInFlight.current = false
     }
-  }, [themeStore.dark])
+  }, [])
 
   useEffect(() => {
     ensureDownloadsFolder().catch((e) => console.error('ensureDownloadsFolder error', e))
@@ -132,29 +107,19 @@ const App = observer(() => {
   }, [applyLanguagePreference])
 
   useEffect(() => {
-    let mounted = true
-      ; (async () => {
-        await Promise.all([configStore.hydrate(), authStore.hydrate()])
-        if (mounted) {
-          await refreshBackend()
-        }
-      })()
-
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         applyLanguagePreference().catch((error) => {
           console.warn('applyLanguagePreference error', error)
         })
-        refreshBackend()
         checkForOtaUpdates().catch(() => { })
       }
     })
 
     return () => {
-      mounted = false
       subscription.remove()
     }
-  }, [authStore, configStore, refreshBackend, checkForOtaUpdates, applyLanguagePreference])
+  }, [checkForOtaUpdates, applyLanguagePreference])
 
   useEffect(() => {
     if (!sqliteStore.db) {
@@ -198,6 +163,20 @@ const App = observer(() => {
         }
 
         const rows = await db.getAllAsync<any>('SELECT * FROM videos ORDER BY id DESC')
+        // Rebase and persist old iOS sandbox paths so playback, sharing, deletion,
+        // and favorites all continue to address the same downloaded files.
+        await db.withTransactionAsync(async () => {
+          for (const item of rows) {
+            const videoLocalUrl = resolveDownloadUri(item.videoLocalUrl, FileSystem.documentDirectory || '')
+            const coverImg = resolveDownloadUri(item.coverImg, FileSystem.documentDirectory || '')
+            if (videoLocalUrl !== item.videoLocalUrl || coverImg !== item.coverImg) {
+              await db.runAsync('UPDATE videos SET videoLocalUrl = ?, coverImg = ? WHERE id = ?',
+                [videoLocalUrl, coverImg, item.id])
+              item.videoLocalUrl = videoLocalUrl
+              item.coverImg = coverImg
+            }
+          }
+        })
         const _downloadeds: Downloaded[] = (rows || []).map((item: any) => ({
           title: item.title,
           dlDate: item.dlDate,
@@ -227,10 +206,6 @@ const App = observer(() => {
               {/* <Stack.Screen name="TabsView" component={Home} options={{headerShown: false}} /> */}
               <Stack.Screen name="TabsView" component={HomePaper} options={{ headerShown: false }} />
               <Stack.Screen name="video-player" component={VideoPlayer} options={{ headerShown: false }} />
-              <Stack.Screen name="login" component={AuthScreen} options={{ headerShown: false }} />
-              <Stack.Screen name="register" component={AuthScreen} options={{ headerShown: false }} />
-              <Stack.Screen name="reset-password" component={AuthScreen} options={{ headerShown: false }} />
-              <Stack.Screen name="account" component={AccountScreen} options={{ headerShown: false }} />
             </Stack.Navigator>
           </NavigationContainer>
           <KeyboardAccessory />
