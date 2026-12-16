@@ -9,7 +9,7 @@
     "ios:dev": "BUILD_ENV=dev npx expo run:ios",
     "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios' --assets-dest='ios'",
     "run:ios": "npx react-native run-ios",
-    "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js && node scripts/patch-expo-video.js",
+    "postinstall": "node scripts/patch-ffmpeg-kit-podspec.js && node scripts/patch-expo-video.js && patch-package --patch-dir expo-patches --error-on-fail",
     "eas:ios:preview": "npx eas build --platform ios --profile preview",
     "eas:ios:preview:local": "npx eas build --platform ios --profile preview --local",
     "eas:ios:prod:local": "npx eas-cli build --platform ios --profile production --local",
@@ -19,7 +19,8 @@
     "ota:dev:ios:prod": "npx eas update --channel dev -p ios",
     "ota:prod:ios": "npx eas update --channel production -p ios",
     "typecheck": "tsc --noEmit",
-    "test:download-paths": "node --experimental-strip-types --test tests/resolveDownloadUri.test.cjs"
+    "test:download-paths": "node --experimental-strip-types --test tests/resolveDownloadUri.test.cjs",
+    "test:expo-tar": "node --test tests/expo-tar.test.cjs"
   },
   "dependencies": {
     "@config-plugins/ffmpeg-kit-react-native": "^11.0.0",
@@ -51,6 +52,7 @@
     "mobx": "^6.7.0",
     "mobx-react-lite": "^4.1.1",
     "nativewind": "^2.0.11",
+    "patch-package": "8.0.1",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-i18next": "^12.1.1",
@@ -74,5 +76,11 @@
     "tailwindcss": "^3.2.4",
     "typescript": "~5.8.3"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "tar": "8.1.9"
+  }
 }
